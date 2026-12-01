@@ -349,7 +349,11 @@ service cloud.firestore {
         && request.resource.data.categoria is string
         && request.resource.data.categoria.size() >= 2
         && request.resource.data.autorNome is string
-        && request.resource.data.autorNome.size() >= 2;
+        && request.resource.data.autorNome.size() >= 2
+        && (!('tipoConteudo' in request.resource.data) || request.resource.data.tipoConteudo == 'video')
+        && (!('videoUrl' in request.resource.data) || (request.resource.data.videoUrl is string && request.resource.data.videoUrl.size() <= 2000))
+        && (!('videoMimeType' in request.resource.data) || request.resource.data.videoMimeType in ['video/mp4', 'video/webm', 'video/quicktime'])
+        && (!('tamanhoVideo' in request.resource.data) || (request.resource.data.tamanhoVideo is int && request.resource.data.tamanhoVideo <= 52428800));
       // O autor pode corrigir ou retirar somente a própria publicação enquanto ela
       // ainda estiver pendente. Ele nunca pode mudar o status nem a autoria.
       allow update: if administrador() || (

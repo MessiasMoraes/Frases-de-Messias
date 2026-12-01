@@ -1,4 +1,4 @@
-import { app, db } from "./firebase.js";
+import { app, db, storage } from "./firebase.js";
 import "./convites-canais.js?v=20260919-menu-dots-v1";
 import { MOTIVOS_DENUNCIA, carregarBloqueios, mensagemDeErroSeguranca, registrarDenuncia } from "./seguranca-comunidade.js";
 import {
@@ -8,7 +8,8 @@ import {
   signInWithEmailAndPassword,
   signOut,
   updateProfile
-} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+} from "https://www.gstatic.com/firebase-auth/firebase-auth.js";
+import { ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-storage.js";
 import {
   collection,
   doc,
@@ -30,6 +31,8 @@ const auth = getAuth(app);
 const NOME_PADRAO = "Membro da comunidade";
 const LIMITE_PUBLICACOES = 50;
 const LIMITE_COMENTARIOS = 50;
+const LIMITE_VIDEO = 50 * 1024 * 1024;
+const TIPOS_VIDEO = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 const CATEGORIAS_PADRAO = [
   "Amizade", "Amor", "Boa Noite", "Bom Dia", "Esperança", "Família",
   "Fé", "Gratidão", "Motivação", "Reflexão", "Sucesso", "Vida"
@@ -68,6 +71,9 @@ const refs = {
   textoAutenticacao: elemento("textoAutenticacao"),
   formularioPublicacao: elemento("formularioPublicacao"),
   textoPublicacao: elemento("textoPublicacao"),
+  videoPublicacao: elemento("videoPublicacao"),
+  videoPublicacaoNome: elemento("videoPublicacaoNome"),
+  limparVideoPublicacao: elemento("limparVideoPublicacao"),
   categoriaPublicacao: elemento("categoriaPublicacao"),
   contadorCaracteres: elemento("contadorCaracteres"),
   mensagemPublicacao: elemento("mensagemPublicacao"),
@@ -96,6 +102,33 @@ let cancelarSeguindo = null;
 let cancelarNotificacoes = null;
 const fotosDePerfil = new Map();
 const consultasFotosPerfil = new Map();
+
+function abrirBancoVideo() {
+  return new Promise((resolve, reject) => {
+    const pedido = indexedDB.open("frases-de-messias-midias", 1);
+    pedido.onupgradeneeded = () => pedido.result.createObjectStore("videos");
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+}
+
+async function lerVideoDoCriador() {
+  try {
+    const banco = await abrirBancoVideo();
+    const pedido = banco.transaction("videos", "readonly").objectStore("videos").get("ultimo-video");
+    return await new Promise((resolve, reject) => {
+      pedido.onsuccess = () => resolve(pedido.result || null);
+      pedido.onerror = () => reject(pedido.error);
+    });
+  } catch { return null; }
+}
+
+async function apagarVideoDoCriador() {
+  try {
+    const banco = await abrirBancoVideo();
+    banco.transaction("videos", "readwrite").objectStore("videos").delete("ultimo-video");
+  } catch { /* não impede a publicação já criada */ }
+}
 
 function textoLimpo(valor = "") {
   return String(valor).replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
@@ -418,6 +451,18 @@ function criarCartaoPublicacao(post) {
   fragmento.querySelector(".meta-publicacao").textContent = `Publicado em ${dataFormatada(post.publicadoEm)}`;
   fragmento.querySelector(".selo-categoria").textContent = post.categoria || "Inspiração";
   fragmento.querySelector(".texto-publicacao").textContent = `“${textoLimpo(post.texto)}”`;
+  const areaMidia = fragmento.querySelector(".midia-feed-publicacao");
+  if (post.tipoConteudo === "video" && /^https?:\/\//.test(String(post.videoUrl || ""))) {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.src = post.videoUrl;
+    video.setAttribute("aria-label", `Vídeo da publicação de ${nome}`);
+    if (/^https?:\/\//.test(String(post.videoPoster || ""))) video.poster = post.videoPoster;
+    areaMidia.appendChild(video);
+    areaMidia.hidden = false;
+  }
 
   const botaoCurtir = fragmento.querySelector(".botao-curtir-publicacao");
   const botaoSalvar = fragmento.querySelector(".botao-salvar-publicacao");
@@ -814,9 +859,29 @@ async function enviarPublicacao(evento) {
     mostrarMensagem(refs.mensagemPublicacao, "Escreva uma frase com pelo menos 8 caracteres e selecione uma categoria.", true);
     return;
   }
+  const arquivoSelecionado = refs.videoPublicacao.files?.[0] || null;
+  const videoCriador = arquivoSelecionado ? null : await lerVideoDoCriador();
+  const arquivo = arquivoSelecionado || videoCriador?.blob || null;
+  if (arquivo && (!TIPOS_VIDEO.has(arquivo.type) || arquivo.size > LIMITE_VIDEO)) {
+    mostrarMensagem(refs.mensagemPublicacao, "Escolha um MP4 ou WebM de até 50 MB.", true);
+    return;
+  }
   refs.formularioPublicacao.querySelector("button[type='submit']").disabled = true;
-  mostrarMensagem(refs.mensagemPublicacao, "Enviando sua frase para aprovação...");
+  mostrarMensagem(refs.mensagemPublicacao, arquivo ? "Enviando vídeo com segurança..." : "Enviando sua frase para aprovação...");
   try {
+    let dadosVideo = {};
+    if (arquivo) {
+      const extensao = arquivo.type === "video/mp4" ? "mp4" : "webm";
+      const caminho = `comunidadeVideos/${usuarioAtual.uid}/${Date.now()}-${crypto.randomUUID()}.${extensao}`;
+      const tarefa = uploadBytesResumable(storageRef(storage, caminho), arquivo, { contentType: arquivo.type, cacheControl: "public,max-age=31536000" });
+      const snapshot = await new Promise((resolve, reject) => {
+        tarefa.on("state_changed", (estado) => {
+          const progresso = Math.round(estado.bytesTransferred / estado.totalBytes * 100);
+          mostrarMensagem(refs.mensagemPublicacao, `Enviando vídeo... ${progresso}%`);
+        }, reject, () => resolve(tarefa.snapshot));
+      });
+      dadosVideo = { tipoConteudo: "video", videoUrl: await getDownloadURL(snapshot.ref), videoMimeType: arquivo.type, tamanhoVideo: arquivo.size, duracao: Number(videoCriador?.duracao || 0) || null };
+    }
     await addDoc(collection(db, "comunidadePublicacoes"), {
       texto,
       categoria,
@@ -824,9 +889,13 @@ async function enviarPublicacao(evento) {
       autorNome: nomeExibicao(usuarioAtual),
       status: "pendente",
       criadoEm: serverTimestamp(),
-      publicadoEm: null
+      publicadoEm: null,
+      ...dadosVideo
     });
+    if (videoCriador) await apagarVideoDoCriador();
     refs.formularioPublicacao.reset();
+    refs.videoPublicacaoNome.textContent = "";
+    refs.limparVideoPublicacao.hidden = true;
     refs.contadorCaracteres.textContent = "0 / 360";
     mostrarMensagem(refs.mensagemPublicacao, "Frase enviada com sucesso. Ela ficará pública após a aprovação.");
   } catch (erro) {
@@ -946,6 +1015,12 @@ refs.alternarTema.addEventListener("click", () => {
 refs.textoPublicacao.addEventListener("input", () => {
   refs.contadorCaracteres.textContent = `${refs.textoPublicacao.value.length} / 360`;
 });
+function atualizarNomeDoVideo(arquivo) {
+  refs.videoPublicacaoNome.textContent = arquivo ? `${arquivo.name || "Vídeo exportado"} · ${Math.ceil(arquivo.size / 1024 / 1024)} MB` : "";
+  refs.limparVideoPublicacao.hidden = !arquivo;
+}
+refs.videoPublicacao.addEventListener("change", () => atualizarNomeDoVideo(refs.videoPublicacao.files?.[0] || null));
+refs.limparVideoPublicacao.addEventListener("click", () => { refs.videoPublicacao.value = ""; atualizarNomeDoVideo(null); });
 // O envio deve passar pelo manipulador que grava a frase como pendente no Firestore.
 refs.formularioPublicacao.addEventListener("submit", enviarPublicacao);
 refs.filtroCategoria.addEventListener("change", renderizarFeed);
@@ -984,6 +1059,13 @@ refs.formularioAutenticacao.addEventListener("submit", async (evento) => {
 onAuthStateChanged(auth, async (usuario) => {
   atualizarInterfaceDoUsuario(usuario);
   carregarPerfisSeguidos(usuario);
+  if (usuario) {
+    const video = await lerVideoDoCriador();
+    if (video?.blob && !refs.videoPublicacao.files?.length) {
+      atualizarNomeDoVideo({ name: video.nome || "Vídeo exportado do Criador", size: video.blob.size });
+      mostrarMensagem(refs.mensagemPublicacao, "Vídeo exportado carregado. Escolha uma categoria e envie para aprovação.");
+    }
+  }
   if (!usuario && new URLSearchParams(window.location.search).get("entrar") === "1") abrirModal(false);
   if (usuario) {
     try {

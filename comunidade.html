@@ -87,6 +87,15 @@
         <form id="formularioPublicacao">
           <label for="textoPublicacao">Sua frase ou reflexão</label>
           <textarea id="textoPublicacao" maxlength="360" rows="4" placeholder="Escreva uma frase que possa inspirar alguém..." required></textarea>
+          <div class="midia-publicacao">
+            <div>
+              <label for="videoPublicacao">Vídeo opcional</label>
+              <input id="videoPublicacao" type="file" accept="video/mp4,video/webm,video/quicktime">
+              <small>MP4 ou WebM, até 50 MB. Vídeos passam pela mesma aprovação da comunidade.</small>
+            </div>
+            <button id="limparVideoPublicacao" class="botao-texto" type="button" hidden>Remover vídeo</button>
+          </div>
+          <p id="videoPublicacaoNome" class="nome-midia-publicacao" aria-live="polite"></p>
           <div class="linha-compositor">
             <div class="campo-compositor">
               <label for="categoriaPublicacao">Categoria</label>
@@ -194,6 +203,7 @@
         <span class="selo-categoria"></span>
       </header>
       <blockquote class="texto-publicacao"></blockquote>
+      <div class="midia-feed-publicacao" hidden></div>
       <footer class="acoes-publicacao" aria-label="Ações da publicação">
         <button class="acao-publicacao botao-curtir-publicacao" type="button" aria-pressed="false"><span class="icone-acao" aria-hidden="true">♡</span><span>Curtir</span></button>
         <button class="acao-publicacao botao-salvar-publicacao" type="button" aria-pressed="false"><span class="icone-acao" aria-hidden="true">🔖</span><span>Salvar</span></button>

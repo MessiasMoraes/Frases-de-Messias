@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function conectado() {
+      return request.auth != null;
+    }
+
+    function administrador() {
+      return conectado() && request.auth.token.email == 'moraesoficialll@gmail.com';
+    }
+
+    match /comunidadeVideos/{usuarioId}/{arquivo} {
+      allow read: if true;
+      allow create: if conectado()
+        && (request.auth.uid == usuarioId || administrador())
+        && request.resource.size <= 50 * 1024 * 1024
+        && request.resource.contentType.matches('video/(mp4|webm|quicktime|x-matroska)');
+      allow update: if false;
+      allow delete: if conectado() && (request.auth.uid == usuarioId || administrador());
+    }
+  }
+}

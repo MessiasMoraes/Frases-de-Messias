@@ -24,6 +24,7 @@ const musicaInput = document.getElementById("videoMusica");
 const status = document.getElementById("videoStatus");
 const exportar = document.getElementById("exportarVideo");
 const compartilhar = document.getElementById("compartilharVideo");
+const publicarFeed = document.getElementById("publicarFeedVideo");
 const reproduzir = document.getElementById("reproduzirVideo");
 const duracao = document.getElementById("videoDuracao");
 const animacao = document.getElementById("videoAnimacao");
@@ -53,6 +54,21 @@ let ffmpegInstance = null;
 let ffmpegLoading = null;
 let ultimoVideoBlob = null;
 let ultimoVideoNome = "";
+
+function salvarVideoParaPublicacao(blob, nome) {
+  return new Promise((resolve, reject) => {
+    const pedido = indexedDB.open("frases-de-messias-midias", 1);
+    pedido.onupgradeneeded = () => pedido.result.createObjectStore("videos");
+    pedido.onerror = () => reject(pedido.error);
+    pedido.onsuccess = () => {
+      const banco = pedido.result;
+      const transacao = banco.transaction("videos", "readwrite");
+      transacao.objectStore("videos").put({ blob, nome, duracao: Number(duracao.value) || 0 }, "ultimo-video");
+      transacao.oncomplete = resolve;
+      transacao.onerror = () => reject(transacao.error);
+    };
+  });
+}
 const parametrosEntrada = new URLSearchParams(window.location.search);
 const MODELOS_VIDEO = {
   "boa-noite": "noite",
@@ -507,8 +523,10 @@ async function exportarVideo() {
     }
     ultimoVideoNome = `frases-de-messias-${formato}-${Date.now()}.${extensao}`;
     ultimoVideoBlob = blob;
+    await salvarVideoParaPublicacao(blob, ultimoVideoNome);
     baixarBlob(blob, ultimoVideoNome);
     if (compartilhar) compartilhar.disabled = false;
+    if (publicarFeed) publicarFeed.hidden = false;
     setStatus(`Vídeo ${extensao.toUpperCase()} pronto. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.`);
   } catch (error) {
     console.error(error);

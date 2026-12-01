@@ -673,6 +673,16 @@ function renderizarFrases(resultado) {
       ? `Enviada em ${dataFormatada(frase.criadoEm)}`
       : `Publicada em ${dataFormatada(frase.publicadoEm)}`;
     fragmento.querySelector(".texto-publicacao").textContent = `“${textoLimpo(frase.texto)}”`;
+    const areaMidia = fragmento.querySelector(".midia-feed-publicacao") || fragmento.querySelector(".texto-publicacao").parentElement;
+    if (frase.tipoConteudo === "video" && /^https?:\/\//.test(String(frase.videoUrl || ""))) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.src = frase.videoUrl;
+      video.className = "video-publicacao-explorar";
+      areaMidia.appendChild(video);
+    }
     const acoes = fragmento.querySelector(".acoes-publicacao");
     const areaComentarios = fragmento.querySelector(".area-comentarios");
     const botaoCurtir = fragmento.querySelector(".botao-curtir-publicacao");

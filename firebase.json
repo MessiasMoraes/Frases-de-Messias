@@ -2,5 +2,8 @@
   "firestore": {
     "rules": "firestore-comunidade.rules",
     "indexes": "firestore-comunidade.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }

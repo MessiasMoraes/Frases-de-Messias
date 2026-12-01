@@ -150,6 +150,11 @@ body.pagina-comunidade {
   width: 100%; box-sizing: border-box; border: 1px solid #cdd8ea; border-radius: 11px; background: #fff; color: var(--comunidade-texto); font: inherit; outline: 0;
 }
 .compositor textarea { min-height: 108px; resize: vertical; padding: 13px; line-height: 1.5; }
+.midia-publicacao { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 13px; border: 1px dashed #b9c9e4; border-radius: 12px; background: #f7faff; }
+.midia-publicacao label { margin-bottom: 5px; }
+.midia-publicacao input { max-width: 100%; font: inherit; color: var(--comunidade-suave); }
+.midia-publicacao small { display: block; margin-top: 5px; color: var(--comunidade-suave); font-size: .75rem; }
+.nome-midia-publicacao { min-height: 1.1em; margin: 7px 0 0 !important; color: var(--comunidade-azul) !important; font-size: .78rem; }
 .compositor select, .filtro-feed select, .campo-auth input, .texto-comentario { min-height: 43px; padding: 10px 12px; }
 .compositor textarea:focus, .compositor select:focus, .campo-auth input:focus, .filtro-feed select:focus, .texto-comentario:focus { border-color: var(--comunidade-azul); box-shadow: 0 0 0 3px rgba(23,105,224,.13); }
 .linha-compositor { display: grid; align-items: end; gap: 14px; grid-template-columns: minmax(0, 1fr) auto; margin-top: 13px; }
@@ -174,6 +179,8 @@ body.pagina-comunidade {
 .meta-publicacao { margin: 3px 0 0; color: var(--comunidade-suave); font-size: .8rem; }
 .selo-categoria { margin-left: auto; padding: 6px 9px; border-radius: 999px; background: #f8efd5; color: #8b6200; font-size: .74rem; font-weight: 800; }
 .texto-publicacao { margin: 18px 0; padding: 0; border: 0; color: #202b42; font-family: Georgia, serif; font-size: clamp(1.16rem, 2.8vw, 1.42rem); line-height: 1.52; }
+.midia-feed-publicacao { margin: 16px 0 18px; overflow: hidden; border-radius: 14px; background: #071126; }
+.midia-feed-publicacao video { display: block; width: 100%; max-height: min(70vh, 620px); object-fit: contain; background: #071126; }
 .acoes-publicacao { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 10px 0 0; border-top: 1px solid #e7edf6; background: transparent; color: inherit; text-align: initial; }
 .acao-publicacao { display: inline-flex; min-height: 44px; min-width: 0; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 10px; padding: 8px 6px; background: transparent; color: #64748b; font: inherit; font-size: .82rem; font-weight: 800; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .16s ease, color .16s ease, transform .16s ease; }
 .icone-acao { display: inline-grid; width: 1.2rem; place-items: center; color: currentColor; font-size: 1.24rem; line-height: 1; }
@@ -214,6 +221,7 @@ body.pagina-comunidade.tema-escuro .nav-comunidade a:hover, body.pagina-comunida
 body.pagina-comunidade.tema-escuro .compositor label, body.pagina-comunidade.tema-escuro .campo-auth label, body.pagina-comunidade.tema-escuro .texto-publicacao, body.pagina-comunidade.tema-escuro .nome-publicacao, body.pagina-comunidade.tema-escuro .cartao-boas-vindas h2, body.pagina-comunidade.tema-escuro .perfil-resumo h2, body.pagina-comunidade.tema-escuro .compositor h2, body.pagina-comunidade.tema-escuro .feed-cabecalho h2 { color: var(--comunidade-texto); }
 body.pagina-comunidade.tema-escuro .compositor textarea, body.pagina-comunidade.tema-escuro .compositor select, body.pagina-comunidade.tema-escuro .campo-auth input, body.pagina-comunidade.tema-escuro .filtro-feed select, body.pagina-comunidade.tema-escuro .texto-comentario { background: #101a2b; border-color: #3a4b69; color: #f2f6ff; }
 body.pagina-comunidade.tema-escuro .estado-feed, body.pagina-comunidade.tema-escuro .comentario { background: #152136; }
+body.pagina-comunidade.tema-escuro .midia-publicacao { border-color: #3a4b69; background: #152136; }
 body.pagina-comunidade.tema-escuro .aviso-visitante { border-color: #355584; background: #1a2b47; color: #d8e7ff; }
 body.pagina-comunidade.tema-escuro .icone-aviso-visitante { background: #243d65; }
 body.pagina-comunidade.tema-escuro .beneficios-visitante, body.pagina-comunidade.tema-escuro .beneficios-modal { color: #d8e2f4; }
@@ -581,6 +589,7 @@ body.pagina-comunidade.tema-escuro .conteudo-notificacao strong { color: var(--c
   line-height: 1.55;
 }
 .cartao-publicacao-explorar .acao-perfil-explorar { justify-self: start; }
+.video-publicacao-explorar { display: block; width: 100%; max-height: 420px; margin: 12px 0; border-radius: 12px; background: #071126; object-fit: contain; }
 
 @media (max-width: 700px) {
   .cabecalho-publicacao-explorar { align-items: flex-start; flex-direction: column; gap: 4px; }

@@ -205,6 +205,15 @@ function criarCartaoPublicacao(publicacao) {
 
   const frase = document.createElement("blockquote");
   frase.textContent = `“${publicacao.texto}”`;
+  if (publicacao.tipoConteudo === "video" && /^https?:\/\//.test(String(publicacao.videoUrl || ""))) {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.src = publicacao.videoUrl;
+    video.className = "video-publicacao-explorar";
+    artigo.appendChild(video);
+  }
   const acesso = document.createElement("a");
   acesso.className = "acao-perfil-explorar";
   acesso.href = `comunidade.html#${encodeURIComponent(publicacao.id)}`;
@@ -250,6 +259,8 @@ async function carregarPublicacoes() {
         autorId: textoLimpo(item.data().autorId),
         autorNome: textoLimpo(item.data().autorNome) || "Membro da comunidade",
         categoria: textoLimpo(item.data().categoria) || "Comunidade",
+        tipoConteudo: item.data().tipoConteudo || "texto",
+        videoUrl: item.data().videoUrl || "",
         publicadoEm: item.data().publicadoEm,
         ordem: item.data().publicadoEm?.toMillis?.() || 0
       }))
