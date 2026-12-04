@@ -13,6 +13,7 @@ const categorias = [
   { nome: 'Família', slug: 'familia', icone: '🏡', descricao: 'Frases de família para celebrar união, cuidado, amor e momentos especiais.' },
   { nome: 'Fé', slug: 'fe', icone: '🙏', descricao: 'Frases de fé em Deus para inspirar confiança, coragem e serenidade todos os dias.' },
   { nome: 'Gratidão', slug: 'gratidao', icone: '✨', descricao: 'Frases de gratidão para reconhecer bênçãos, cultivar alegria e compartilhar boas mensagens.' },
+  { nome: 'Humor', slug: 'humor', icone: '😂', descricao: 'Frases de humor leves e divertidas para sorrir, compartilhar e deixar o dia mais descontraído.' },
   { nome: 'Motivação', slug: 'motivacao', icone: '💪', descricao: 'Frases de motivação para superar desafios, acreditar no seu potencial e seguir em frente.' },
   { nome: 'Reflexão', slug: 'reflexao', icone: '💡', descricao: 'Frases de reflexão para pensar sobre a vida, fazer escolhas e encontrar novos caminhos.' },
   { nome: 'Sucesso', slug: 'sucesso', icone: '🚀', descricao: 'Frases de sucesso para estimular foco, persistência, coragem e realização de sonhos.' },
@@ -144,7 +145,7 @@ function paginaCentral() {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'Categorias de Frases | Frases de Messias',
-    description: 'Encontre frases de motivação, fé, amor, amizade, reflexão, gratidão, bom dia, boa noite e mais.',
+    description: 'Encontre frases de motivação, fé, amor, amizade, humor, reflexão, gratidão, bom dia, boa noite e mais.',
     url,
     inLanguage: 'pt-BR',
     isPartOf: { '@type': 'WebSite', name: 'Frases de Messias', url: `${dominio}/` }
@@ -156,7 +157,7 @@ function paginaCentral() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Categorias de Frases | Frases de Messias</title>
-  <meta name="description" content="Encontre frases de motivação, fé, amor, amizade, reflexão, gratidão, bom dia, boa noite e mais.">
+  <meta name="description" content="Encontre frases de motivação, fé, amor, amizade, humor, reflexão, gratidão, bom dia, boa noite e mais.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${url}">
   <meta property="og:type" content="website">

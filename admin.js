@@ -109,7 +109,7 @@ const fecharSeletorCategoria = document.getElementById("fecharSeletorCategoria")
 const selectsCategoria = [categoria, editCategoria, iaCategoria, filtroCategoria];
 const CATEGORIAS_PADRAO = [
     "Motivação", "Fé", "Amor", "Reflexão", "Amizade", "Bom Dia", "Boa Noite",
-    "Esperança", "Gratidão", "Família", "Sucesso", "Vida", "Sabedoria", "Deus"
+    "Esperança", "Gratidão", "Humor", "Família", "Sucesso", "Vida", "Sabedoria", "Deus"
 ];
 let selectCategoriaAtivo = null;
 

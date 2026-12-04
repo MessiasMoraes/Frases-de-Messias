@@ -1,9 +1,9 @@
-const CACHE_NAME = 'frases-messias-v2';
+const CACHE_NAME = 'frases-messias-v3-mobile-20261203-humor';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './script.js',
+  './style.css?v=20260914-universal-final',
+  './script.js?v=20260914-mobile-fix-v2',
   './manifest.json',
   './imagens/categorias/amizade.png',
   './imagens/categorias/amor.png',
@@ -13,6 +13,7 @@ const ASSETS = [
   './imagens/categorias/familia.png',
   './imagens/categorias/fe.png',
   './imagens/categorias/gratidao.png',
+  './imagens/categorias/humor.svg',
   './imagens/categorias/motivacao.png',
   './imagens/categorias/reflexao.png',
   './imagens/categorias/sucesso.png',

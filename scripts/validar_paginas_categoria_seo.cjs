@@ -5,6 +5,7 @@ const raiz = path.resolve(__dirname, '..');
 const paginas = [
   'frases-de-fe.html',
   'frases-de-amor.html',
+  'frases-de-humor.html',
   'frases-de-motivacao.html',
   'frases-de-bom-dia.html',
   'frases-de-boa-noite.html'
