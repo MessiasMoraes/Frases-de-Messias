@@ -923,10 +923,11 @@ window.baixarImagem = async function(botao, formato = "story") {
         modalDownload.setAttribute("aria-modal", "true");
         modalDownload.setAttribute("aria-label", "Prévia da imagem gerada");
         modalDownload.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:white;text-align:center;";
+        const nomeArquivo = `frase-${formato}-${Date.now()}.png`;
         modalDownload.innerHTML = `
             <p style="margin-bottom:15px; font-weight:bold;">✨ Imagem Gerada!</p>
             <img src="${url}" alt="Imagem da frase gerada" style="max-width:100%; max-height:65vh; border-radius:10px; box-shadow:0 0 20px rgba(0,0,0,0.5); margin-bottom:14px;">
-            <a href="${url}" download="frase-${formato}-${Date.now()}.png" style="display:inline-block; padding:12px 22px; background:#2563eb; color:white; text-decoration:none; border-radius:8px; font-weight:bold; margin-bottom:14px;">⬇️ Baixar imagem</a>
+            <a href="${url}" data-baixar-preview download="${nomeArquivo}" style="display:inline-block; padding:12px 22px; background:#2563eb; color:white; text-decoration:none; border-radius:8px; font-weight:bold; margin-bottom:14px;">⬇️ Baixar imagem</a>
             <p style="font-size:14px; margin:0 0 16px;">No celular, se a imagem abrir em vez de baixar, pressione-a e escolha <b>Salvar imagem</b>.</p>
             <button type="button" data-fechar-preview style="padding:12px 30px; min-height:46px; background:#ef4444; color:white; border:none; border-radius:7px; font-weight:bold; cursor:pointer;">Fechar</button>
         `;
@@ -935,6 +936,37 @@ window.baixarImagem = async function(botao, formato = "story") {
             URL.revokeObjectURL(url);
             modalDownload.remove();
         };
+        modalDownload.querySelector("[data-baixar-preview]")?.addEventListener("click", async (evento) => {
+            evento.preventDefault();
+            const baixar = evento.currentTarget;
+            const textoOriginal = baixar.textContent;
+            baixar.textContent = "Preparando...";
+            baixar.setAttribute("aria-busy", "true");
+            try {
+                const resposta = await fetch(url);
+                const blob = await resposta.blob();
+                const arquivo = new File([blob], nomeArquivo, { type: "image/png" });
+                const podeCompartilharArquivo = typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare({ files: [arquivo] }));
+                if (podeCompartilharArquivo) {
+                    await navigator.share({ files: [arquivo], title: "Imagem de Frases de Messias", text: "Imagem gerada em Frases de Messias" });
+                } else {
+                    const urlDownload = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = urlDownload;
+                    link.download = nomeArquivo;
+                    link.style.display = "none";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
+                }
+            } catch (erro) {
+                if (erro?.name !== "AbortError") window.open(url, "_blank", "noopener");
+            } finally {
+                baixar.textContent = textoOriginal;
+                baixar.removeAttribute("aria-busy");
+            }
+        });
         modalDownload.querySelector("[data-fechar-preview]")?.addEventListener("click", fecharPreview);
         modalDownload.addEventListener("click", evento => {
             if (evento.target === modalDownload) fecharPreview();
