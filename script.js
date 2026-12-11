@@ -493,6 +493,27 @@ function mostrarFrases(lista, filtro = "") {
     adicionarBotaoCarregarMais(lista);
 }
 
+// Fundos variados da categoria Humor: cada frase ganha um fundo divertido
+// diferente, sempre o mesmo para aquela frase (escolha pelo id/texto).
+const FUNDOS_HUMOR = [
+    "imagens/categorias/humor-1.svg",
+    "imagens/categorias/humor-2.svg",
+    "imagens/categorias/humor-3.svg",
+    "imagens/categorias/humor-4.svg",
+    "imagens/categorias/humor-5.svg",
+    "imagens/categorias/humor-6.svg"
+];
+
+function fundoHumorDaFrase(f) {
+    const chave = String(f.id || f.texto || "humor");
+    let hash = 2166136261;
+    for (let i = 0; i < chave.length; i += 1) {
+        hash ^= chave.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return FUNDOS_HUMOR[(hash >>> 0) % FUNDOS_HUMOR.length];
+}
+
 // ======================
 // CRIAR CARD
 // ======================
@@ -504,7 +525,9 @@ function criarCardFrase(f, lista) {
     
     const imagem = normalizarUrlImagem((f.imagem && f.imagem.trim() !== "")
         ? f.imagem
-        : (categorias[categoriaLimpa] || `https://picsum.photos/seed/${encodeURIComponent(semente)}/${larguraImg}/${alturaImg}`));
+        : (normalizarCategoria(categoriaLimpa) === "humor"
+            ? fundoHumorDaFrase(f)
+            : (categorias[categoriaLimpa] || `https://picsum.photos/seed/${encodeURIComponent(semente)}/${larguraImg}/${alturaImg}`)));
 
     const card = document.createElement("div");
     card.className = "cardFrase";

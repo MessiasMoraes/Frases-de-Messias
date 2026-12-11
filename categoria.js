@@ -125,7 +125,31 @@ function normalizarImagem(url = "") {
   }
 }
 
+// Fundos variados da categoria Humor: cada frase ganha um fundo divertido
+// diferente, sempre o mesmo para aquela frase (escolha pelo id/texto).
+const FUNDOS_HUMOR = [
+  "imagens/categorias/humor-1.svg",
+  "imagens/categorias/humor-2.svg",
+  "imagens/categorias/humor-3.svg",
+  "imagens/categorias/humor-4.svg",
+  "imagens/categorias/humor-5.svg",
+  "imagens/categorias/humor-6.svg"
+];
+
+function fundoHumorDaFrase(frase) {
+  const chave = String(frase.id || frase.texto || "humor");
+  let hash = 2166136261;
+  for (let i = 0; i < chave.length; i += 1) {
+    hash ^= chave.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return FUNDOS_HUMOR[(hash >>> 0) % FUNDOS_HUMOR.length];
+}
+
 function imagemDaFrase(frase) {
+  if (!frase.imagem && categoriaNormalizada === "humor") {
+    return fundoHumorDaFrase(frase);
+  }
   const imagem = normalizarImagem(frase.imagem || imagensCategorias[categoria] || "");
   if (imagem) return imagem;
   return `https://picsum.photos/seed/${encodeURIComponent(frase.id || frase.texto || categoria)}/800/600`;
