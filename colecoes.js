@@ -270,21 +270,15 @@ function mostrarImagemGerada(url, formato) {
     try {
       const resposta = await fetch(url);
       const blob = await resposta.blob();
-      const arquivoImagem = new File([blob], arquivo, { type: 'image/png' });
-      const podeCompartilharArquivo = typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare({ files: [arquivoImagem] }));
-      if (podeCompartilharArquivo) {
-        await navigator.share({ files: [arquivoImagem], title: 'Imagem de Frases de Messias', text: 'Imagem gerada em Frases de Messias' });
-      } else {
-        const urlDownload = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = urlDownload;
-        link.download = arquivo;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
-      }
+      const urlDownload = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = urlDownload;
+      link.download = arquivo;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
     } catch (erro) {
       if (erro?.name !== 'AbortError') window.open(url, '_blank', 'noopener');
     } finally {

@@ -945,21 +945,15 @@ window.baixarImagem = async function(botao, formato = "story") {
             try {
                 const resposta = await fetch(url);
                 const blob = await resposta.blob();
-                const arquivo = new File([blob], nomeArquivo, { type: "image/png" });
-                const podeCompartilharArquivo = typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare({ files: [arquivo] }));
-                if (podeCompartilharArquivo) {
-                    await navigator.share({ files: [arquivo], title: "Imagem de Frases de Messias", text: "Imagem gerada em Frases de Messias" });
-                } else {
-                    const urlDownload = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
-                    link.href = urlDownload;
-                    link.download = nomeArquivo;
-                    link.style.display = "none";
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
-                }
+                const urlDownload = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = urlDownload;
+                link.download = nomeArquivo;
+                link.style.display = "none";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
             } catch (erro) {
                 if (erro?.name !== "AbortError") window.open(url, "_blank", "noopener");
             } finally {
@@ -975,13 +969,7 @@ window.baixarImagem = async function(botao, formato = "story") {
 
     } catch (e) {
         console.error("Erro ao gerar imagem:", e);
-        const textoCard = card.querySelector(".textoFrase")?.innerText || "";
-        if (textoCard) {
-            await navigator.clipboard.writeText(textoCard);
-            alert(`⚠️ ${e.message || "Não foi possível carregar a foto original para gerar a imagem."} Tente novamente em instantes.`);
-        } else {
-            alert("Erro ao gerar a imagem. Verifique se incluiu a biblioteca html2canvas.");
-        }
+        alert(`⚠️ ${e.message || "Não foi possível carregar a foto original para gerar a imagem."} Tente novamente em instantes.`);
     } finally {
         if (exportacao && exportacao.parentNode) document.body.removeChild(exportacao);
         botao.disabled = false;
