@@ -261,30 +261,26 @@ function mostrarImagemGerada(url, formato) {
   modal.setAttribute('aria-label', 'Prévia da imagem gerada');
   modal.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.92);color:#fff;text-align:center;';
   const arquivo = `${nomeArquivo('imagem', formato)}.png`;
-  modal.innerHTML = `<p style="margin:0 0 12px;font-weight:800;">Imagem ${formato === 'feed' ? 'Feed' : 'Story'} pronta!</p><img src="${url}" alt="Imagem gerada da frase" style="width:min(100%,360px);max-height:62vh;object-fit:contain;border-radius:12px;"><a href="${url}" data-baixar-imagem download="${arquivo}" style="margin-top:16px;padding:12px 22px;border-radius:9px;background:#2563eb;color:#fff;font-weight:800;text-decoration:none;">⬇️ Baixar imagem</a><p style="max-width:360px;margin:12px 0;font-size:13px;line-height:1.4;">No celular, o Android abrirá as opções para salvar ou compartilhar a imagem.</p><button type="button" data-fechar-modal style="padding:11px 24px;border:0;border-radius:8px;background:#ef4444;color:#fff;font-weight:800;">Fechar</button>`;
+  modal.innerHTML = `<p style="margin:0 0 12px;font-weight:800;">Imagem ${formato === 'feed' ? 'Feed' : 'Story'} pronta!</p><img src="${url}" alt="Imagem gerada da frase" style="width:min(100%,360px);max-height:62vh;object-fit:contain;border-radius:12px;"><a href="${url}" data-baixar-imagem download="${arquivo}" style="margin-top:16px;padding:12px 22px;border-radius:9px;background:#2563eb;color:#fff;font-weight:800;text-decoration:none;">⬇️ Baixar imagem</a><p style="max-width:360px;margin:12px 0;font-size:13px;line-height:1.4;">O download começa direto no seu aparelho.</p><button type="button" data-fechar-modal style="padding:11px 24px;border:0;border-radius:8px;background:#ef4444;color:#fff;font-weight:800;">Fechar</button>`;
   modal.querySelector('[data-baixar-imagem]')?.addEventListener('click', async (evento) => {
     evento.preventDefault();
     const baixar = evento.currentTarget;
     const textoOriginal = baixar.textContent;
     baixar.textContent = 'Preparando...';
     try {
+      // Download direto: sem abrir a tela de compartilhar do Android
+      // (aquela que mostra "Copiar imagem", WhatsApp, Facebook etc.).
       const resposta = await fetch(url);
       const blob = await resposta.blob();
-      const arquivoImagem = new File([blob], arquivo, { type: 'image/png' });
-      const podeCompartilharArquivo = typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare({ files: [arquivoImagem] }));
-      if (podeCompartilharArquivo) {
-        await navigator.share({ files: [arquivoImagem], title: 'Imagem de Frases de Messias', text: 'Imagem gerada em Frases de Messias' });
-      } else {
-        const urlDownload = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = urlDownload;
-        link.download = arquivo;
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
-      }
+      const urlDownload = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = urlDownload;
+      link.download = arquivo;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
     } catch (erro) {
       if (erro?.name !== 'AbortError') window.open(url, '_blank', 'noopener');
     } finally {

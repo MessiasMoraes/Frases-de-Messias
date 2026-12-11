@@ -928,7 +928,7 @@ window.baixarImagem = async function(botao, formato = "story") {
             <p style="margin-bottom:15px; font-weight:bold;">✨ Imagem Gerada!</p>
             <img src="${url}" alt="Imagem da frase gerada" style="max-width:100%; max-height:65vh; border-radius:10px; box-shadow:0 0 20px rgba(0,0,0,0.5); margin-bottom:14px;">
             <a href="${url}" data-baixar-preview download="${nomeArquivo}" style="display:inline-block; padding:12px 22px; background:#2563eb; color:white; text-decoration:none; border-radius:8px; font-weight:bold; margin-bottom:14px;">⬇️ Baixar imagem</a>
-            <p style="font-size:14px; margin:0 0 16px;">No celular, se a imagem abrir em vez de baixar, pressione-a e escolha <b>Salvar imagem</b>.</p>
+            <p style="font-size:14px; margin:0 0 16px;">O download começa direto no seu aparelho.</p>
             <button type="button" data-fechar-preview style="padding:12px 30px; min-height:46px; background:#ef4444; color:white; border:none; border-radius:7px; font-weight:bold; cursor:pointer;">Fechar</button>
         `;
 
@@ -943,23 +943,19 @@ window.baixarImagem = async function(botao, formato = "story") {
             baixar.textContent = "Preparando...";
             baixar.setAttribute("aria-busy", "true");
             try {
+                // Download direto: sem abrir a tela de compartilhar do Android
+                // (aquela que mostra "Copiar imagem", WhatsApp, Facebook etc.).
                 const resposta = await fetch(url);
                 const blob = await resposta.blob();
-                const arquivo = new File([blob], nomeArquivo, { type: "image/png" });
-                const podeCompartilharArquivo = typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare({ files: [arquivo] }));
-                if (podeCompartilharArquivo) {
-                    await navigator.share({ files: [arquivo], title: "Imagem de Frases de Messias", text: "Imagem gerada em Frases de Messias" });
-                } else {
-                    const urlDownload = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
-                    link.href = urlDownload;
-                    link.download = nomeArquivo;
-                    link.style.display = "none";
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
-                }
+                const urlDownload = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = urlDownload;
+                link.download = nomeArquivo;
+                link.style.display = "none";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
             } catch (erro) {
                 if (erro?.name !== "AbortError") window.open(url, "_blank", "noopener");
             } finally {
