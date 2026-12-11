@@ -3595,3 +3595,48 @@ body.dark #listaFrases .estatisticas { background: #101f32; }
   header::before { content: "✦  ✧  ✦"; }
 }
 /* FIM TEMA NATALINO DE FIM DE ANO */
+
+/* Neve decorativa: fica acima do conteúdo visual, mas não captura toques. */
+@keyframes natal-neve-caindo {
+  0% { transform: translate3d(0, -12vh, 0); }
+  50% { transform: translate3d(-26px, 48vh, 0); }
+  100% { transform: translate3d(24px, 112vh, 0); }
+}
+
+body::before,
+body::after {
+  position: fixed;
+  inset: -14vh 0 0;
+  display: block;
+  content: "";
+  pointer-events: none;
+  z-index: 2147483640;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+body::before {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.9) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255,255,255,.72) 0 2px, transparent 2.7px),
+    radial-gradient(circle, rgba(255,244,218,.8) 0 1px, transparent 1.8px);
+  background-position: 0 0, 47px 72px, 93px 31px;
+  background-size: 138px 152px, 191px 207px, 117px 181px;
+  animation: natal-neve-caindo 18s linear infinite;
+  opacity: .58;
+}
+
+body::after {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.8) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255,255,255,.62) 0 1.3px, transparent 2px);
+  background-position: 28px 14px, 81px 96px;
+  background-size: 83px 119px, 149px 173px;
+  animation: natal-neve-caindo 11s linear infinite reverse;
+  opacity: .34;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after { display: none; animation: none; }
+}
