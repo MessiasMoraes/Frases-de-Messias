@@ -21,3 +21,21 @@
 @media(max-width:520px){.video-hero{padding:42px 16px}.video-editor{padding:18px 10px}.video-preview-panel,.video-controls{padding:14px;border-radius:18px}.video-template-row{grid-template-columns:repeat(2,minmax(0,1fr))}.video-template{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.pagina-criador-video *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .video-share{border:1px solid #1769e8;border-radius:14px;background:#eaf2ff;color:#1457b9;min-height:48px;padding:12px 18px;font:800 .82rem Manrope,Arial;cursor:pointer;transition:transform .16s ease,background .16s ease,opacity .16s ease}.video-share:hover:not(:disabled){background:#dbeaff}.video-share:active:not(:disabled){transform:scale(.97)}.video-share:disabled{opacity:.52;cursor:not-allowed}.pagina-criador-video.dark .video-share{background:#183b68;color:#dceeff;border-color:#5e9cff}.pagina-criador-video.dark .video-share:hover:not(:disabled){background:#214e86}@media(max-width:520px){.video-share{width:100%;min-height:52px}}
+
+/* CRIADOR DE VÍDEO PROFISSIONAL V3 — estilos Natal/Ano Novo, acabamento e prévia emoldurada */
+.video-template-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.swatch-natal{background:linear-gradient(135deg,#8f2438,#17634e 58%,#f4c96b)}
+.swatch-ano-novo{background:linear-gradient(135deg,#0a1432,#d4a017)}
+.video-stage{border:6px solid #102a43;border-radius:28px;box-shadow:0 24px 54px rgba(16,42,67,.28)}
+.video-trocar-fundo{width:100%;min-height:44px;padding:10px 12px;border:1px solid #1769e8;border-radius:12px;background:#eaf2ff;color:#1457b9;font:800 .82rem Manrope,Arial;cursor:pointer;transition:transform .16s ease,background .16s ease}
+.video-trocar-fundo:hover{background:#dbeaff}
+.video-trocar-fundo:active{transform:scale(.97)}
+.video-toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font:800 .82rem Manrope,Arial;color:#29445d;cursor:pointer}
+.video-toggle input{width:20px;height:20px;accent-color:#1769e8}
+.video-field select{width:100%;min-height:44px;border:1px solid #b9cbe7;border-radius:10px;padding:9px 11px;background:#fff;color:#214b9d;font:700 .82rem Manrope,Arial}
+.video-field input[type="range"]{width:100%;accent-color:#1769e8;min-height:36px}
+.video-field output{color:#1769e8;font-weight:800}
+.pagina-criador-video.dark .video-trocar-fundo{background:#183b68;color:#dceeff;border-color:#5e9cff}
+.pagina-criador-video.dark .video-toggle{color:#e8f2ff}
+.pagina-criador-video.dark .video-field select{background:#10203a;color:#e4edff;border-color:#38527c}
+@media(max-width:520px){.video-template-row{grid-template-columns:repeat(2,minmax(0,1fr))}.video-stage{border-width:4px;border-radius:22px}}
