@@ -3640,3 +3640,107 @@ body::after {
   body::before,
   body::after { display: none; animation: none; }
 }
+
+/* CABEÇALHO NATALINO CENTRALIZADO V2 — título, menu e faixa no centro,
+   com clima de Natal e sem o botão Modo Escuro cobrindo o título. */
+header {
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% -12%, rgba(244, 201, 107, .38), transparent 16rem),
+    radial-gradient(circle at 6% 22%, rgba(23, 99, 78, .5), transparent 12rem),
+    radial-gradient(circle at 94% 22%, rgba(185, 54, 69, .5), transparent 12rem),
+    linear-gradient(125deg, var(--natal-azul-noite) 0%, #123b70 42%, var(--natal-verde) 74%, var(--natal-vinho) 100%);
+  border-bottom: 3px solid var(--natal-dourado);
+}
+
+body.dark header {
+  background:
+    radial-gradient(circle at 50% -12%, rgba(244, 201, 107, .26), transparent 16rem),
+    radial-gradient(circle at 6% 22%, rgba(23, 99, 78, .38), transparent 12rem),
+    radial-gradient(circle at 94% 22%, rgba(185, 54, 69, .38), transparent 12rem),
+    linear-gradient(125deg, #030d21 0%, #0b2b55 46%, #0f4a3a 76%, #5b192d 100%);
+}
+
+header::before {
+  content: "🎄 ✦ 🎅 ✦ 🎄";
+  left: 50%;
+  right: auto;
+  top: 10px;
+  transform: translateX(-50%);
+  letter-spacing: .35rem;
+  white-space: nowrap;
+}
+
+header::after {
+  content: "🎄 Edição especial de Natal e fim de ano • Boas festas 🎄";
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 14px auto 0;
+  white-space: normal;
+  line-height: 1.45;
+  text-align: center;
+}
+
+header > .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+header h1,
+header .titulo-site,
+.marca-site,
+.nome-site {
+  text-align: center;
+  margin-inline: auto;
+}
+
+.nome-site { white-space: normal; }
+.marca-site-link { justify-content: center; }
+header nav,
+nav.menu-principal { justify-content: center; }
+header .filtros-pesquisa { width: 100%; }
+
+@media (max-width: 650px) {
+  /* Espaço no topo para o botão Modo Escuro fixo não cobrir o título. */
+  header { padding: 60px 13px 24px; }
+  header::before {
+    content: "🎄 ✦";
+    left: 14px;
+    top: 14px;
+    transform: none;
+    font-size: 1rem;
+    letter-spacing: .2rem;
+  }
+  header h1,
+  header .titulo-site {
+    font-size: clamp(1.65rem, 8vw, 2.2rem);
+    line-height: 1.15;
+  }
+  .nome-site {
+    font-size: clamp(1.9rem, 9vw, 2.8rem);
+    white-space: normal;
+  }
+  nav.menu-principal { justify-content: center; }
+  nav.menu-principal.menu-principal-aberto > .menu-principal-gatilho {
+    justify-self: center;
+  }
+  header::after {
+    width: fit-content;
+    max-width: calc(100% - 16px);
+    margin-top: 12px;
+    padding: 7px 10px;
+    font-size: .64rem;
+    letter-spacing: .04em;
+  }
+  #temaBtn {
+    top: 10px;
+    right: 10px;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+/* FIM CABEÇALHO NATALINO CENTRALIZADO V2 */
