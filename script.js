@@ -936,31 +936,6 @@ window.baixarImagem = async function(botao, formato = "story") {
             URL.revokeObjectURL(url);
             modalDownload.remove();
         };
-        modalDownload.querySelector("[data-baixar-preview]")?.addEventListener("click", async (evento) => {
-            evento.preventDefault();
-            const baixar = evento.currentTarget;
-            const textoOriginal = baixar.textContent;
-            baixar.textContent = "Preparando...";
-            baixar.setAttribute("aria-busy", "true");
-            try {
-                const resposta = await fetch(url);
-                const blob = await resposta.blob();
-                const urlDownload = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = urlDownload;
-                link.download = nomeArquivo;
-                link.style.display = "none";
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
-            } catch (erro) {
-                if (erro?.name !== "AbortError") window.open(url, "_blank", "noopener");
-            } finally {
-                baixar.textContent = textoOriginal;
-                baixar.removeAttribute("aria-busy");
-            }
-        });
         modalDownload.querySelector("[data-fechar-preview]")?.addEventListener("click", fecharPreview);
         modalDownload.addEventListener("click", evento => {
             if (evento.target === modalDownload) fecharPreview();

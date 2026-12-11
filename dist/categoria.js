@@ -376,31 +376,6 @@ function mostrarPreviewDownload(url, formato) {
     <button type="button" data-fechar-preview style="padding:12px 30px;min-height:46px;background:#ef4444;color:#fff;border:0;border-radius:7px;font-weight:bold;cursor:pointer;">Fechar</button>
   `;
 
-  modal.querySelector("[data-baixar-preview]")?.addEventListener("click", async (evento) => {
-    evento.preventDefault();
-    const baixar = evento.currentTarget;
-    const textoOriginal = baixar.textContent;
-    baixar.textContent = "Preparando...";
-    baixar.setAttribute("aria-busy", "true");
-    try {
-      const resposta = await fetch(url);
-      const blob = await resposta.blob();
-      const urlDownload = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = urlDownload;
-      link.download = nomeArquivo;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(urlDownload), 1500);
-    } catch (erro) {
-      if (erro?.name !== "AbortError") window.open(url, "_blank", "noopener");
-    } finally {
-      baixar.textContent = textoOriginal;
-      baixar.removeAttribute("aria-busy");
-    }
-  });
   const fechar = () => {
     URL.revokeObjectURL(url);
     modal.remove();
