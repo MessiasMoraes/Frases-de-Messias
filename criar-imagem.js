@@ -60,6 +60,17 @@ const MODELOS = {
     corSelo: "#e9c47b",
     sobreposicao: ["rgba(18,25,55,.82)", "rgba(36,45,86,.58)", "rgba(8,12,29,.12)"]
   },
+  "boa-noite-ilustrado": {
+    categoria: "Boa Noite!",
+    frase: "Que a noite acalme o seu coração, que Deus cuide do seu descanso e renove a sua fé para um amanhã cheio de paz e bênçãos.",
+    assinatura: "Durma em paz · Frases de Messias",
+    imagem: "imagens/categorias/boa-noite-ilustrado.svg",
+    fundos: ["imagens/categorias/boa-noite-ilustrado.svg", "imagens/categorias/boa-noite.png"],
+    corTexto: "#fff6e8",
+    corSelo: "#e9c47b",
+    layout: "ilustrado",
+    sobreposicao: ["rgba(43,26,18,.52)", "rgba(43,26,18,.30)", "rgba(43,26,18,.02)"]
+  },
   motivacao: {
     categoria: "Motivação",
     frase: "Você não precisa correr: precisa continuar.",
@@ -180,6 +191,7 @@ function aplicarFundoPrevia(dados) {
   quadroPrevia.style.backgroundImage = `linear-gradient(105deg, ${primeiraCamada} 0%, ${segundaCamada} 49%, ${terceiraCamada} 100%), url("${fundo}")`;
   quadroPrevia.style.backgroundPosition = "center";
   quadroPrevia.style.backgroundSize = "cover";
+  quadroPrevia.style.color = dados.corTexto;
 }
 
 function atualizarContador() {
@@ -308,6 +320,59 @@ async function criarDownload() {
 
     const escala = canvas.width / 1200;
     const margem = 82 * escala;
+    if (dados.layout === "ilustrado") {
+      try {
+        await document.fonts.load(`120px "Great Vibes"`);
+        await document.fonts.load(`600 44px Manrope`);
+      } catch (_) {}
+      ctx.fillStyle = dados.corTexto;
+      ctx.shadowColor = "rgba(0,0,0,.45)";
+      ctx.shadowBlur = 14 * escala;
+      ctx.shadowOffsetY = 3 * escala;
+      // Titulo em letra cursiva, como no modelo de referencia.
+      const titulo = dados.categoria;
+      let tamanhoTitulo = 150 * escala;
+      ctx.font = `${tamanhoTitulo}px "Great Vibes", cursive`;
+      while (ctx.measureText(titulo).width > 560 * escala && tamanhoTitulo > 60 * escala) {
+        tamanhoTitulo -= 6 * escala;
+        ctx.font = `${tamanhoTitulo}px "Great Vibes", cursive`;
+      }
+      let yTitulo = (formatoAtual === "story" ? canvas.height * .16 : canvas.height * .20);
+      ctx.fillText(titulo, margem, yTitulo);
+      // Divisor com coracao dourado.
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = dados.corSelo;
+      ctx.font = `${34 * escala}px Arial`;
+      ctx.fillText("♥", margem + 105 * escala, yTitulo + 52 * escala);
+      ctx.fillRect(margem, yTitulo + 38 * escala, 88 * escala, 3 * escala);
+      ctx.fillRect(margem + 152 * escala, yTitulo + 38 * escala, 88 * escala, 3 * escala);
+      // Frase em fonte limpa, alinhada a esquerda sobre a parede escura.
+      ctx.fillStyle = dados.corTexto;
+      ctx.shadowColor = "rgba(0,0,0,.45)";
+      ctx.shadowBlur = 12 * escala;
+      ctx.shadowOffsetY = 2 * escala;
+      let tamanhoFrase = 47 * escala;
+      let linhasFrase = [];
+      do {
+        ctx.font = `600 ${tamanhoFrase}px Manrope, Arial`;
+        linhasFrase = quebrarLinhas(ctx, frase, 500 * escala);
+        tamanhoFrase -= 2 * escala;
+      } while (linhasFrase.length > 9 && tamanhoFrase > 30 * escala);
+      ctx.font = `600 ${Math.max(tamanhoFrase, 30 * escala)}px Manrope, Arial`;
+      const alturaLinhaFrase = Math.max(tamanhoFrase, 30 * escala) * 1.32;
+      let yFrase = yTitulo + 118 * escala;
+      linhasFrase.forEach((linha) => {
+        ctx.fillText(linha, margem, yFrase);
+        yFrase += alturaLinhaFrase;
+      });
+      ctx.font = `700 ${20 * escala}px Manrope, Arial`;
+      ctx.globalAlpha = .9;
+      ctx.fillText(assinatura, margem, Math.min(yFrase + 34 * escala, canvas.height - 56 * escala));
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+    } else {
     const maxTexto = (formatoAtual === "story" ? 760 : 650) * escala;
     ctx.fillStyle = dados.corTexto;
     ctx.font = `700 ${30 * escala}px Georgia`;
@@ -336,6 +401,7 @@ async function criarDownload() {
     ctx.font = `700 ${18 * escala}px Arial`;
     ctx.fillText(assinatura, margem, Math.min(y + 56 * escala, canvas.height - 60 * escala));
     ctx.globalAlpha = 1;
+    }
 
     const link = document.createElement("a");
     link.download = `frases-de-messias-${modeloAtual}-${formatoAtual}-${Date.now()}.png`;

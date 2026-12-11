@@ -160,3 +160,36 @@
 
 
 .btn-criar-video{grid-column:1/-1;width:100%;border:1px solid rgba(25,91,210,.28);border-radius:16px;padding:13px 18px;background:linear-gradient(135deg,#eef5ff,#f7fbff);color:#174aab;font:700 15px/1.2 Manrope,Arial,sans-serif;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.btn-criar-video:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(25,91,210,.14);background:#fff}.btn-criar-video:active{transform:scale(.98)}@media (prefers-reduced-motion:reduce){.btn-criar-video{transition:none}}body.dark .btn-criar-video{background:rgba(25,91,210,.2);border-color:rgba(157,197,255,.35);color:#dceaff}
+
+/* MODELO BOA NOITE ILUSTRADO — titulo cursivo e frase limpa sobre a ilustracao */
+.mini-boa-noite-ilustrado { background: linear-gradient(145deg, #2b1a12, #7a3b1e 52%, #e9c47b); }
+.quadro-previa[data-modelo="boa-noite-ilustrado"] { color: #fff6e8; }
+.quadro-previa[data-modelo="boa-noite-ilustrado"] .conteudo-previa { width: 56%; justify-content: flex-start; padding-top: clamp(20px, 4vw, 54px); }
+.quadro-previa[data-modelo="boa-noite-ilustrado"] .marca-previa { display: none; }
+.quadro-previa[data-modelo="boa-noite-ilustrado"] .categoria-previa {
+  margin: 0 0 clamp(8px, 1.6vw, 18px);
+  color: #fff6e8;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(38px, 6.4vw, 84px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  text-shadow: 0 3px 14px rgba(0,0,0,.45);
+}
+.quadro-previa[data-modelo="boa-noite-ilustrado"] .conteudo-previa blockquote {
+  font-family: var(--aurora-manrope);
+  font-size: clamp(15px, 2.5vw, 30px);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-shadow: 0 2px 10px rgba(0,0,0,.5);
+}
+.quadro-previa[data-modelo="boa-noite-ilustrado"][data-comprimento="longo"] .conteudo-previa blockquote { font-size: clamp(13px, 2.1vw, 25px); }
+.quadro-previa[data-modelo="boa-noite-ilustrado"] .linha-previa { background: #e9c47b; opacity: .9; }
+@media (max-width: 650px) {
+  .quadro-previa[data-modelo="boa-noite-ilustrado"] .conteudo-previa { width: 62%; }
+  .quadro-previa[data-modelo="boa-noite-ilustrado"] .categoria-previa { font-size: clamp(32px, 10vw, 54px); }
+  .quadro-previa[data-modelo="boa-noite-ilustrado"] .conteudo-previa blockquote { font-size: clamp(13px, 4vw, 20px); }
+}
