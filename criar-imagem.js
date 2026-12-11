@@ -88,7 +88,7 @@ const MODELOS = {
     fundos: ["imagens/categorias/familia.png", "imagens/categorias/fe.png", "imagens/categorias/bom-dia.png"],
     corTexto: "#fffdf7",
     corSelo: "#e7ad56",
-    sobreposicao: ["rgba(60,12,18,.78)", "rgba(90,20,28,.55)", "rgba(20,8,12,.10)"]
+    sobreposicao: ["rgba(60,12,18,.88)", "rgba(90,20,28,.72)", "rgba(20,8,12,.30)"]
   },
   "ano-novo": {
     categoria: "Ano Novo",
@@ -98,7 +98,7 @@ const MODELOS = {
     fundos: ["imagens/categorias/esperanca.png", "imagens/categorias/bom-dia.png", "imagens/categorias/sucesso.png"],
     corTexto: "#fffdf7",
     corSelo: "#ffd071",
-    sobreposicao: ["rgba(10,20,50,.78)", "rgba(20,40,90,.55)", "rgba(8,12,30,.10)"]
+    sobreposicao: ["rgba(10,20,50,.88)", "rgba(20,40,90,.72)", "rgba(8,12,30,.30)"]
   },
   amizade: {
     categoria: "Amizade",
@@ -177,6 +177,9 @@ function escolherFundo(dados, fundoAnterior = "") {
 function aplicarFundoPrevia(dados) {
   const fundo = dados.fundoAtual || dados.imagem;
   const [primeiraCamada, segundaCamada, terceiraCamada] = dados.sobreposicao;
+  // A cor do texto da prévia é a mesma do download; sem isso a frase
+  // herdava a cor escura do corpo e sumia sobre fotos escuras.
+  quadroPrevia.style.color = dados.corTexto;
   quadroPrevia.style.backgroundImage = `linear-gradient(105deg, ${primeiraCamada} 0%, ${segundaCamada} 49%, ${terceiraCamada} 100%), url("${fundo}")`;
   quadroPrevia.style.backgroundPosition = "center";
   quadroPrevia.style.backgroundSize = "cover";
