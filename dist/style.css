@@ -3640,3 +3640,52 @@ body::after {
   body::before,
   body::after { display: none; animation: none; }
 }
+
+/* CABEÇALHO MOBILE — ajuste de sobreposição e leitura */
+@media (max-width: 480px) {
+  #temaBtn {
+    top: auto;
+    right: 12px;
+    bottom: 16px;
+    min-width: 112px;
+    width: auto;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    font-size: 12px;
+    z-index: 1000;
+  }
+
+  header .container {
+    gap: 10px;
+  }
+
+  .marca-site {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 2px;
+  }
+
+  .marca-site-link {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .nome-site {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: clamp(2rem, 9.6vw, 3.2rem);
+    letter-spacing: -.065em;
+  }
+
+  #pesquisa,
+  #pesquisaAutor {
+    min-width: 0;
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+}
