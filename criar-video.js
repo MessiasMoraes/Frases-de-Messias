@@ -4,10 +4,18 @@ const CONFIG = {
 };
 
 const TEMPLATES = {
-  editorial: { colors: ["#102a43", "#4f9da6"], overlay: "rgba(7,24,39,.22)", accent: "#e9fbf5" },
-  aurora: { colors: ["#0d54c9", "#d59b54"], overlay: "rgba(7,25,69,.28)", accent: "#ffe2a2" },
-  noite: { colors: ["#071126", "#244d86"], overlay: "rgba(3,8,22,.52)", accent: "#b9d4ff" },
-  dourado: { colors: ["#7b3f18", "#e7ad56"], overlay: "rgba(45,18,5,.34)", accent: "#fff0bd" }
+  editorial: { colors: ["#102a43", "#4f9da6"], overlay: "rgba(7,24,39,.22)", accent: "#e9fbf5", fundos: ["imagens/categorias/bom-dia.png", "imagens/categorias/fe.png", "imagens/categorias/reflexao.png"] },
+  aurora: { colors: ["#0d54c9", "#d59b54"], overlay: "rgba(7,25,69,.28)", accent: "#ffe2a2", fundos: ["imagens/categorias/motivacao.png", "imagens/categorias/sucesso.png", "imagens/categorias/bom-dia.png"] },
+  noite: { colors: ["#071126", "#244d86"], overlay: "rgba(3,8,22,.52)", accent: "#b9d4ff", fundos: ["imagens/categorias/boa-noite.png", "imagens/categorias/fe.png", "imagens/categorias/reflexao.png"] },
+  dourado: { colors: ["#7b3f18", "#e7ad56"], overlay: "rgba(45,18,5,.34)", accent: "#fff0bd", fundos: ["imagens/categorias/amor.png", "imagens/categorias/gratidao.png", "imagens/categorias/familia.png"] },
+  natal: { colors: ["#3c0c12", "#17634e"], overlay: "rgba(60,12,18,.42)", accent: "#f4c96b", fundos: ["imagens/categorias/familia.png", "imagens/categorias/fe.png", "imagens/categorias/bom-dia.png"] },
+  "ano-novo": { colors: ["#0a1432", "#d4a017"], overlay: "rgba(10,20,50,.44)", accent: "#ffd071", fundos: ["imagens/categorias/esperanca.png", "imagens/categorias/bom-dia.png", "imagens/categorias/sucesso.png"] }
+};
+
+const FONTES = {
+  elegante: (size) => `italic 700 ${size}px Georgia, "Times New Roman", serif`,
+  moderna: (size) => `800 ${size}px Manrope, Arial, sans-serif`,
+  classica: (size) => `700 ${size}px Georgia, "Times New Roman", serif`
 };
 
 const DEFAULT_IMAGE = "imagens/categorias/bom-dia.png";
@@ -36,6 +44,15 @@ const novaCenaBtn = document.getElementById("novaCena");
 const transicao = document.getElementById("videoTransicao");
 const formatoExportacao = document.getElementById("videoFormatoExportacao");
 const formatoStatus = document.getElementById("videoFormatoStatus");
+const fonteSelect = document.getElementById("videoFonte");
+const tamanhoTextoInput = document.getElementById("videoTamanhoTexto");
+const tamanhoTextoValor = document.getElementById("tamanhoTextoValor");
+const escurecerInput = document.getElementById("videoEscurecer");
+const escurecerValor = document.getElementById("escurecerValor");
+const volumeInput = document.getElementById("videoVolume");
+const volumeValor = document.getElementById("volumeValor");
+const progressoBarraInput = document.getElementById("videoProgressoBarra");
+const trocarFundoBtn = document.getElementById("trocarFundoVideo");
 
 let formato = "story";
 let template = "editorial";
@@ -54,6 +71,13 @@ let ffmpegInstance = null;
 let ffmpegLoading = null;
 let ultimoVideoBlob = null;
 let ultimoVideoNome = "";
+let fonteAtual = "elegante";
+let escalaTexto = 1;
+let escurecerFundo = .35;
+let volumeMusica = .8;
+let mostrarProgresso = true;
+let progressoGeral = .4;
+let fundoCategoriaAtual = "";
 
 function salvarVideoParaPublicacao(blob, nome) {
   return new Promise((resolve, reject) => {
@@ -77,8 +101,14 @@ const MODELOS_VIDEO = {
   "gratidao": "dourado",
   "motivacao": "aurora",
   "familia": "aurora",
+  "amizade": "aurora",
+  "esperanca": "aurora",
+  "sucesso": "aurora",
+  "vida": "editorial",
   "bom-dia": "editorial",
-  "fe": "editorial"
+  "fe": "editorial",
+  "natal": "natal",
+  "ano-novo": "ano-novo"
 };
 
 function carregarDadosDoCriadorDeImagens(){
@@ -165,6 +195,17 @@ function drawBackground(progress, clear = true) {
   context.fillRect(0, 0, cfg.width, cfg.height);
   context.fillStyle = style.overlay;
   context.fillRect(0, 0, cfg.width, cfg.height);
+  // Controle "Escurecer fundo": véu preto ajustável para o texto respirar.
+  if (escurecerFundo > 0) {
+    context.fillStyle = `rgba(0,0,0,${escurecerFundo})`;
+    context.fillRect(0, 0, cfg.width, cfg.height);
+  }
+  // Vinheta cinematográfica: escurece as bordas e concentra o olhar no centro.
+  const vinheta = context.createRadialGradient(cfg.width / 2, cfg.height / 2, Math.min(cfg.width, cfg.height) * .32, cfg.width / 2, cfg.height / 2, Math.max(cfg.width, cfg.height) * .72);
+  vinheta.addColorStop(0, "rgba(0,0,0,0)");
+  vinheta.addColorStop(1, "rgba(0,0,0,.42)");
+  context.fillStyle = vinheta;
+  context.fillRect(0, 0, cfg.width, cfg.height);
 }
 
 function sceneText(scene) {
@@ -197,9 +238,16 @@ function drawText(scene, progress, opacity = 1) {
   if (animacaoAtual === "bounce") { alpha *= Math.min(1, p * 3); offsetY = Math.sin(entrance * Math.PI * 1.25) * (1 - entrance) * -18; scale = .94 + entrance * .06; }
   if (animacaoAtual === "static") { alpha = opacity; }
 
-  const quoteSize = formato === "feed" ? 64 : 76;
-  const quoteFont = `italic 700 ${quoteSize}px Georgia, serif`;
-  const lines = wrapText(visibleQuote, cfg.width * .78, quoteFont);
+  // Tamanho automático: frase curta ganha presença, frase longa encolhe
+  // até caber na área segura, sem cortar nem estourar a tela.
+  const fonte = FONTES[fonteAtual] || FONTES.elegante;
+  let quoteSize = (formato === "feed" ? 68 : 82) * escalaTexto;
+  let lines = wrapText(visibleQuote, cfg.width * .8, fonte(quoteSize));
+  while ((lines.length > 6 || lines.length * quoteSize * 1.22 > cfg.height * .5) && quoteSize > 34) {
+    quoteSize -= 4;
+    lines = wrapText(visibleQuote, cfg.width * .8, fonte(quoteSize));
+  }
+  const quoteFont = fonte(quoteSize);
   const lineHeight = quoteSize * 1.22;
   const quoteY = cfg.height * .48 - ((lines.length - 1) * lineHeight) / 2;
 
@@ -211,9 +259,24 @@ function drawText(scene, progress, opacity = 1) {
   context.translate(-cfg.width / 2, -cfg.height / 2);
   context.textAlign = "center";
   context.textBaseline = "middle";
+  // Sombra suave em todo o texto: legibilidade sobre qualquer foto.
+  context.shadowColor = "rgba(0,0,0,.55)";
+  context.shadowBlur = 18;
+  context.shadowOffsetY = 4;
   context.fillStyle = style.accent;
   context.font = `800 ${formato === "feed" ? 34 : 36}px Manrope, Arial`;
+  try { context.letterSpacing = "6px"; } catch (_) {}
   context.fillText("FRASES DE MESSIAS", cfg.width / 2, cfg.height * .13);
+  try { context.letterSpacing = "0px"; } catch (_) {}
+  // Linha dourada sob a marca, como assinatura editorial.
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
+  context.fillStyle = style.accent;
+  context.globalAlpha = clamp(alpha) * .9;
+  context.fillRect(cfg.width / 2 - 70, cfg.height * .13 + 34, 140, 4);
+  context.globalAlpha = clamp(alpha);
+  context.shadowBlur = 18;
+  context.shadowOffsetY = 4;
   context.font = quoteFont;
   context.fillStyle = "#fffdf7";
   lines.forEach((line, index) => context.fillText(line, cfg.width / 2, quoteY + index * lineHeight));
@@ -222,7 +285,22 @@ function drawText(scene, progress, opacity = 1) {
   context.font = `600 ${formato === "feed" ? 40 : 46}px Manrope, Arial`;
   context.fillStyle = "#ffffffee";
   context.fillText(signature, cfg.width / 2, quoteBottom + lineHeight * .78);
+  // Rodapé discreto com o endereço do site, dentro da área segura.
+  context.font = `700 ${formato === "feed" ? 28 : 30}px Manrope, Arial`;
+  context.fillStyle = "rgba(255,255,255,.82)";
+  context.fillText("frasesdemessias.com.br", cfg.width / 2, cfg.height * (formato === "feed" ? .93 : .9));
   context.restore();
+
+  // Barra de progresso fina no rodapé, como nos vídeos profissionais.
+  if (mostrarProgresso) {
+    context.save();
+    context.globalAlpha = clamp(opacity);
+    context.fillStyle = "rgba(255,255,255,.25)";
+    context.fillRect(0, cfg.height - 10, cfg.width, 10);
+    context.fillStyle = style.accent;
+    context.fillRect(0, cfg.height - 10, cfg.width * clamp(progressoGeral), 10);
+    context.restore();
+  }
 }
 
 function drawScene(scene, progress = 1, { clear = true, opacity = 1 } = {}) {
@@ -281,6 +359,7 @@ function drawTransition(current, next, progress) {
 
 function drawTimeline(progress = .4) {
   const p = clamp(progress);
+  progressoGeral = p;
   if (cenas.length === 1) {
     drawScene(cenas[0], p);
     return;
@@ -388,6 +467,24 @@ function escolherTemplate(button) {
     item.classList.toggle("is-active", active);
     item.setAttribute("aria-pressed", String(active));
   });
+  trocarFundoCategoria();
+}
+
+async function trocarFundoCategoria() {
+  const fundos = TEMPLATES[template]?.fundos || [];
+  if (!fundos.length) { atualizarPrevia(); return; }
+  const disponiveis = fundos.filter((f) => f !== fundoCategoriaAtual);
+  const lista = disponiveis.length ? disponiveis : fundos;
+  const escolhido = lista[Math.floor(Math.random() * lista.length)];
+  try {
+    fundoVideo = null;
+    fundo = await carregarImagem(escolhido);
+    fundoCategoriaAtual = escolhido;
+    document.getElementById("videoFundoNome").textContent = "Fundo da categoria";
+    setStatus("Fundo trocado. Cada troca usa uma foto diferente do estilo.");
+  } catch (_) {
+    setStatus("Não foi possível carregar o fundo da categoria.", true);
+  }
   atualizarPrevia();
 }
 
@@ -477,7 +574,8 @@ async function exportarVideo() {
   if (!mime) { setStatus("Este navegador não encontrou um formato de vídeo compatível.", true); return; }
   exportar.disabled = true;
   reproduzir.disabled = true;
-  setStatus(`Renderizando ${cenas.length} ${cenas.length === 1 ? "cena" : "cenas"} no aparelho...`);
+  if (compartilhar) compartilhar.disabled = true;
+  setStatus(`Renderizando ${cenas.length} ${cenas.length === 1 ? "cena" : "cenas"} no aparelho... 0%`);
   let audioContext;
   let audioElement;
   try {
@@ -491,8 +589,14 @@ async function exportarVideo() {
       audioElement.crossOrigin = "anonymous";
       const source = audioContext.createMediaElementSource(audioElement);
       const destination = audioContext.createMediaStreamDestination();
-      source.connect(destination);
-      source.connect(audioContext.destination);
+      const ganho = audioContext.createGain();
+      ganho.gain.value = volumeMusica;
+      // Fade-out suave no último segundo, sem corte seco da música.
+      ganho.gain.setValueAtTime(volumeMusica, audioContext.currentTime + Math.max(0, seconds - 1));
+      ganho.gain.linearRampToValueAtTime(0, audioContext.currentTime + seconds);
+      source.connect(ganho);
+      ganho.connect(destination);
+      ganho.connect(audioContext.destination);
       stream = new MediaStream([...videoStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
       await audioContext.resume();
       await audioElement.play();
@@ -505,9 +609,15 @@ async function exportarVideo() {
       recorder.onstop = resolve;
     });
     const started = performance.now();
+    let ultimoPercentual = -1;
     const draw = () => {
       const elapsed = (performance.now() - started) / 1000;
       drawTimeline(Math.min(1, elapsed / seconds));
+      const percentual = Math.min(100, Math.round(elapsed / seconds * 100));
+      if (percentual !== ultimoPercentual) {
+        ultimoPercentual = percentual;
+        setStatus(`Renderizando vídeo profissional... ${percentual}%`);
+      }
       if (elapsed < seconds) requestAnimationFrame(draw);
     };
     recorder.start(200);
@@ -613,6 +723,13 @@ exportar.addEventListener("click", exportarVideo);
 compartilhar?.addEventListener("click", compartilharVideo);
 if (compartilhar) compartilhar.disabled = true;
 document.getElementById("temaBtn")?.addEventListener("click", () => { document.body.classList.toggle("dark"); document.getElementById("temaBtn").textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro"; });
+
+fonteSelect?.addEventListener("change", () => { fonteAtual = fonteSelect.value; atualizarPrevia(); });
+tamanhoTextoInput?.addEventListener("input", () => { escalaTexto = Number(tamanhoTextoInput.value) / 100; if (tamanhoTextoValor) tamanhoTextoValor.textContent = `${tamanhoTextoInput.value}%`; atualizarPrevia(); });
+escurecerInput?.addEventListener("input", () => { escurecerFundo = Number(escurecerInput.value) / 100; if (escurecerValor) escurecerValor.textContent = `${escurecerInput.value}%`; atualizarPrevia(); });
+volumeInput?.addEventListener("input", () => { volumeMusica = Number(volumeInput.value) / 100; if (volumeValor) volumeValor.textContent = `${volumeInput.value}%`; });
+progressoBarraInput?.addEventListener("change", () => { mostrarProgresso = progressoBarraInput.checked; atualizarPrevia(); });
+trocarFundoBtn?.addEventListener("click", trocarFundoCategoria);
 
 renderCenas();
 carregarDadosDoCriadorDeImagens();
