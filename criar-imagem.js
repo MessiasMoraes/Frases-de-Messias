@@ -79,6 +79,66 @@ const MODELOS = {
     corTexto: "#fffdf7",
     corSelo: "#f0c887",
     sobreposicao: ["rgba(38,35,25,.74)", "rgba(92,76,42,.46)", "rgba(22,18,12,.10)"]
+  },
+  natal: {
+    categoria: "Natal",
+    frase: "Que o Natal acenda em você a mesma luz que guia quem nunca desiste de amar.",
+    assinatura: "Feliz Natal · Frases de Messias",
+    imagem: "imagens/categorias/familia.png",
+    fundos: ["imagens/categorias/familia.png", "imagens/categorias/fe.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#e7ad56",
+    sobreposicao: ["rgba(60,12,18,.78)", "rgba(90,20,28,.55)", "rgba(20,8,12,.10)"]
+  },
+  "ano-novo": {
+    categoria: "Ano Novo",
+    frase: "O ano termina, mas a fé recomeça: que o novo ano te encontre de coração aberto.",
+    assinatura: "Feliz Ano Novo · Frases de Messias",
+    imagem: "imagens/categorias/esperanca.png",
+    fundos: ["imagens/categorias/esperanca.png", "imagens/categorias/bom-dia.png", "imagens/categorias/sucesso.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#ffd071",
+    sobreposicao: ["rgba(10,20,50,.78)", "rgba(20,40,90,.55)", "rgba(8,12,30,.10)"]
+  },
+  amizade: {
+    categoria: "Amizade",
+    frase: "Amigos são a família que a vida nos permite escolher.",
+    assinatura: "Com carinho, Messias",
+    imagem: "imagens/categorias/amizade.png",
+    fundos: ["imagens/categorias/amizade.png", "imagens/categorias/familia.png", "imagens/categorias/amor.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#f0b091",
+    sobreposicao: ["rgba(18,52,48,.78)", "rgba(38,90,82,.52)", "rgba(10,28,26,.10)"]
+  },
+  esperanca: {
+    categoria: "Esperança",
+    frase: "Enquanto há vida, há esperança.",
+    assinatura: "Uma mensagem para compartilhar",
+    imagem: "imagens/categorias/esperanca.png",
+    fundos: ["imagens/categorias/esperanca.png", "imagens/categorias/fe.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#c9d9db",
+    sobreposicao: ["rgba(16,44,40,.78)", "rgba(34,84,72,.52)", "rgba(8,24,20,.10)"]
+  },
+  sucesso: {
+    categoria: "Sucesso",
+    frase: "O sucesso é a consequência de um trabalho árduo e dedicação.",
+    assinatura: "Siga com coragem",
+    imagem: "imagens/categorias/sucesso.png",
+    fundos: ["imagens/categorias/sucesso.png", "imagens/categorias/motivacao.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#ffd071",
+    sobreposicao: ["rgba(48,28,12,.78)", "rgba(104,62,20,.52)", "rgba(24,14,6,.10)"]
+  },
+  vida: {
+    categoria: "Vida",
+    frase: "A vida é um presente, celebre cada momento.",
+    assinatura: "Uma mensagem para compartilhar",
+    imagem: "imagens/categorias/vida.png",
+    fundos: ["imagens/categorias/vida.png", "imagens/categorias/gratidao.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#f3c76e",
+    sobreposicao: ["rgba(30,48,28,.78)", "rgba(66,92,52,.52)", "rgba(16,26,14,.10)"]
   }
 };
 
@@ -154,6 +214,13 @@ function selecionarModelo(modelo) {
   aplicarFundoPrevia(dados);
   statusCriador.textContent = `Modelo ${dados.categoria} selecionado.`;
   atualizarPrevia();
+}
+
+function trocarFundo() {
+  const dados = MODELOS[modeloAtual];
+  dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
+  aplicarFundoPrevia(dados);
+  statusCriador.textContent = `Fundo trocado. Cada download usa um fundo diferente do modelo ${dados.categoria}.`;
 }
 
 function selecionarFormato(formato) {
@@ -292,6 +359,7 @@ textoImagem.addEventListener("input", atualizarPrevia);
 assinaturaImagem.addEventListener("input", atualizarPrevia);
 botaoBaixar.addEventListener("click", criarDownload);
 document.getElementById("restaurarModelo").addEventListener("click", () => selecionarModelo(modeloAtual));
+document.getElementById("trocarFundo")?.addEventListener("click", trocarFundo);
 document.getElementById("criarVideoComFrase")?.addEventListener("click", abrirCriadorVideo);
 document.getElementById("temaBtn").addEventListener("click", () => {
   document.body.classList.toggle("dark");

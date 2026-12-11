@@ -83,6 +83,12 @@
 .mini-boa-noite { background: linear-gradient(145deg, #111b47, #354a82 52%, #d0a45e); }
 .mini-motivacao { background: linear-gradient(145deg, #ffd78b, #d57b28 52%, #5c2b18); }
 .mini-familia { background: linear-gradient(145deg, #eacfa3, #aa7950 52%, #394c3f); }
+.mini-natal { background: linear-gradient(145deg, #f7d9a0, #b4232f 52%, #1e4d2b); }
+.mini-ano-novo { background: linear-gradient(145deg, #ffe9a8, #d4a017 52%, #0e1e4a); }
+.mini-amizade { background: linear-gradient(145deg, #cfe8e2, #3f8f80 52%, #123430); }
+.mini-esperanca { background: linear-gradient(145deg, #d8ecdf, #4a8f6a 52%, #102c28); }
+.mini-sucesso { background: linear-gradient(145deg, #ffe1a1, #c97a1e 52%, #3a1c0c); }
+.mini-vida { background: linear-gradient(145deg, #e6f0c8, #7a9e4e 52%, #1e301c); }
 .grupo-formatos { padding: 0; margin: 0 0 23px; border: 0; }
 .opcoes-formato { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .opcao-formato { min-height: 58px; padding: 8px; border: 1px solid #ded5c7; border-radius: 8px; background: #fffdf9; color: #3a3e3e; text-align: left; transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
@@ -102,6 +108,8 @@
 .btn-baixar-imagem:hover, .btn-baixar-imagem:focus-visible { opacity: 1; background: #ad6d20; transform: translateY(-2px); }
 .btn-baixar-imagem:active { transform: scale(.98); }
 .btn-restaurar { min-height: 42px; padding: 8px; background: transparent; color: #665b4e; font: 700 .77rem var(--aurora-manrope); }
+.btn-trocar-fundo { min-height: 42px; padding: 8px; border: 1px solid #ded5c7; border-radius: 7px; background: #fffdf9; color: #665b4e; font: 700 .77rem var(--aurora-manrope); cursor: pointer; }
+.btn-trocar-fundo:hover, .btn-trocar-fundo:focus-visible { border-color: var(--aurora-dourado); background: #f6ecdf; }
 .btn-restaurar:hover, .btn-restaurar:focus-visible { background: #f6ecdf; opacity: 1; }
 .nota-download, .status-criador { margin: 14px 0 0; color: #786d5f; font-size: .71rem; line-height: 1.55; }
 .status-criador { min-height: 1.3em; color: #8b5312; font-weight: 700; }
