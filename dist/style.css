@@ -3424,3 +3424,174 @@ body.dark .meta-previa-comunidade span { background: #173d65; color: #b9e4ff; }
   body.dark .hero #copiarBtn, body.dark .btn-categoria, body.dark #listaFrases .cardFrase { transition: none; }
 }
 /* FIM AURORA DARK FIX V1 */
+
+/* TEMA NATALINO DE FIM DE ANO — Frases de Messias */
+:root {
+  --natal-azul-noite: #071936;
+  --natal-azul: #103b72;
+  --natal-vinho: #8f2438;
+  --natal-vermelho: #b93645;
+  --natal-dourado: #f4c96b;
+  --natal-creme: #fffaf0;
+  --natal-verde: #17634e;
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 5%, rgba(244, 201, 107, .16), transparent 15rem),
+    radial-gradient(circle at 92% 18%, rgba(143, 36, 56, .10), transparent 18rem),
+    #f8f7f3;
+}
+
+header {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 84% 10%, rgba(244, 201, 107, .2), transparent 10rem),
+    linear-gradient(125deg, var(--natal-azul-noite) 0%, #123b70 48%, var(--natal-vinho) 100%);
+  border-bottom: 3px solid var(--natal-dourado);
+  box-shadow: 0 10px 28px rgba(7, 25, 54, .18);
+}
+
+header::before {
+  content: "✦  ✧  ✦";
+  position: absolute;
+  top: 10px;
+  right: 4%;
+  color: rgba(255, 232, 162, .75);
+  font-size: 1.2rem;
+  letter-spacing: .55rem;
+  pointer-events: none;
+}
+
+header::after {
+  content: "Edição especial de fim de ano  •  Boas festas";
+  display: block;
+  width: min(1100px, calc(100% - 30px));
+  margin: 14px auto -3px;
+  padding: 7px 14px;
+  border: 1px solid rgba(244, 201, 107, .46);
+  border-radius: 999px;
+  background: rgba(7, 25, 54, .28);
+  color: var(--natal-creme);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.nome-site-de { color: var(--natal-dourado); }
+nav .menu-canais-gatilho { border-color: rgba(244, 201, 107, .62); background: rgba(143, 36, 56, .44); }
+nav .menu-canais-gatilho:hover,
+nav .menu-canais-gatilho:focus-visible,
+nav .menu-canais-gatilho[aria-expanded="true"] { background: rgba(185, 54, 69, .8); border-color: var(--natal-dourado); }
+nav a:hover { color: #ffe8a5; }
+
+.hero,
+.previa-comunidade,
+.categoriasDestaque,
+.categorias,
+.bloco-seo-frases-messias,
+.colecoes-destaque,
+.categoria-hero,
+.colecao-hero {
+  border-color: rgba(185, 54, 69, .2);
+}
+
+.hero {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(244, 201, 107, .16), transparent 12rem),
+    linear-gradient(145deg, #fffdf7, #fff7ee);
+  box-shadow: 0 10px 28px rgba(91, 35, 38, .09);
+}
+
+.hero h2,
+#todas-as-frases > h2,
+.categorias h2,
+.categoriasDestaque h2,
+.colecoes-destaque h2 { color: var(--natal-vinho); }
+
+.btn-categoria,
+.btn-colecao-relacionada {
+  border-color: rgba(143, 36, 56, .4);
+  background: linear-gradient(135deg, #fffaf0, #fff1df);
+  color: var(--natal-vinho);
+}
+
+.btn-categoria:hover,
+.btn-categoria:focus-visible,
+.btn-colecao-relacionada:hover,
+.btn-colecao-relacionada:focus-visible {
+  border-color: var(--natal-dourado);
+  background: linear-gradient(135deg, #fff7d6, #ffe5d7);
+  color: #6f1d31;
+}
+
+#listaFrases .cardFrase,
+.card-frase-colecao,
+.card-colecao,
+.card-categoria-pagina,
+.card-frase-destaque {
+  border-color: rgba(143, 36, 56, .18);
+  box-shadow: 0 12px 28px rgba(91, 35, 38, .1);
+}
+
+#listaFrases .botoes,
+#listaFrases .estatisticas { background: #fffaf3; }
+#listaFrases .botoes button { background: linear-gradient(135deg, var(--natal-vinho), var(--natal-vermelho)); box-shadow: 0 7px 14px rgba(143, 36, 56, .2); }
+#listaFrases .botoes button:hover { background: linear-gradient(135deg, #a32d43, #c94650); }
+
+.chamada-criador-imagem-conteudo {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(244, 201, 107, .25), transparent 12rem),
+    linear-gradient(120deg, #071936, #123b70 54%, #8f2438);
+  border-color: rgba(244, 201, 107, .5);
+}
+
+.btn-criador-imagem { background: var(--natal-dourado); color: #5b2a16; }
+.btn-criador-imagem:hover { background: #ffe7a1; color: #5b2a16; }
+
+footer {
+  background: linear-gradient(135deg, #071936, #103b72 52%, #681d35);
+  border-top: 3px solid rgba(244, 201, 107, .72);
+}
+footer a { color: #ffe4a0; }
+#temaBtn { background: linear-gradient(135deg, var(--natal-vinho), #d28a2d); }
+
+body.dark {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(244, 201, 107, .1), transparent 20rem),
+    radial-gradient(circle at 92% 18%, rgba(185, 54, 69, .16), transparent 22rem),
+    #07111f;
+}
+body.dark header { background: linear-gradient(125deg, #030d21, #0b2b55 52%, #5b192d); }
+body.dark header::after { background: rgba(3, 13, 33, .55); color: #ffe8a5; }
+body.dark .hero,
+body.dark .previa-comunidade,
+body.dark .categoriasDestaque,
+body.dark .categorias,
+body.dark .bloco-seo-frases-messias,
+body.dark .colecoes-destaque,
+body.dark .categoria-hero,
+body.dark .colecao-hero { border-color: rgba(244, 201, 107, .3); }
+body.dark .hero h2,
+body.dark #todas-as-frases > h2,
+body.dark .categorias h2,
+body.dark .categoriasDestaque h2,
+body.dark .colecoes-destaque h2 { color: #ffe2a0; }
+body.dark .btn-categoria,
+body.dark .btn-colecao-relacionada { border-color: rgba(244, 201, 107, .45); background: linear-gradient(135deg, #2b1d28, #172d4a); color: #ffe5a6; }
+body.dark #listaFrases .botoes,
+body.dark #listaFrases .estatisticas { background: #101f32; }
+
+@media (max-width: 650px) {
+  header::before { top: 7px; right: 3%; font-size: .85rem; letter-spacing: .3rem; }
+  header::after { width: calc(100% - 24px); margin-top: 11px; padding: 6px 8px; font-size: .66rem; letter-spacing: .045em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header::before { content: "✦  ✧  ✦"; }
+}
+/* FIM TEMA NATALINO DE FIM DE ANO */
