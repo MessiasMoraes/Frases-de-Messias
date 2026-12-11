@@ -602,7 +602,7 @@ function criarCardFrase(f, lista) {
         </div>
         <div class="botoes">
             <button onclick="curtir('${f.id}')">❤️ Curtir</button>
-            <button onclick="copiar('${f.texto.replace(/'/g, "\\'")}')">📋 Copiar</button>
+            <button onclick="copiar('${f.texto.replace(/'/g, "\\'")}')">📋 Copiar frase</button>
             <button onclick="compartilhar('${f.id}', '${f.texto.replace(/'/g, "\\'")}')">📤 Compartilhar</button>
             <button type="button" class="btn-baixar" onclick="mostrarOpcoesDownload(this)" aria-expanded="false">📥 Baixar</button>
         </div>

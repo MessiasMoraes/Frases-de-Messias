@@ -229,7 +229,7 @@ function renderizar(frases) {
         </div>
         <div class="botoes" aria-label="Ações da frase">
           <button type="button" data-acao="curtir" data-id="${id}">Curtir</button>
-          <button type="button" data-acao="copiar" data-id="${id}">Copiar</button>
+          <button type="button" data-acao="copiar" data-id="${id}">Copiar frase</button>
           <button type="button" data-acao="compartilhar" data-id="${id}">Compartilhar</button>
           <button type="button" class="btn-baixar" data-acao="baixar" data-id="${id}" aria-expanded="false">📥 Baixar</button>
         </div>
