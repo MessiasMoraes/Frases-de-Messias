@@ -79,6 +79,66 @@ const MODELOS = {
     corTexto: "#fffdf7",
     corSelo: "#f0c887",
     sobreposicao: ["rgba(38,35,25,.74)", "rgba(92,76,42,.46)", "rgba(22,18,12,.10)"]
+  },
+  natal: {
+    categoria: "Natal",
+    frase: "Que o Natal acenda em você a mesma luz que guia quem nunca desiste de amar.",
+    assinatura: "Feliz Natal · Frases de Messias",
+    imagem: "imagens/categorias/familia.png",
+    fundos: ["imagens/categorias/familia.png", "imagens/categorias/fe.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#e7ad56",
+    sobreposicao: ["rgba(60,12,18,.78)", "rgba(90,20,28,.55)", "rgba(20,8,12,.10)"]
+  },
+  "ano-novo": {
+    categoria: "Ano Novo",
+    frase: "O ano termina, mas a fé recomeça: que o novo ano te encontre de coração aberto.",
+    assinatura: "Feliz Ano Novo · Frases de Messias",
+    imagem: "imagens/categorias/esperanca.png",
+    fundos: ["imagens/categorias/esperanca.png", "imagens/categorias/bom-dia.png", "imagens/categorias/sucesso.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#ffd071",
+    sobreposicao: ["rgba(10,20,50,.78)", "rgba(20,40,90,.55)", "rgba(8,12,30,.10)"]
+  },
+  amizade: {
+    categoria: "Amizade",
+    frase: "Amigos são a família que a vida nos permite escolher.",
+    assinatura: "Com carinho, Messias",
+    imagem: "imagens/categorias/amizade.png",
+    fundos: ["imagens/categorias/amizade.png", "imagens/categorias/familia.png", "imagens/categorias/amor.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#f0b091",
+    sobreposicao: ["rgba(18,52,48,.78)", "rgba(38,90,82,.52)", "rgba(10,28,26,.10)"]
+  },
+  esperanca: {
+    categoria: "Esperança",
+    frase: "Enquanto há vida, há esperança.",
+    assinatura: "Uma mensagem para compartilhar",
+    imagem: "imagens/categorias/esperanca.png",
+    fundos: ["imagens/categorias/esperanca.png", "imagens/categorias/fe.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#c9d9db",
+    sobreposicao: ["rgba(16,44,40,.78)", "rgba(34,84,72,.52)", "rgba(8,24,20,.10)"]
+  },
+  sucesso: {
+    categoria: "Sucesso",
+    frase: "O sucesso é a consequência de um trabalho árduo e dedicação.",
+    assinatura: "Siga com coragem",
+    imagem: "imagens/categorias/sucesso.png",
+    fundos: ["imagens/categorias/sucesso.png", "imagens/categorias/motivacao.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#ffd071",
+    sobreposicao: ["rgba(48,28,12,.78)", "rgba(104,62,20,.52)", "rgba(24,14,6,.10)"]
+  },
+  vida: {
+    categoria: "Vida",
+    frase: "A vida é um presente, celebre cada momento.",
+    assinatura: "Uma mensagem para compartilhar",
+    imagem: "imagens/categorias/vida.png",
+    fundos: ["imagens/categorias/vida.png", "imagens/categorias/gratidao.png", "imagens/categorias/bom-dia.png"],
+    corTexto: "#fffdf7",
+    corSelo: "#f3c76e",
+    sobreposicao: ["rgba(30,48,28,.78)", "rgba(66,92,52,.52)", "rgba(16,26,14,.10)"]
   }
 };
 
@@ -135,12 +195,20 @@ function escolherFundo(dados, fundoAnterior = "") {
 
 function aplicarFundoPrevia(dados) {
   quadroPrevia.dataset.estilo = estiloAtual;
-  if (estiloAtual === "ilustrativo") {
+  if (estiloAtual !== "fotografico") {
     const [base, meio, detalhe] = PALETAS_ILUSTRATIVAS[modeloAtual] || ["#123d68", "#4d80ad", "#e7ad56"];
     quadroPrevia.style.setProperty("--ilustracao-base", base);
     quadroPrevia.style.setProperty("--ilustracao-meio", meio);
     quadroPrevia.style.setProperty("--ilustracao-detalhe", detalhe);
-    quadroPrevia.style.backgroundImage = `linear-gradient(135deg, ${base}, ${meio} 52%, ${detalhe})`;
+    const fundosArtistico = {
+      ilustrativo: `linear-gradient(135deg, ${base}, ${meio} 52%, ${detalhe})`,
+      aquarela: `radial-gradient(circle at 18% 20%, rgba(255,255,255,.48), transparent 30%), linear-gradient(135deg, ${base}, ${meio} 55%, ${detalhe})`,
+      neon: `radial-gradient(circle at 78% 20%, ${detalhe} 0, transparent 28%), linear-gradient(135deg, #080b22, ${base} 55%, #160b2e)`,
+      vintage: `linear-gradient(135deg, #ead7ad, ${meio} 55%, #774b35)`,
+      minimalista: `linear-gradient(135deg, ${base}, #f7f0df 62%, ${detalhe})`,
+      geometrico: `linear-gradient(135deg, ${base} 0 38%, ${detalhe} 38% 68%, ${meio} 68%)`
+    };
+    quadroPrevia.style.backgroundImage = fundosArtistico[estiloAtual] || fundosArtistico.ilustrativo;
     quadroPrevia.style.backgroundPosition = "center";
     quadroPrevia.style.backgroundSize = "cover";
     return;
@@ -186,8 +254,16 @@ function selecionarModelo(modelo) {
   atualizarPrevia();
 }
 
+function trocarFundo() {
+  const dados = MODELOS[modeloAtual];
+  dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
+  aplicarFundoPrevia(dados);
+  statusCriador.textContent = `Fundo trocado. Cada download usa um fundo diferente do modelo ${dados.categoria}.`;
+}
+
 function selecionarEstilo(estilo) {
-  if (!["fotografico", "ilustrativo"].includes(estilo)) return;
+  const estilosDisponiveis = ["fotografico", "ilustrativo", "aquarela", "neon", "vintage", "minimalista", "geometrico"];
+  if (!estilosDisponiveis.includes(estilo)) return;
   estiloAtual = estilo;
   botoesEstilo.forEach((botao) => {
     const ativo = botao.dataset.estilo === estilo;
@@ -195,9 +271,13 @@ function selecionarEstilo(estilo) {
     botao.setAttribute("aria-pressed", String(ativo));
   });
   aplicarFundoPrevia(MODELOS[modeloAtual]);
-  statusCriador.textContent = estilo === "ilustrativo"
-    ? "Estilo ilustrativo selecionado. A arte será criada no seu aparelho."
-    : "Estilo fotográfico selecionado.";
+  const nomes = { fotografico: "Fotográfico", ilustrativo: "Ilustrativo", aquarela: "Aquarela", neon: "Neon", vintage: "Vintage", minimalista: "Minimalista", geometrico: "Geométrico" };
+  statusCriador.textContent = `Estilo ${nomes[estilo]} selecionado. A arte será criada no seu aparelho.`;
+}
+
+function corTextoDaArte(dados) {
+  const cores = { neon: "#fff7d6", vintage: "#4a2c22", minimalista: "#26333d", geometrico: "#fffdf7" };
+  return cores[estiloAtual] || dados.corTexto;
 }
 
 function selecionarFormato(formato) {
@@ -257,37 +337,41 @@ function abrirCriadorVideo() {
   window.location.href = `criar-video.html?${params.toString()}`;
 }
 
-function desenharFundoIlustrativo(ctx, largura, altura, dados) {
+function desenharFundoArtistico(ctx, largura, altura) {
   const [base, meio, detalhe] = PALETAS_ILUSTRATIVAS[modeloAtual] || ["#123d68", "#4d80ad", "#e7ad56"];
   const gradiente = ctx.createLinearGradient(0, 0, largura, altura);
-  gradiente.addColorStop(0, base);
-  gradiente.addColorStop(.55, meio);
-  gradiente.addColorStop(1, detalhe);
+  if (estiloAtual === "neon") {
+    gradiente.addColorStop(0, "#080b22"); gradiente.addColorStop(.55, base); gradiente.addColorStop(1, "#160b2e");
+  } else if (estiloAtual === "vintage") {
+    gradiente.addColorStop(0, "#ead7ad"); gradiente.addColorStop(.55, meio); gradiente.addColorStop(1, "#774b35");
+  } else if (estiloAtual === "minimalista") {
+    gradiente.addColorStop(0, base); gradiente.addColorStop(.62, "#f7f0df"); gradiente.addColorStop(1, detalhe);
+  } else {
+    gradiente.addColorStop(0, base); gradiente.addColorStop(.55, meio); gradiente.addColorStop(1, detalhe);
+  }
   ctx.fillStyle = gradiente;
   ctx.fillRect(0, 0, largura, altura);
 
   const escala = largura / 1200;
-  const formas = [
-    [0.84, 0.18, 0.18, "rgba(255,255,255,.24)"],
-    [0.92, 0.76, 0.27, "rgba(255,255,255,.14)"],
-    [0.12, 0.88, 0.22, "rgba(0,0,0,.12)"],
-    [0.22, 0.16, 0.11, "rgba(255,255,255,.18)"]
-  ];
-  formas.forEach(([x, y, raio, cor]) => {
-    ctx.beginPath();
-    ctx.fillStyle = cor;
-    ctx.arc(largura * x, altura * y, Math.min(largura, altura) * raio, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
   ctx.save();
-  ctx.globalAlpha = .34;
-  ctx.strokeStyle = "rgba(255,255,255,.72)";
-  ctx.lineWidth = Math.max(2, 3 * escala);
-  for (let indice = -2; indice < 8; indice += 1) {
-    ctx.beginPath();
-    ctx.arc(largura * (.1 + indice * .2), altura * .92, altura * .32, Math.PI * 1.08, Math.PI * 1.72);
-    ctx.stroke();
+  if (estiloAtual === "geometrico") {
+    ctx.globalAlpha = .72;
+    ctx.fillStyle = detalhe;
+    ctx.fillRect(largura * .62, 0, largura * .38, altura * .42);
+    ctx.fillStyle = base;
+    ctx.beginPath(); ctx.moveTo(0, altura); ctx.lineTo(largura * .48, altura); ctx.lineTo(0, altura * .5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 5 * escala;
+    for (let indice = 0; indice < 7; indice += 1) { ctx.beginPath(); ctx.moveTo(largura * (.58 + indice * .07), 0); ctx.lineTo(largura * (.18 + indice * .07), altura); ctx.stroke(); }
+  } else if (estiloAtual === "neon") {
+    ctx.shadowBlur = 30 * escala; ctx.shadowColor = detalhe; ctx.strokeStyle = detalhe; ctx.lineWidth = 6 * escala;
+    for (let indice = 0; indice < 4; indice += 1) { ctx.beginPath(); ctx.arc(largura * (.2 + indice * .22), altura * (.2 + (indice % 2) * .55), Math.min(largura, altura) * .12, 0, Math.PI * 2); ctx.stroke(); }
+  } else if (estiloAtual === "aquarela") {
+    ctx.globalAlpha = .25;
+    for (let indice = 0; indice < 9; indice += 1) { ctx.fillStyle = indice % 2 ? "#fff" : detalhe; ctx.beginPath(); ctx.arc(largura * (.08 + indice * .12), altura * (.18 + (indice % 3) * .29), Math.min(largura, altura) * (.12 + (indice % 2) * .06), 0, Math.PI * 2); ctx.fill(); }
+  } else {
+    ctx.globalAlpha = estiloAtual === "vintage" ? .12 : .25;
+    ctx.fillStyle = estiloAtual === "vintage" ? "#4b2b1d" : "#fff";
+    for (let indice = 0; indice < 5; indice += 1) { ctx.beginPath(); ctx.arc(largura * (.14 + indice * .2), altura * (.2 + (indice % 2) * .55), Math.min(largura, altura) * (.12 + (indice % 3) * .04), 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.restore();
 }
@@ -306,8 +390,8 @@ async function criarDownload() {
   statusCriador.textContent = `Gerando seu arquivo em ${formato.label}...`;
 
   try {
-    if (estiloAtual === "ilustrativo") {
-      desenharFundoIlustrativo(ctx, canvas.width, canvas.height, dados);
+    if (estiloAtual !== "fotografico") {
+      desenharFundoArtistico(ctx, canvas.width, canvas.height);
       aplicarFundoPrevia(dados);
     } else {
       dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
@@ -326,7 +410,7 @@ async function criarDownload() {
     const escala = canvas.width / 1200;
     const margem = 82 * escala;
     const maxTexto = (formatoAtual === "story" ? 760 : 650) * escala;
-    ctx.fillStyle = dados.corTexto;
+    ctx.fillStyle = corTextoDaArte(dados);
     ctx.font = `700 ${30 * escala}px Georgia`;
     ctx.fillText("Frases de Messias", margem, 90 * escala);
 
@@ -377,6 +461,7 @@ textoImagem.addEventListener("input", atualizarPrevia);
 assinaturaImagem.addEventListener("input", atualizarPrevia);
 botaoBaixar.addEventListener("click", criarDownload);
 document.getElementById("restaurarModelo").addEventListener("click", () => selecionarModelo(modeloAtual));
+document.getElementById("trocarFundo")?.addEventListener("click", trocarFundo);
 document.getElementById("criarVideoComFrase")?.addEventListener("click", abrirCriadorVideo);
 document.getElementById("temaBtn").addEventListener("click", () => {
   document.body.classList.toggle("dark");
