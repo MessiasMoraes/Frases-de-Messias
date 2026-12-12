@@ -7,7 +7,8 @@ const TEMPLATES = {
   editorial: { colors: ["#102a43", "#4f9da6"], overlay: "rgba(7,24,39,.22)", accent: "#e9fbf5" },
   aurora: { colors: ["#0d54c9", "#d59b54"], overlay: "rgba(7,25,69,.28)", accent: "#ffe2a2" },
   noite: { colors: ["#071126", "#244d86"], overlay: "rgba(3,8,22,.52)", accent: "#b9d4ff" },
-  dourado: { colors: ["#7b3f18", "#e7ad56"], overlay: "rgba(45,18,5,.34)", accent: "#fff0bd" }
+  dourado: { colors: ["#7b3f18", "#e7ad56"], overlay: "rgba(45,18,5,.34)", accent: "#fff0bd" },
+  cinema: { colors: ["#17151f", "#6f2948"], overlay: "rgba(12,7,17,.5)", accent: "#f6c875" }
 };
 
 const DEFAULT_IMAGE = "imagens/categorias/bom-dia.png";
@@ -165,6 +166,12 @@ function drawBackground(progress, clear = true) {
   context.fillRect(0, 0, cfg.width, cfg.height);
   context.fillStyle = style.overlay;
   context.fillRect(0, 0, cfg.width, cfg.height);
+  const vignette = context.createRadialGradient(cfg.width / 2, cfg.height * .42, cfg.width * .16, cfg.width / 2, cfg.height * .5, Math.max(cfg.width, cfg.height) * .72);
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(.72, "rgba(0,0,0,.08)");
+  vignette.addColorStop(1, "rgba(0,0,0,.48)");
+  context.fillStyle = vignette;
+  context.fillRect(0, 0, cfg.width, cfg.height);
 }
 
 function sceneText(scene) {
@@ -197,8 +204,9 @@ function drawText(scene, progress, opacity = 1) {
   if (animacaoAtual === "bounce") { alpha *= Math.min(1, p * 3); offsetY = Math.sin(entrance * Math.PI * 1.25) * (1 - entrance) * -18; scale = .94 + entrance * .06; }
   if (animacaoAtual === "static") { alpha = opacity; }
 
-  const quoteSize = formato === "feed" ? 64 : 76;
-  const quoteFont = `italic 700 ${quoteSize}px Georgia, serif`;
+  const baseQuoteSize = formato === "feed" ? 64 : 76;
+  const quoteSize = visibleQuote.length > 150 ? baseQuoteSize * .78 : visibleQuote.length > 105 ? baseQuoteSize * .88 : baseQuoteSize;
+  const quoteFont = `italic 700 ${quoteSize}px "Cormorant Garamond", Georgia, serif`;
   const lines = wrapText(visibleQuote, cfg.width * .78, quoteFont);
   const lineHeight = quoteSize * 1.22;
   const quoteY = cfg.height * .48 - ((lines.length - 1) * lineHeight) / 2;
@@ -212,16 +220,49 @@ function drawText(scene, progress, opacity = 1) {
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillStyle = style.accent;
-  context.font = `800 ${formato === "feed" ? 34 : 36}px Manrope, Arial`;
-  context.fillText("FRASES DE MESSIAS", cfg.width / 2, cfg.height * .13);
+  context.font = `800 ${formato === "feed" ? 30 : 32}px Manrope, Arial`;
+  context.fillText("FRASES DE MESSIAS", cfg.width / 2, cfg.height * .12);
+  context.strokeStyle = style.accent + "99";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(cfg.width * .39, cfg.height * .155);
+  context.lineTo(cfg.width * .61, cfg.height * .155);
+  context.stroke();
+  context.shadowColor = "rgba(0,0,0,.42)";
+  context.shadowBlur = 22;
+  context.shadowOffsetY = 8;
   context.font = quoteFont;
   context.fillStyle = "#fffdf7";
   lines.forEach((line, index) => context.fillText(line, cfg.width / 2, quoteY + index * lineHeight));
+  context.shadowColor = "transparent";
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
   // A autoria fica abaixo da última linha; não desenhar faixa sobre a frase.
   const quoteBottom = quoteY + (lines.length - 1) * lineHeight;
   context.font = `600 ${formato === "feed" ? 40 : 46}px Manrope, Arial`;
   context.fillStyle = "#ffffffee";
   context.fillText(signature, cfg.width / 2, quoteBottom + lineHeight * .78);
+  context.restore();
+}
+
+function drawChrome(progress) {
+  const cfg = CONFIG[formato];
+  const style = TEMPLATES[template];
+  const p = clamp(progress);
+  const left = cfg.width * .11;
+  const right = cfg.width * .89;
+  const y = cfg.height * .92;
+  context.save();
+  context.globalAlpha = .88;
+  context.fillStyle = "rgba(255,255,255,.24)";
+  context.fillRect(left, y, right - left, 5);
+  context.fillStyle = style.accent;
+  context.fillRect(left, y, (right - left) * p, 5);
+  context.fillStyle = "rgba(255,255,255,.86)";
+  context.font = `700 ${formato === "feed" ? 20 : 24}px Manrope, Arial`;
+  context.textAlign = "right";
+  context.textBaseline = "bottom";
+  context.fillText(`${Math.round(p * 100)}%`, right, y - 14);
   context.restore();
 }
 
@@ -283,6 +324,7 @@ function drawTimeline(progress = .4) {
   const p = clamp(progress);
   if (cenas.length === 1) {
     drawScene(cenas[0], p);
+    drawChrome(p);
     return;
   }
   const position = p * cenas.length;
@@ -290,6 +332,7 @@ function drawTimeline(progress = .4) {
   const local = position - index;
   if (index >= cenas.length - 1) {
     drawScene(cenas[cenas.length - 1], local);
+    drawChrome(p);
     return;
   }
   const transitionStart = 1 - TRANSITION_TIME;
@@ -298,6 +341,7 @@ function drawTimeline(progress = .4) {
   } else {
     drawScene(cenas[index], local / transitionStart);
   }
+  drawChrome(p);
 }
 
 function syncFirstScene() {
