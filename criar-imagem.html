@@ -105,7 +105,18 @@
               <button class="opcao-formato ativo" type="button" data-formato="paisagem" aria-pressed="true"><strong>Paisagem</strong><small>1200 × 630</small></button>
               <button class="opcao-formato" type="button" data-formato="feed" aria-pressed="false"><strong>Feed</strong><small>1080 × 1080</small></button>
               <button class="opcao-formato" type="button" data-formato="story" aria-pressed="false"><strong>Story</strong><small>1080 × 1920</small></button>
+              <button class="opcao-formato" type="button" data-formato="retrato" aria-pressed="false"><strong>Retrato</strong><small>1080 × 1350</small></button>
+              <button class="opcao-formato" type="button" data-formato="whatsapp" aria-pressed="false"><strong>WhatsApp</strong><small>1080 × 1440</small></button>
+              <button class="opcao-formato" type="button" data-formato="pinterest" aria-pressed="false"><strong>Pinterest</strong><small>1000 × 1500</small></button>
+              <button class="opcao-formato" type="button" data-formato="personalizado" aria-pressed="false"><strong>Personalizado</strong><small>Seu tamanho</small></button>
             </div>
+            <div class="tamanho-personalizado" id="tamanhoPersonalizado" hidden>
+              <div class="campo-tamanho"><label for="larguraPersonalizada">Largura</label><input id="larguraPersonalizada" type="number" min="320" max="2400" step="1" value="1200" inputmode="numeric"></div>
+              <span class="separador-tamanho" aria-hidden="true">×</span>
+              <div class="campo-tamanho"><label for="alturaPersonalizada">Altura</label><input id="alturaPersonalizada" type="number" min="320" max="2400" step="1" value="630" inputmode="numeric"></div>
+              <button class="btn-aplicar-tamanho" id="aplicarTamanhoPersonalizado" type="button">Aplicar tamanho</button>
+            </div>
+            <p class="ajuda-tamanho">Use valores entre 320 e 2400 pixels por lado.</p>
           </fieldset>
 
 

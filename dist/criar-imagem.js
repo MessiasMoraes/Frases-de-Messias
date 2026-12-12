@@ -145,8 +145,14 @@ const MODELOS = {
 const FORMATOS = {
   paisagem: { label: "1200 × 630 px", largura: 1200, altura: 630 },
   feed: { label: "1080 × 1080 px", largura: 1080, altura: 1080 },
-  story: { label: "1080 × 1920 px", largura: 1080, altura: 1920 }
+  story: { label: "1080 × 1920 px", largura: 1080, altura: 1920 },
+  retrato: { label: "1080 × 1350 px", largura: 1080, altura: 1350 },
+  whatsapp: { label: "1080 × 1440 px", largura: 1080, altura: 1440 },
+  pinterest: { label: "1000 × 1500 px", largura: 1000, altura: 1500 }
 };
+
+const LIMITES_TAMANHO = { minimo: 320, maximo: 2400 };
+let tamanhoPersonalizado = { largura: 1200, altura: 630 };
 
 const PALETAS_ILUSTRATIVAS = {
   "bom-dia": ["#fff1bd", "#f2b46a", "#24758a"],
@@ -181,6 +187,10 @@ const statusCriador = document.getElementById("statusCriador");
 const botaoBaixar = document.getElementById("baixarImagem");
 const dimensaoPrevia = document.getElementById("dimensaoPrevia");
 const botoesEstilo = document.querySelectorAll(".opcao-estilo");
+const tamanhoPersonalizadoEl = document.getElementById("tamanhoPersonalizado");
+const larguraPersonalizada = document.getElementById("larguraPersonalizada");
+const alturaPersonalizada = document.getElementById("alturaPersonalizada");
+const aplicarTamanhoPersonalizado = document.getElementById("aplicarTamanhoPersonalizado");
 
 function textoSeguro(valor, limite) {
   return String(valor || "").replace(/\s+/g, " ").trim().slice(0, limite);
@@ -224,14 +234,35 @@ function atualizarContador() {
   contadorCaracteres.textContent = `${textoImagem.value.length}/180`;
 }
 
+function formatoSelecionado() {
+  if (formatoAtual === "personalizado") {
+    return { ...tamanhoPersonalizado, label: `${tamanhoPersonalizado.largura} × ${tamanhoPersonalizado.altura} px` };
+  }
+  return FORMATOS[formatoAtual];
+}
+
+function atualizarPainelTamanho() {
+  const visivel = formatoAtual === "personalizado";
+  tamanhoPersonalizadoEl.hidden = !visivel;
+  if (visivel) {
+    larguraPersonalizada.value = tamanhoPersonalizado.largura;
+    alturaPersonalizada.value = tamanhoPersonalizado.altura;
+  }
+}
+
 function atualizarPrevia() {
   const frase = textoSeguro(textoImagem.value, 180) || MODELOS[modeloAtual].frase;
   const assinatura = textoSeguro(assinaturaImagem.value, 48) || "Frases de Messias";
+  const formato = formatoSelecionado();
   quadroPrevia.dataset.comprimento = frase.length > 110 ? "longo" : frase.length > 62 ? "medio" : "curto";
   quadroPrevia.dataset.formato = formatoAtual;
+  quadroPrevia.style.aspectRatio = `${formato.largura} / ${formato.altura}`;
+  quadroPrevia.style.width = formato.altura / formato.largura > 1.45 ? "min(100%, 430px)" : "100%";
+  quadroPrevia.style.marginInline = formato.altura / formato.largura > 1.45 ? "auto" : "0";
   frasePrevia.textContent = frase;
   assinaturaPrevia.textContent = assinatura;
-  dimensaoPrevia.textContent = FORMATOS[formatoAtual].label;
+  dimensaoPrevia.textContent = formato.label;
+  atualizarPainelTamanho();
   atualizarContador();
 }
 
@@ -281,7 +312,7 @@ function corTextoDaArte(dados) {
 }
 
 function selecionarFormato(formato) {
-  if (!FORMATOS[formato]) return;
+  if (formato !== "personalizado" && !FORMATOS[formato]) return;
   formatoAtual = formato;
   document.querySelectorAll(".opcao-formato").forEach((botao) => {
     const ativo = botao.dataset.formato === formato;
@@ -289,7 +320,26 @@ function selecionarFormato(formato) {
     botao.setAttribute("aria-pressed", String(ativo));
   });
   atualizarPrevia();
-  statusCriador.textContent = `Formato ${FORMATOS[formato].label} selecionado.`;
+  statusCriador.textContent = formato === "personalizado"
+    ? "Defina a largura e a altura da sua imagem."
+    : `Formato ${FORMATOS[formato].label} selecionado.`;
+}
+
+function limitarTamanho(valor) {
+  const numero = Number.parseInt(valor, 10);
+  if (!Number.isFinite(numero)) return LIMITES_TAMANHO.minimo;
+  return Math.min(LIMITES_TAMANHO.maximo, Math.max(LIMITES_TAMANHO.minimo, numero));
+}
+
+function aplicarTamanho() {
+  tamanhoPersonalizado = {
+    largura: limitarTamanho(larguraPersonalizada.value),
+    altura: limitarTamanho(alturaPersonalizada.value)
+  };
+  larguraPersonalizada.value = tamanhoPersonalizado.largura;
+  alturaPersonalizada.value = tamanhoPersonalizado.altura;
+  selecionarFormato("personalizado");
+  statusCriador.textContent = `Tamanho personalizado aplicado: ${tamanhoPersonalizado.largura} × ${tamanhoPersonalizado.altura} px.`;
 }
 
 function quebrarLinhas(ctx, texto, max) {
@@ -378,7 +428,7 @@ function desenharFundoArtistico(ctx, largura, altura) {
 
 async function criarDownload() {
   const dados = MODELOS[modeloAtual];
-  const formato = FORMATOS[formatoAtual];
+  const formato = formatoSelecionado();
   const frase = textoSeguro(textoImagem.value, 180) || dados.frase;
   const assinatura = textoSeguro(assinaturaImagem.value, 48) || "Frases de Messias";
   const canvas = document.createElement("canvas");
@@ -409,7 +459,8 @@ async function criarDownload() {
 
     const escala = canvas.width / 1200;
     const margem = 82 * escala;
-    const maxTexto = (formatoAtual === "story" ? 760 : 650) * escala;
+    const formatoVertical = formato.altura / formato.largura > 1.45;
+    const maxTexto = (formatoVertical ? 760 : 650) * escala;
     ctx.fillStyle = corTextoDaArte(dados);
     ctx.font = `700 ${30 * escala}px Georgia`;
     ctx.fillText("Frases de Messias", margem, 90 * escala);
@@ -425,7 +476,7 @@ async function criarDownload() {
     ctx.font = `italic 600 ${Math.max(tamanho, 34 * escala)}px Georgia`;
     const alturaLinha = Math.max(tamanho, 34 * escala) * 1.08;
     const alturaBloco = linhas.length * alturaLinha;
-    let y = (formatoAtual === "story" ? canvas.height * .48 : canvas.height * .51) - alturaBloco / 2;
+    let y = (formatoVertical ? canvas.height * .48 : canvas.height * .51) - alturaBloco / 2;
     linhas.forEach((linha) => {
       ctx.fillText(linha, margem, y);
       y += alturaLinha;
@@ -456,6 +507,9 @@ async function criarDownload() {
 
 document.querySelectorAll(".opcao-modelo").forEach((botao) => botao.addEventListener("click", () => selecionarModelo(botao.dataset.modelo)));
 document.querySelectorAll(".opcao-formato").forEach((botao) => botao.addEventListener("click", () => selecionarFormato(botao.dataset.formato)));
+aplicarTamanhoPersonalizado?.addEventListener("click", aplicarTamanho);
+larguraPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
+alturaPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
 botoesEstilo.forEach((botao) => botao.addEventListener("click", () => selecionarEstilo(botao.dataset.estilo)));
 textoImagem.addEventListener("input", atualizarPrevia);
 assinaturaImagem.addEventListener("input", atualizarPrevia);
