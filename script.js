@@ -156,6 +156,19 @@ function termosRelevantesDaBusca(texto = "") {
 
 // Converte imagens antigas do GitHub Pages para o mesmo domínio atual.
 // O carregamento normal dos cards continua direto; a exportação usa o proxy abaixo.
+function linkCriarImagem(frase, imagem) {
+    const modelo = normalizarCategoria(frase.categoria || "Bom Dia").replace(/\s+/g, "-");
+    const params = new URLSearchParams({
+        texto: String(frase.texto || "").slice(0, 180),
+        assinatura: String(frase.autor || "Messias").slice(0, 48),
+        modelo,
+        formato: "feed"
+    });
+    const caminho = String(imagem || "");
+    if (/imagens\/categorias\/[a-z0-9-]+\.png$/i.test(caminho)) params.set("fundo", caminho);
+    return `criar-imagem.html?${params.toString()}`;
+}
+
 function normalizarUrlImagem(url = "") {
     const valor = String(url || "").trim();
     if (!valor) return "";
@@ -505,6 +518,7 @@ function criarCardFrase(f, lista) {
     const imagem = normalizarUrlImagem((f.imagem && f.imagem.trim() !== "")
         ? f.imagem
         : (categorias[categoriaLimpa] || `https://picsum.photos/seed/${encodeURIComponent(semente)}/${larguraImg}/${alturaImg}`));
+    const linkImagem = linkCriarImagem(f, f.imagem || "");
 
     const card = document.createElement("div");
     card.className = "cardFrase";
@@ -523,6 +537,7 @@ function criarCardFrase(f, lista) {
             <button onclick="copiar('${f.texto.replace(/'/g, "\\'")}')">📋 Copiar frase</button>
             <button onclick="compartilhar('${f.id}', '${f.texto.replace(/'/g, "\\'")}')">📤 Compartilhar</button>
             <button type="button" class="btn-baixar" onclick="mostrarOpcoesDownload(this)" aria-expanded="false">📥 Baixar</button>
+            <a class="btn-criar-imagem" href="${linkCriarImagem(f, imagem)}" aria-label="Criar imagem com esta frase">✦ Criar imagem</a>
         </div>
         <div class="opcoesDownload" hidden style="margin-top:10px; text-align:center;">
             <p style="font-size:13px; margin-bottom:5px; font-weight:bold;">Escolha o formato:</p>

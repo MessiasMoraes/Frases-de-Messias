@@ -419,6 +419,30 @@ function atualizarPrevia() {
   atualizarContador();
 }
 
+function carregarParametrosEntrada() {
+  const params = new URLSearchParams(window.location.search);
+  const modeloEntrada = params.get("modelo");
+  if (modeloEntrada && MODELOS[modeloEntrada]) selecionarModelo(modeloEntrada);
+  const textoEntrada = textoSeguro(params.get("texto"), 180);
+  const assinaturaEntrada = textoSeguro(params.get("assinatura"), 48);
+  if (textoEntrada) textoImagem.value = textoEntrada;
+  if (assinaturaEntrada) assinaturaImagem.value = assinaturaEntrada;
+  const formatoEntrada = params.get("formato");
+  if (formatoEntrada && FORMATOS[formatoEntrada]) selecionarFormato(formatoEntrada);
+  const fundoEntrada = params.get("fundo");
+  if (fundoEntrada && /^imagens\/categorias\/[a-z0-9-]+\.png$/i.test(fundoEntrada)) {
+    const dados = MODELOS[modeloAtual];
+    if (dados && dados.fundos.includes(fundoEntrada)) {
+      dados.fundoAtual = fundoEntrada;
+      aplicarFundoPrevia(dados);
+    }
+  }
+  if (textoEntrada || assinaturaEntrada || formatoEntrada || fundoEntrada) {
+    atualizarPrevia();
+    statusCriador.textContent = "Frase recebida do cartão. Escolha um estilo e personalize sua imagem.";
+  }
+}
+
 function selecionarModelo(modelo) {
   if (!MODELOS[modelo]) return;
   modeloAtual = modelo;
@@ -699,4 +723,5 @@ document.getElementById("temaBtn").addEventListener("click", () => {
   document.getElementById("temaBtn").textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro";
 });
 selecionarModelo(modeloInicial);
+carregarParametrosEntrada();
 renderizarHistorico();

@@ -131,6 +131,19 @@ function imagemDaFrase(frase) {
   return `https://picsum.photos/seed/${encodeURIComponent(frase.id || frase.texto || categoria)}/800/600`;
 }
 
+function linkCriarImagem(frase, imagem, categoriaNome) {
+  const modelo = normalizar(categoriaNome || frase.categoria || "bom dia").replace(/\s+/g, "-");
+  const params = new URLSearchParams({
+    texto: String(frase.texto || "").slice(0, 180),
+    assinatura: String(frase.autor || "Messias").slice(0, 48),
+    modelo,
+    formato: "feed"
+  });
+  const caminho = String(imagem || "");
+  if (/imagens\/categorias\/[a-z0-9-]+\.png$/i.test(caminho)) params.set("fundo", caminho);
+  return `criar-imagem.html?${params.toString()}`;
+}
+
 function urlParaProxyImagem(url = "") {
   const valor = String(url || "").trim();
   if (!valor) return "";
@@ -206,7 +219,9 @@ function renderizar(frases) {
   lista.innerHTML = resultado.map((frase) => {
     const texto = escaparHtml(frase.texto || "");
     const autor = escaparHtml(frase.autor || "Messias");
-    const imagem = escaparHtml(imagemDaFrase(frase));
+    const imagemOriginal = imagemDaFrase(frase);
+    const imagem = escaparHtml(imagemOriginal);
+    const linkImagem = escaparHtml(linkCriarImagem(frase, imagemOriginal, document.body?.dataset.categoria || frase.categoria));
     const id = escaparHtml(frase.id);
     const curtidas = Number(frase.curtidas || 0).toLocaleString("pt-BR");
     const compartilhamentos = Number(frase.compartilhamentos || 0).toLocaleString("pt-BR");
@@ -232,6 +247,7 @@ function renderizar(frases) {
           <button type="button" data-acao="copiar" data-id="${id}">Copiar frase</button>
           <button type="button" data-acao="compartilhar" data-id="${id}">Compartilhar</button>
           <button type="button" class="btn-baixar" data-acao="baixar" data-id="${id}" aria-expanded="false">📥 Baixar</button>
+          <a class="btn-criar-imagem" href="${linkImagem}" aria-label="Criar imagem com esta frase">✦ Criar imagem</a>
         </div>
         <div class="opcoesDownload" hidden aria-label="Escolha o formato para baixar">
           <p>Escolha o formato:</p>
