@@ -236,3 +236,27 @@
 .dark .card-inspiracao { border-color: rgba(255,255,255,.17); background: #1a222b; }
 .dark .card-inspiracao small, .dark .legenda-galeria { color: #b8ad9f; }
 @media (max-width: 520px) { .cabecalho-galeria { align-items: start; flex-direction: column; } .grade-inspiracoes { grid-template-columns: 1fr; } }
+
+/* Histórico local de imagens criadas */
+.historico-imagens { margin-top: 24px; padding: 16px; border: 1px solid #ded5c7; border-radius: 12px; background: #fbf6ef; }
+.cabecalho-historico { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.cabecalho-historico .criador-selo { margin-bottom: 4px; }
+.cabecalho-historico h3 { margin: 0; color: #3f3428; font-family: var(--aurora-cormorant); font-size: 1.45rem; line-height: 1.05; }
+.btn-limpar-historico { padding: 7px 10px; border: 1px solid #d2b7a0; border-radius: 7px; background: transparent; color: #8b5312; cursor: pointer; font: 700 .68rem var(--aurora-manrope); }
+.lista-historico-imagens { display: grid; gap: 9px; }
+.estado-historico { margin: 0; color: #8e8173; font-size: .72rem; line-height: 1.5; }
+.item-historico { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; padding: 8px; border: 1px solid #e1d7ca; border-radius: 9px; background: #fffdf9; }
+.item-historico img { width: 58px; height: 58px; border-radius: 6px; object-fit: cover; background: #eee6da; }
+.detalhes-historico { min-width: 0; }
+.detalhes-historico strong { display: block; overflow: hidden; color: #3a3e3e; font-size: .73rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.detalhes-historico small { display: block; margin-top: 3px; overflow: hidden; color: #827565; font-size: .59rem; text-overflow: ellipsis; white-space: nowrap; }
+.acoes-historico { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.acoes-historico button { padding: 5px 8px; border: 1px solid #d2b7a0; border-radius: 6px; background: transparent; color: #8b5312; cursor: pointer; font: 700 .61rem var(--aurora-manrope); }
+.acoes-historico button:hover, .acoes-historico button:focus-visible { border-color: var(--aurora-dourado); background: #f6ecdf; }
+.acoes-historico .btn-excluir-historico { color: #9c4b4b; }
+.dark .historico-imagens { border-color: rgba(255,255,255,.17); background: #202a34; }
+.dark .cabecalho-historico h3, .dark .detalhes-historico strong { color: #f4ecdf; }
+.dark .item-historico { border-color: rgba(255,255,255,.17); background: #1a222b; }
+.dark .estado-historico, .dark .detalhes-historico small { color: #b8ad9f; }
+.dark .btn-limpar-historico, .dark .acoes-historico button { border-color: rgba(255,255,255,.22); color: #f0c887; }
+@media (max-width: 520px) { .cabecalho-historico { align-items: start; flex-direction: column; } }

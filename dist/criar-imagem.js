@@ -212,6 +212,123 @@ const tamanhoPersonalizadoEl = document.getElementById("tamanhoPersonalizado");
 const larguraPersonalizada = document.getElementById("larguraPersonalizada");
 const alturaPersonalizada = document.getElementById("alturaPersonalizada");
 const aplicarTamanhoPersonalizado = document.getElementById("aplicarTamanhoPersonalizado");
+const listaHistoricoImagens = document.getElementById("listaHistoricoImagens");
+const limparHistoricoBtn = document.getElementById("limparHistorico");
+const HISTORICO_DB = "frases-de-messias-imagens";
+const HISTORICO_STORE = "imagens";
+const HISTORICO_LIMITE = 12;
+let historicoDbPromise;
+let urlsHistorico = [];
+
+function abrirBancoHistorico() {
+  if (!window.indexedDB) return Promise.reject(new Error("Histórico local indisponível"));
+  if (historicoDbPromise) return historicoDbPromise;
+  historicoDbPromise = new Promise((resolve, reject) => {
+    const requisicao = window.indexedDB.open(HISTORICO_DB, 1);
+    requisicao.onupgradeneeded = () => {
+      if (!requisicao.result.objectStoreNames.contains(HISTORICO_STORE)) {
+        requisicao.result.createObjectStore(HISTORICO_STORE, { keyPath: "id" });
+      }
+    };
+    requisicao.onsuccess = () => resolve(requisicao.result);
+    requisicao.onerror = () => reject(requisicao.error);
+  });
+  return historicoDbPromise;
+}
+
+function executarNoHistorico(modo, valor) {
+  return abrirBancoHistorico().then((db) => new Promise((resolve, reject) => {
+    const transacao = db.transaction(HISTORICO_STORE, modo);
+    const loja = transacao.objectStore(HISTORICO_STORE);
+    const requisicao = modo === "readonly" ? loja.getAll() : loja.put(valor);
+    requisicao.onsuccess = () => resolve(requisicao.result);
+    requisicao.onerror = () => reject(requisicao.error);
+  }));
+}
+
+async function lerHistoricoImagens() {
+  const imagens = await executarNoHistorico("readonly");
+  return imagens.sort((a, b) => b.criadoEm - a.criadoEm).slice(0, HISTORICO_LIMITE);
+}
+
+async function salvarNoHistorico(blob, dados) {
+  await executarNoHistorico("readwrite", {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    blob,
+    criadoEm: Date.now(),
+    frase: dados.frase,
+    categoria: dados.categoria,
+    formato: dados.formato,
+    estilo: dados.estilo
+  });
+  const imagens = await lerHistoricoImagens();
+  if (imagens.length >= HISTORICO_LIMITE) {
+    const todos = await executarNoHistorico("readonly");
+    const antigos = todos.sort((a, b) => a.criadoEm - b.criadoEm).slice(0, Math.max(0, todos.length - HISTORICO_LIMITE));
+    const db = await abrirBancoHistorico();
+    await Promise.all(antigos.map((item) => new Promise((resolve, reject) => {
+      const transacao = db.transaction(HISTORICO_STORE, "readwrite");
+      const requisicao = transacao.objectStore(HISTORICO_STORE).delete(item.id);
+      requisicao.onsuccess = resolve; requisicao.onerror = () => reject(requisicao.error);
+    })));
+  }
+  renderizarHistorico();
+}
+
+function baixarItemHistorico(item) {
+  const url = URL.createObjectURL(item.blob);
+  const link = document.createElement("a");
+  link.download = `frases-de-messias-historico-${item.id}.png`;
+  link.href = url;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function excluirItemHistorico(id) {
+  const db = await abrirBancoHistorico();
+  await new Promise((resolve, reject) => {
+    const requisicao = db.transaction(HISTORICO_STORE, "readwrite").objectStore(HISTORICO_STORE).delete(id);
+    requisicao.onsuccess = resolve; requisicao.onerror = () => reject(requisicao.error);
+  });
+  renderizarHistorico();
+}
+
+async function limparHistorico() {
+  const db = await abrirBancoHistorico();
+  await new Promise((resolve, reject) => {
+    const requisicao = db.transaction(HISTORICO_STORE, "readwrite").objectStore(HISTORICO_STORE).clear();
+    requisicao.onsuccess = resolve; requisicao.onerror = () => reject(requisicao.error);
+  });
+  renderizarHistorico();
+}
+
+async function renderizarHistorico() {
+  if (!listaHistoricoImagens) return;
+  urlsHistorico.forEach((url) => URL.revokeObjectURL(url));
+  urlsHistorico = [];
+  try {
+    const imagens = await lerHistoricoImagens();
+    limparHistoricoBtn.hidden = !imagens.length;
+    listaHistoricoImagens.replaceChildren();
+    if (!imagens.length) {
+      const vazio = document.createElement("p"); vazio.className = "estado-historico"; vazio.textContent = "Suas imagens baixadas aparecerão aqui neste aparelho."; listaHistoricoImagens.appendChild(vazio); return;
+    }
+    imagens.forEach((item) => {
+      const cartao = document.createElement("article"); cartao.className = "item-historico";
+      const imagem = document.createElement("img"); const url = URL.createObjectURL(item.blob); urlsHistorico.push(url); imagem.src = url; imagem.alt = `Prévia: ${item.frase}`; imagem.loading = "lazy";
+      const detalhes = document.createElement("div"); detalhes.className = "detalhes-historico";
+      const frase = document.createElement("strong"); frase.textContent = item.frase;
+      const meta = document.createElement("small"); meta.textContent = `${item.categoria} · ${item.formato} · ${new Date(item.criadoEm).toLocaleDateString("pt-BR")}`;
+      const acoes = document.createElement("div"); acoes.className = "acoes-historico";
+      const baixar = document.createElement("button"); baixar.type = "button"; baixar.textContent = "Baixar novamente"; baixar.addEventListener("click", () => baixarItemHistorico(item));
+      const excluir = document.createElement("button"); excluir.type = "button"; excluir.className = "btn-excluir-historico"; excluir.textContent = "Excluir"; excluir.addEventListener("click", () => excluirItemHistorico(item.id));
+      acoes.append(baixar, excluir); detalhes.append(frase, meta, acoes); cartao.append(imagem, detalhes); listaHistoricoImagens.appendChild(cartao);
+    });
+  } catch (erro) {
+    console.warn("Histórico local indisponível:", erro);
+    limparHistoricoBtn.hidden = true;
+  }
+}
 
 function textoSeguro(valor, limite) {
   return String(valor || "").replace(/\s+/g, " ").trim().slice(0, limite);
@@ -526,6 +643,12 @@ async function criarDownload() {
     ctx.fillText(assinatura, margem, Math.min(y + 56 * escala, canvas.height - 60 * escala));
     ctx.globalAlpha = 1;
 
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((resultado) => resultado ? resolve(resultado) : reject(new Error("Não foi possível preparar a imagem.")), "image/png"));
+    try {
+      await salvarNoHistorico(blob, { frase, categoria: dados.categoria, formato: formato.label, estilo: estiloAtual });
+    } catch (erroHistorico) {
+      console.warn("Imagem baixada sem salvar no histórico local:", erroHistorico);
+    }
     const link = document.createElement("a");
     link.download = `frases-de-messias-${modeloAtual}-${formatoAtual}-${Date.now()}.png`;
     link.href = canvas.toDataURL("image/png");
@@ -560,6 +683,7 @@ document.querySelectorAll(".opcao-formato").forEach((botao) => botao.addEventLis
 aplicarTamanhoPersonalizado?.addEventListener("click", aplicarTamanho);
 larguraPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
 alturaPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
+limparHistoricoBtn?.addEventListener("click", limparHistorico);
 botoesEstilo.forEach((botao) => botao.addEventListener("click", () => selecionarEstilo(botao.dataset.estilo)));
 textoImagem.addEventListener("input", () => {
   atualizarPrevia();
@@ -575,3 +699,4 @@ document.getElementById("temaBtn").addEventListener("click", () => {
   document.getElementById("temaBtn").textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro";
 });
 selecionarModelo(modeloInicial);
+renderizarHistorico();
