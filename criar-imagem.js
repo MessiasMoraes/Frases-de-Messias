@@ -142,6 +142,25 @@ const MODELOS = {
   }
 };
 
+const FUNDOS_EXTRAS = [
+  "imagens/categorias/amizade.png",
+  "imagens/categorias/amor.png",
+  "imagens/categorias/boa-noite.png",
+  "imagens/categorias/bom-dia.png",
+  "imagens/categorias/esperanca.png",
+  "imagens/categorias/familia.png",
+  "imagens/categorias/fe.png",
+  "imagens/categorias/gratidao.png",
+  "imagens/categorias/motivacao.png",
+  "imagens/categorias/reflexao.png",
+  "imagens/categorias/sucesso.png",
+  "imagens/categorias/vida.png"
+];
+
+Object.values(MODELOS).forEach((dados) => {
+  dados.fundos = [...new Set([...(dados.fundos || []), ...FUNDOS_EXTRAS])];
+});
+
 const FORMATOS = {
   paisagem: { label: "1200 × 630 px", largura: 1200, altura: 630 },
   feed: { label: "1080 × 1080 px", largura: 1080, altura: 1080 },
@@ -175,6 +194,8 @@ const modeloInicial = "bom-dia";
 let modeloAtual = modeloInicial;
 let formatoAtual = "paisagem";
 let estiloAtual = "fotografico";
+let ultimaFraseComFundo = "";
+let temporizadorTrocaFundo;
 
 const quadroPrevia = document.getElementById("quadroPrevia");
 const textoImagem = document.getElementById("textoImagem");
@@ -230,6 +251,21 @@ function aplicarFundoPrevia(dados) {
   quadroPrevia.style.backgroundSize = "cover";
 }
 
+function programarTrocaFundoPorFrase() {
+  clearTimeout(temporizadorTrocaFundo);
+  temporizadorTrocaFundo = setTimeout(() => {
+    const fraseAtual = textoSeguro(textoImagem.value, 180);
+    if (!fraseAtual || fraseAtual === ultimaFraseComFundo) return;
+    ultimaFraseComFundo = fraseAtual;
+    const dados = MODELOS[modeloAtual];
+    dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
+    if (estiloAtual === "fotografico") aplicarFundoPrevia(dados);
+    statusCriador.textContent = estiloAtual === "fotografico"
+      ? "Nova frase detectada. Um novo fundo foi escolhido automaticamente."
+      : "Nova frase detectada. A composição está pronta para edição.";
+  }, 520);
+}
+
 function atualizarContador() {
   contadorCaracteres.textContent = `${textoImagem.value.length}/180`;
 }
@@ -274,6 +310,7 @@ function selecionarModelo(modelo) {
   quadroPrevia.dataset.modelo = modelo;
   if (categoriaPrevia) categoriaPrevia.textContent = dados.categoria;
   textoImagem.value = dados.frase;
+  ultimaFraseComFundo = dados.frase;
   assinaturaImagem.value = dados.assinatura;
   document.querySelectorAll(".opcao-modelo").forEach((botao) => {
     const ativo = botao.dataset.modelo === modelo;
@@ -524,7 +561,10 @@ aplicarTamanhoPersonalizado?.addEventListener("click", aplicarTamanho);
 larguraPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
 alturaPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
 botoesEstilo.forEach((botao) => botao.addEventListener("click", () => selecionarEstilo(botao.dataset.estilo)));
-textoImagem.addEventListener("input", atualizarPrevia);
+textoImagem.addEventListener("input", () => {
+  atualizarPrevia();
+  programarTrocaFundoPorFrase();
+});
 assinaturaImagem.addEventListener("input", atualizarPrevia);
 botaoBaixar.addEventListener("click", criarDownload);
 document.getElementById("restaurarModelo").addEventListener("click", () => selecionarModelo(modeloAtual));
