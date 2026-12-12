@@ -148,9 +148,27 @@ const FORMATOS = {
   story: { label: "1080 × 1920 px", largura: 1080, altura: 1920 }
 };
 
+const PALETAS_ILUSTRATIVAS = {
+  "bom-dia": ["#fff1bd", "#f2b46a", "#24758a"],
+  fe: ["#102b52", "#315d86", "#e7ad56"],
+  amor: ["#6e263f", "#bc5b67", "#f0b091"],
+  gratidao: ["#344d34", "#78934d", "#f3c76e"],
+  reflexao: ["#172b3a", "#466878", "#c9d9db"],
+  "boa-noite": ["#111936", "#3d4c87", "#e9c47b"],
+  motivacao: ["#432417", "#b66b24", "#ffd071"],
+  familia: ["#304238", "#8c7350", "#f0c887"],
+  natal: ["#123f3e", "#9b2639", "#e7ad56"],
+  "ano-novo": ["#111e4b", "#376b9e", "#ffd071"],
+  amizade: ["#164b50", "#4e8a7e", "#f0b091"],
+  esperanca: ["#174b42", "#4c9273", "#c9d9db"],
+  sucesso: ["#3d2817", "#a66b25", "#ffd071"],
+  vida: ["#25452d", "#69935a", "#f3c76e"]
+};
+
 const modeloInicial = "bom-dia";
 let modeloAtual = modeloInicial;
 let formatoAtual = "paisagem";
+let estiloAtual = "fotografico";
 
 const quadroPrevia = document.getElementById("quadroPrevia");
 const textoImagem = document.getElementById("textoImagem");
@@ -162,6 +180,7 @@ const contadorCaracteres = document.getElementById("contadorCaracteres");
 const statusCriador = document.getElementById("statusCriador");
 const botaoBaixar = document.getElementById("baixarImagem");
 const dimensaoPrevia = document.getElementById("dimensaoPrevia");
+const botoesEstilo = document.querySelectorAll(".opcao-estilo");
 
 function textoSeguro(valor, limite) {
   return String(valor || "").replace(/\s+/g, " ").trim().slice(0, limite);
@@ -175,6 +194,17 @@ function escolherFundo(dados, fundoAnterior = "") {
 }
 
 function aplicarFundoPrevia(dados) {
+  quadroPrevia.dataset.estilo = estiloAtual;
+  if (estiloAtual === "ilustrativo") {
+    const [base, meio, detalhe] = PALETAS_ILUSTRATIVAS[modeloAtual] || ["#123d68", "#4d80ad", "#e7ad56"];
+    quadroPrevia.style.setProperty("--ilustracao-base", base);
+    quadroPrevia.style.setProperty("--ilustracao-meio", meio);
+    quadroPrevia.style.setProperty("--ilustracao-detalhe", detalhe);
+    quadroPrevia.style.backgroundImage = `linear-gradient(135deg, ${base}, ${meio} 52%, ${detalhe})`;
+    quadroPrevia.style.backgroundPosition = "center";
+    quadroPrevia.style.backgroundSize = "cover";
+    return;
+  }
   const fundo = dados.fundoAtual || dados.imagem;
   const [primeiraCamada, segundaCamada, terceiraCamada] = dados.sobreposicao;
   quadroPrevia.style.backgroundImage = `linear-gradient(105deg, ${primeiraCamada} 0%, ${segundaCamada} 49%, ${terceiraCamada} 100%), url("${fundo}")`;
@@ -221,6 +251,20 @@ function trocarFundo() {
   dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
   aplicarFundoPrevia(dados);
   statusCriador.textContent = `Fundo trocado. Cada download usa um fundo diferente do modelo ${dados.categoria}.`;
+}
+
+function selecionarEstilo(estilo) {
+  if (!["fotografico", "ilustrativo"].includes(estilo)) return;
+  estiloAtual = estilo;
+  botoesEstilo.forEach((botao) => {
+    const ativo = botao.dataset.estilo === estilo;
+    botao.classList.toggle("ativo", ativo);
+    botao.setAttribute("aria-pressed", String(ativo));
+  });
+  aplicarFundoPrevia(MODELOS[modeloAtual]);
+  statusCriador.textContent = estilo === "ilustrativo"
+    ? "Estilo ilustrativo selecionado. A arte será criada no seu aparelho."
+    : "Estilo fotográfico selecionado.";
 }
 
 function selecionarFormato(formato) {
@@ -280,6 +324,41 @@ function abrirCriadorVideo() {
   window.location.href = `criar-video.html?${params.toString()}`;
 }
 
+function desenharFundoIlustrativo(ctx, largura, altura, dados) {
+  const [base, meio, detalhe] = PALETAS_ILUSTRATIVAS[modeloAtual] || ["#123d68", "#4d80ad", "#e7ad56"];
+  const gradiente = ctx.createLinearGradient(0, 0, largura, altura);
+  gradiente.addColorStop(0, base);
+  gradiente.addColorStop(.55, meio);
+  gradiente.addColorStop(1, detalhe);
+  ctx.fillStyle = gradiente;
+  ctx.fillRect(0, 0, largura, altura);
+
+  const escala = largura / 1200;
+  const formas = [
+    [0.84, 0.18, 0.18, "rgba(255,255,255,.24)"],
+    [0.92, 0.76, 0.27, "rgba(255,255,255,.14)"],
+    [0.12, 0.88, 0.22, "rgba(0,0,0,.12)"],
+    [0.22, 0.16, 0.11, "rgba(255,255,255,.18)"]
+  ];
+  formas.forEach(([x, y, raio, cor]) => {
+    ctx.beginPath();
+    ctx.fillStyle = cor;
+    ctx.arc(largura * x, altura * y, Math.min(largura, altura) * raio, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.save();
+  ctx.globalAlpha = .34;
+  ctx.strokeStyle = "rgba(255,255,255,.72)";
+  ctx.lineWidth = Math.max(2, 3 * escala);
+  for (let indice = -2; indice < 8; indice += 1) {
+    ctx.beginPath();
+    ctx.arc(largura * (.1 + indice * .2), altura * .92, altura * .32, Math.PI * 1.08, Math.PI * 1.72);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 async function criarDownload() {
   const dados = MODELOS[modeloAtual];
   const formato = FORMATOS[formatoAtual];
@@ -294,17 +373,22 @@ async function criarDownload() {
   statusCriador.textContent = `Gerando seu arquivo em ${formato.label}...`;
 
   try {
-    dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
-    aplicarFundoPrevia(dados);
-    const img = await carregarImagem(dados.fundoAtual);
-    desenharImagemCobrindo(ctx, img, canvas.width, canvas.height);
+    if (estiloAtual === "ilustrativo") {
+      desenharFundoIlustrativo(ctx, canvas.width, canvas.height, dados);
+      aplicarFundoPrevia(dados);
+    } else {
+      dados.fundoAtual = escolherFundo(dados, dados.fundoAtual);
+      aplicarFundoPrevia(dados);
+      const img = await carregarImagem(dados.fundoAtual);
+      desenharImagemCobrindo(ctx, img, canvas.width, canvas.height);
 
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-    grad.addColorStop(0, dados.sobreposicao[0]);
-    grad.addColorStop(.52, dados.sobreposicao[1]);
-    grad.addColorStop(1, dados.sobreposicao[2]);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      grad.addColorStop(0, dados.sobreposicao[0]);
+      grad.addColorStop(.52, dados.sobreposicao[1]);
+      grad.addColorStop(1, dados.sobreposicao[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     const escala = canvas.width / 1200;
     const margem = 82 * escala;
@@ -355,6 +439,7 @@ async function criarDownload() {
 
 document.querySelectorAll(".opcao-modelo").forEach((botao) => botao.addEventListener("click", () => selecionarModelo(botao.dataset.modelo)));
 document.querySelectorAll(".opcao-formato").forEach((botao) => botao.addEventListener("click", () => selecionarFormato(botao.dataset.formato)));
+botoesEstilo.forEach((botao) => botao.addEventListener("click", () => selecionarEstilo(botao.dataset.estilo)));
 textoImagem.addEventListener("input", atualizarPrevia);
 assinaturaImagem.addEventListener("input", atualizarPrevia);
 botaoBaixar.addEventListener("click", criarDownload);

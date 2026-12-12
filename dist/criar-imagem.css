@@ -83,6 +83,12 @@
 .mini-boa-noite { background: linear-gradient(145deg, #111b47, #354a82 52%, #d0a45e); }
 .mini-motivacao { background: linear-gradient(145deg, #ffd78b, #d57b28 52%, #5c2b18); }
 .mini-familia { background: linear-gradient(145deg, #eacfa3, #aa7950 52%, #394c3f); }
+.mini-natal { background: linear-gradient(145deg, #f7d9a0, #b4232f 52%, #1e4d2b); }
+.mini-ano-novo { background: linear-gradient(145deg, #ffe9a8, #d4a017 52%, #0e1e4a); }
+.mini-amizade { background: linear-gradient(145deg, #cfe8e2, #3f8f80 52%, #123430); }
+.mini-esperanca { background: linear-gradient(145deg, #d8ecdf, #4a8f6a 52%, #102c28); }
+.mini-sucesso { background: linear-gradient(145deg, #ffe1a1, #c97a1e 52%, #3a1c0c); }
+.mini-vida { background: linear-gradient(145deg, #e6f0c8, #7a9e4e 52%, #1e301c); }
 .grupo-formatos { padding: 0; margin: 0 0 23px; border: 0; }
 .opcoes-formato { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .opcao-formato { min-height: 58px; padding: 8px; border: 1px solid #ded5c7; border-radius: 8px; background: #fffdf9; color: #3a3e3e; text-align: left; transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
@@ -102,6 +108,8 @@
 .btn-baixar-imagem:hover, .btn-baixar-imagem:focus-visible { opacity: 1; background: #ad6d20; transform: translateY(-2px); }
 .btn-baixar-imagem:active { transform: scale(.98); }
 .btn-restaurar { min-height: 42px; padding: 8px; background: transparent; color: #665b4e; font: 700 .77rem var(--aurora-manrope); }
+.btn-trocar-fundo { min-height: 42px; padding: 8px; border: 1px solid #ded5c7; border-radius: 7px; background: #fffdf9; color: #665b4e; font: 700 .77rem var(--aurora-manrope); cursor: pointer; }
+.btn-trocar-fundo:hover, .btn-trocar-fundo:focus-visible { border-color: var(--aurora-dourado); background: #f6ecdf; }
 .btn-restaurar:hover, .btn-restaurar:focus-visible { background: #f6ecdf; opacity: 1; }
 .nota-download, .status-criador { margin: 14px 0 0; color: #786d5f; font-size: .71rem; line-height: 1.55; }
 .status-criador { min-height: 1.3em; color: #8b5312; font-weight: 700; }
@@ -152,3 +160,21 @@
 
 
 .btn-criar-video{grid-column:1/-1;width:100%;border:1px solid rgba(25,91,210,.28);border-radius:16px;padding:13px 18px;background:linear-gradient(135deg,#eef5ff,#f7fbff);color:#174aab;font:700 15px/1.2 Manrope,Arial,sans-serif;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.btn-criar-video:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(25,91,210,.14);background:#fff}.btn-criar-video:active{transform:scale(.98)}@media (prefers-reduced-motion:reduce){.btn-criar-video{transition:none}}body.dark .btn-criar-video{background:rgba(25,91,210,.2);border-color:rgba(157,197,255,.35);color:#dceaff}
+
+/* Estilo ilustrativo para criação local de artes */
+.grupo-estilos { padding: 0; margin: 0 0 23px; border: 0; }
+.grupo-estilos legend { display: block; margin-bottom: 8px; color: #4c514c; font-size: .77rem; font-weight: 800; }
+.opcoes-estilo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.opcao-estilo { min-height: 58px; padding: 9px 12px; border: 1px solid #ded5c7; border-radius: 8px; background: #fffdf9; color: #3a3e3e; text-align: left; cursor: pointer; transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+.opcao-estilo strong, .opcao-estilo small { display: block; }
+.opcao-estilo strong { font-size: .76rem; }
+.opcao-estilo small { margin-top: 3px; color: #827565; font-size: .62rem; }
+.opcao-estilo:hover, .opcao-estilo:focus-visible, .opcao-estilo.ativo { border-color: var(--aurora-dourado); box-shadow: 0 0 0 3px rgba(216,153,49,.12); }
+.opcao-estilo:active { transform: scale(.98); }
+.quadro-previa[data-estilo="ilustrativo"] { background-image: linear-gradient(135deg, var(--ilustracao-base), var(--ilustracao-meio) 52%, var(--ilustracao-detalhe)); }
+.quadro-previa[data-estilo="ilustrativo"] .textura-previa { opacity: .42; background-size: 34px 34px; mix-blend-mode: overlay; }
+.quadro-previa[data-estilo="ilustrativo"] .brilho-previa { background: radial-gradient(circle at 82% 18%, rgba(255,255,255,.42) 0, transparent 24%), radial-gradient(circle at 12% 88%, rgba(0,0,0,.18) 0, transparent 30%); }
+.dark .grupo-estilos legend { color: #e1d8ca; }
+.dark .opcao-estilo { border-color: rgba(255,255,255,.17); background: #1a222b; color: #f4ecdf; }
+.dark .opcao-estilo small { color: #b8ad9f; }
+@media (prefers-reduced-motion: reduce) { .opcao-estilo { transition: none; } }
