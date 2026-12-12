@@ -505,6 +505,19 @@ async function criarDownload() {
   }
 }
 
+function aplicarInspiracao(card) {
+  selecionarModelo(card.dataset.modelo);
+  selecionarEstilo(card.dataset.estilo);
+  selecionarFormato(card.dataset.formato);
+  textoImagem.value = textoSeguro(card.dataset.texto, 180);
+  assinaturaImagem.value = textoSeguro(card.dataset.assinatura, 48);
+  atualizarPrevia();
+  document.querySelectorAll(".card-inspiracao").forEach((item) => item.classList.toggle("ativo", item === card));
+  statusCriador.textContent = `Modelo ${card.querySelector("strong")?.textContent || "pronto"} aplicado. Você pode editar antes de baixar.`;
+}
+
+document.querySelectorAll(".card-inspiracao").forEach((card) => card.addEventListener("click", () => aplicarInspiracao(card)));
+
 document.querySelectorAll(".opcao-modelo").forEach((botao) => botao.addEventListener("click", () => selecionarModelo(botao.dataset.modelo)));
 document.querySelectorAll(".opcao-formato").forEach((botao) => botao.addEventListener("click", () => selecionarFormato(botao.dataset.formato)));
 aplicarTamanhoPersonalizado?.addEventListener("click", aplicarTamanho);

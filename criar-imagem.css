@@ -211,3 +211,28 @@
 .dark .ajuda-tamanho { color: #b8ad9f; }
 @media (min-width: 760px) { .opcoes-formato { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .tamanho-personalizado { flex-wrap: wrap; } .btn-aplicar-tamanho { width: 100%; } }
+
+/* Galeria de inspirações e modelos rápidos */
+.galeria-inspiracoes { margin: 24px 0 4px; padding: 16px; border: 1px solid #ded5c7; border-radius: 12px; background: #fbf6ef; }
+.cabecalho-galeria { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.cabecalho-galeria .criador-selo { margin-bottom: 4px; }
+.cabecalho-galeria h3 { margin: 0; color: #3f3428; font-family: var(--aurora-cormorant); font-size: 1.45rem; line-height: 1.05; }
+.legenda-galeria { color: #8e8173; font-size: .66rem; }
+.grade-inspiracoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.card-inspiracao { display: grid; grid-template-columns: 42px 1fr; grid-template-rows: auto auto; column-gap: 9px; align-items: center; min-width: 0; padding: 9px; border: 1px solid #e1d7ca; border-radius: 9px; background: #fffdf9; color: #3a3e3e; text-align: left; cursor: pointer; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.card-inspiracao:hover, .card-inspiracao:focus-visible, .card-inspiracao.ativo { border-color: var(--aurora-dourado); box-shadow: 0 0 0 3px rgba(216,153,49,.13); transform: translateY(-1px); }
+.card-inspiracao strong, .card-inspiracao small { grid-column: 2; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-inspiracao strong { font-size: .72rem; }
+.card-inspiracao small { margin-top: 3px; color: #827565; font-size: .6rem; }
+.mini-inspiracao { grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 52px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.38); }
+.inspiracao-natal .mini-inspiracao { background: linear-gradient(145deg, #f4d6a0, #bb5661 55%, #195147); }
+.inspiracao-reveillon .mini-inspiracao { background: radial-gradient(circle at 70% 25%, #ffd66b 0 8%, transparent 9%), linear-gradient(145deg, #080b22, #305991 55%, #6b3b91); }
+.inspiracao-bom-dia .mini-inspiracao { background: linear-gradient(145deg, #fff1bd, #eab775 55%, #24758a); }
+.inspiracao-amor .mini-inspiracao { background: linear-gradient(145deg, #7a3150, #bc5b67 55%, #f0b091); }
+.inspiracao-fe .mini-inspiracao { background: linear-gradient(135deg, #102b52 0 38%, #e7ad56 38% 68%, #315d86 68%); }
+.inspiracao-familia .mini-inspiracao { background: linear-gradient(145deg, #ead7ad, #8c7350 55%, #304238); }
+.dark .galeria-inspiracoes { border-color: rgba(255,255,255,.17); background: #202a34; }
+.dark .cabecalho-galeria h3, .dark .card-inspiracao { color: #f4ecdf; }
+.dark .card-inspiracao { border-color: rgba(255,255,255,.17); background: #1a222b; }
+.dark .card-inspiracao small, .dark .legenda-galeria { color: #b8ad9f; }
+@media (max-width: 520px) { .cabecalho-galeria { align-items: start; flex-direction: column; } .grade-inspiracoes { grid-template-columns: 1fr; } }
