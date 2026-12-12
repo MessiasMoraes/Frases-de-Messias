@@ -8,10 +8,10 @@
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://frasesdemessias.com.br/criar-video.html">
   <link rel="stylesheet" href="./style.css?v=20261211-cabecalho-mobile-v1">
-  <link rel="stylesheet" href="./criar-video.css?v=20261212-profissional-v1">
+  <link rel="stylesheet" href="./criar-video.css?v=20261212-fontes-transicoes-v1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
 </head>
 <body class="pagina-criador-video">
   <header>
@@ -93,6 +93,17 @@
             <input id="videoAutor" maxlength="80" value="— Messias" type="text">
           </div>
 
+          <div class="video-field video-font-field">
+            <label for="videoFonte">Tipografia da frase</label>
+            <select id="videoFonte">
+              <option value="cormorant" selected>Cormorant — elegante</option>
+              <option value="playfair">Playfair — editorial</option>
+              <option value="dm-serif">DM Serif — marcante</option>
+              <option value="manrope">Manrope — moderno</option>
+              <option value="bebas">Bebas Neue — impacto</option>
+            </select>
+          </div>
+
           <div class="video-upload-grid">
             <div class="video-upload-card">
               <label for="videoFundo">Fundo</label>
@@ -119,7 +130,7 @@
           <div class="video-scenes-panel">
             <div class="video-scenes-heading"><div><label>Cenas do vídeo</label><small>Crie uma sequência de frases.</small></div><button class="video-add-scene" id="novaCena" type="button">Nova cena</button></div>
             <div class="video-scenes-list" id="videoCenas" aria-live="polite"></div>
-            <div class="video-field video-transition-field"><label for="videoTransicao">Transição para a próxima cena</label><select id="videoTransicao"><option value="crossfade">Crossfade suave</option><option value="wipe">Wipe lateral</option><option value="slide">Slide horizontal</option><option value="zoom-transition">Zoom de entrada</option><option value="flash">Flash de luz</option><option value="none">Corte direto</option></select></div>
+            <div class="video-field video-transition-field"><label for="videoTransicao">Transição para a próxima cena</label><select id="videoTransicao"><option value="crossfade">Crossfade suave</option><option value="wipe">Wipe lateral</option><option value="slide">Slide horizontal</option><option value="zoom-transition">Zoom de entrada</option><option value="blur-transition">Desfoque cinematográfico</option><option value="curtain">Cortina lateral</option><option value="color-wash">Lavagem de cor</option><option value="flash">Flash de luz</option><option value="none">Corte direto</option></select></div>
           </div>
 
           <div class="video-editor-note"><strong>Privacidade:</strong> a criação acontece no navegador. O arquivo só sai do aparelho quando você escolhe compartilhar ou baixar.</div>
@@ -138,7 +149,7 @@
 
   <footer><p>© 2026 Frases de Messias | Criado por <a href="sobre.html#criador-titulo" rel="author">Messias Augusto</a></p><p><a href="index.html">Voltar às frases</a> | <a href="criar-imagem.html">Criar imagem</a> | <a href="comunidade.html">Rede Social</a></p></footer>
   <button id="temaBtn" type="button">Modo Escuro</button>
-  <script type="module" src="./criar-video.js?v=20261212-profissional-v1"></script>
+  <script type="module" src="./criar-video.js?v=20261212-fontes-transicoes-v1"></script>
   <script type="module" src="./convites-canais.js?v=20261106-clean-menu-v1"></script>
 </body>
 </html>

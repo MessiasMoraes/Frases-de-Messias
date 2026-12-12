@@ -35,6 +35,7 @@ const dimensao = document.getElementById("videoDimensao");
 const cenasEl = document.getElementById("videoCenas");
 const novaCenaBtn = document.getElementById("novaCena");
 const transicao = document.getElementById("videoTransicao");
+const fonte = document.getElementById("videoFonte");
 const formatoExportacao = document.getElementById("videoFormatoExportacao");
 const formatoStatus = document.getElementById("videoFormatoStatus");
 
@@ -46,6 +47,7 @@ let fundoVideo = null;
 let musicaFile = null;
 let animacaoAtual = "fade";
 let transitionAtual = "crossfade";
+let fonteAtual = "cormorant";
 let previewStart = 0;
 let previewFrame = 0;
 let previewPlaying = false;
@@ -71,6 +73,14 @@ function salvarVideoParaPublicacao(blob, nome) {
   });
 }
 const parametrosEntrada = new URLSearchParams(window.location.search);
+const FONTES = {
+  cormorant: '"Cormorant Garamond", Georgia, serif',
+  playfair: '"Playfair Display", Georgia, serif',
+  "dm-serif": '"DM Serif Display", Georgia, serif',
+  manrope: 'Manrope, Arial, sans-serif',
+  bebas: '"Bebas Neue", Impact, sans-serif'
+};
+
 const MODELOS_VIDEO = {
   "boa-noite": "noite",
   "reflexao": "noite",
@@ -206,7 +216,9 @@ function drawText(scene, progress, opacity = 1) {
 
   const baseQuoteSize = formato === "feed" ? 64 : 76;
   const quoteSize = visibleQuote.length > 150 ? baseQuoteSize * .78 : visibleQuote.length > 105 ? baseQuoteSize * .88 : baseQuoteSize;
-  const quoteFont = `italic 700 ${quoteSize}px "Cormorant Garamond", Georgia, serif`;
+  const italic = fonteAtual === "manrope" || fonteAtual === "bebas" ? "" : "italic ";
+  const weight = fonteAtual === "bebas" ? "400" : fonteAtual === "dm-serif" ? "400" : "700";
+  const quoteFont = `${italic}${weight} ${quoteSize}px ${FONTES[fonteAtual] || FONTES.cormorant}`;
   const lines = wrapText(visibleQuote, cfg.width * .78, quoteFont);
   const lineHeight = quoteSize * 1.22;
   const quoteY = cfg.height * .48 - ((lines.length - 1) * lineHeight) / 2;
@@ -308,6 +320,36 @@ function drawTransition(current, next, progress) {
     context.translate(cfg.width / 2, cfg.height / 2);
     context.scale(.86 + p * .14, .86 + p * .14);
     context.translate(-cfg.width / 2, -cfg.height / 2);
+    drawScene(next, p, { clear: false });
+    context.restore();
+    return;
+  }
+  if (type === "blur-transition") {
+    drawScene(current, 1 - p);
+    context.save();
+    context.globalAlpha = p;
+    context.filter = `blur(${Math.max(0, 9 - p * 9)}px)`;
+    drawScene(next, p, { clear: false });
+    context.restore();
+    return;
+  }
+  if (type === "curtain") {
+    drawScene(current, 1);
+    context.save();
+    context.beginPath();
+    context.rect(cfg.width * p, 0, cfg.width * (1 - p), cfg.height);
+    context.clip();
+    drawScene(next, p, { clear: false });
+    context.restore();
+    return;
+  }
+  if (type === "color-wash") {
+    drawScene(current, 1 - p);
+    context.save();
+    context.globalAlpha = p;
+    context.fillStyle = TEMPLATES[template].colors[0];
+    context.fillRect(0, 0, cfg.width, cfg.height);
+    context.globalAlpha = Math.max(0, p - .18) / .82;
     drawScene(next, p, { clear: false });
     context.restore();
     return;
@@ -647,6 +689,7 @@ frase.addEventListener("input", () => { syncFirstScene(); atualizarPrevia(); });
 autor.addEventListener("input", () => { syncFirstScene(); atualizarPrevia(); });
 duracao.addEventListener("input", atualizarPrevia);
 animacao.addEventListener("change", () => { animacaoAtual = animacao.value; atualizarPrevia(); });
+fonte?.addEventListener("change", () => { fonteAtual = fonte.value; atualizarPrevia(); });
 transicao?.addEventListener("change", () => { transitionAtual = transicao.value; atualizarPrevia(); });
 formatoExportacao?.addEventListener("change", atualizarFormatoExportacao);
 novaCenaBtn?.addEventListener("click", () => { cenas.push({ id: nextSceneId++, quote: "", author: "— Messias" }); renderCenas(); atualizarPrevia(); setStatus("Nova cena adicionada à timeline."); });
