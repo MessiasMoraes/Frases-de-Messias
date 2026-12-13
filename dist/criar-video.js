@@ -34,7 +34,13 @@ const FUNDOS_EDITOR = [
   { nome: "Natal acolhedor", categoria: "natal", estilo: "festivo", orientacao: "vertical", clima: "celebracao", cor: "quente", arquivo: "imagens/categorias/familia.png" },
   { nome: "Novo começo", categoria: "ano-novo", estilo: "festivo", orientacao: "quadrado", clima: "celebracao", cor: "dourado", arquivo: "imagens/categorias/esperanca.png" },
   { nome: "Reisado e tradição", categoria: "reisado", estilo: "festivo", orientacao: "vertical", clima: "celebracao", cor: "quente", arquivo: "imagens/categorias/familia.png" },
-  { nome: "Fundo sereno", categoria: "paz", estilo: "minimalista", orientacao: "paisagem", clima: "sereno", cor: "azul", arquivo: "imagens/categorias/reflexao.png" }
+  { nome: "Fundo sereno", categoria: "paz", estilo: "minimalista", orientacao: "paisagem", clima: "sereno", cor: "azul", arquivo: "imagens/categorias/reflexao.png" },
+  { nome: "Aurora azul", categoria: "abstratos", estilo: "cinema", orientacao: "vertical", clima: "inspirador", cor: "azul", gradiente: ["#071126", "#1769e8", "#4f9da6"] },
+  { nome: "Neon magenta", categoria: "gradientes", estilo: "cinema", orientacao: "quadrado", clima: "vibrante", cor: "quente", gradiente: ["#09051e", "#6c1f78", "#ef5da8"] },
+  { nome: "Dourado premium", categoria: "gradientes", estilo: "editorial", orientacao: "paisagem", clima: "inspirador", cor: "dourado", gradiente: ["#2b1608", "#a96721", "#f6c875"] },
+  { nome: "Papel creme", categoria: "minimalista", estilo: "minimalista", orientacao: "quadrado", clima: "acolhedor", cor: "quente", gradiente: ["#f4e7c5", "#fffaf0", "#d7b779"] },
+  { nome: "Lavanda serena", categoria: "abstratos", estilo: "natural", orientacao: "vertical", clima: "sereno", cor: "azul", gradiente: ["#1a1637", "#6e6cb4", "#d8c8ef"] },
+  { nome: "Céu noturno", categoria: "abstratos", estilo: "cinema", orientacao: "paisagem", clima: "sereno", cor: "azul", gradiente: ["#030712", "#102a56", "#3b5b9a"] }
 ];
 const TRANSITION_TIME = .18;
 
@@ -81,6 +87,7 @@ let template = "editorial";
 let fundo = null;
 let fundoUrl = null;
 let fundoVideo = null;
+let fundoGradient = null;
 let musicaFile = null;
 let animacaoAtual = "fade";
 let transitionAtual = "crossfade";
@@ -205,6 +212,12 @@ function drawBackground(progress, clear = true) {
   if (clear) context.clearRect(0, 0, cfg.width, cfg.height);
   context.fillStyle = style.colors[0];
   context.fillRect(0, 0, cfg.width, cfg.height);
+  if (fundoGradient?.length >= 2) {
+    const custom = context.createLinearGradient(0, 0, cfg.width, cfg.height);
+    fundoGradient.forEach((color, index) => custom.addColorStop(index / (fundoGradient.length - 1), color));
+    context.fillStyle = custom;
+    context.fillRect(0, 0, cfg.width, cfg.height);
+  }
   const source = fundoVideo && fundoVideo.readyState >= 2 ? fundoVideo : fundo;
   if (source) {
     const zoom = 1 + clamp(progress) * .08;
@@ -498,9 +511,12 @@ function renderizarGaleriaFundos() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "video-fundo-card";
-    button.dataset.fundo = item.arquivo;
+    button.dataset.fundo = item.arquivo || "gradient";
     button.dataset.nome = item.nome;
-    button.innerHTML = `<img src="${item.arquivo}" alt="" loading="lazy"><span>${item.nome}</span><small>${item.categoria.replace("-", " ")} · ${item.estilo}</small>`;
+    const visual = item.gradiente
+      ? `<span class="video-fundo-gradient" style="background:linear-gradient(135deg,${item.gradiente.join(",")})" aria-hidden="true"></span>`
+      : `<img src="${item.arquivo}" alt="" loading="lazy">`;
+    button.innerHTML = `${visual}<span>${item.nome}</span><small>${item.categoria.replace("-", " ")} · ${item.estilo}</small>`;
     button.addEventListener("click", () => selecionarFundoGaleria(item, button));
     fundoGaleria.appendChild(button);
   });
@@ -512,7 +528,13 @@ async function selecionarFundoGaleria(item, button) {
   try {
     if (fundoUrl) { URL.revokeObjectURL(fundoUrl); fundoUrl = null; }
     fundoVideo = null;
-    fundo = await carregarImagem(item.arquivo);
+    if (item.gradiente) {
+      fundo = null;
+      fundoGradient = item.gradiente;
+    } else {
+      fundoGradient = null;
+      fundo = await carregarImagem(item.arquivo);
+    }
     document.getElementById("videoFundoNome").textContent = item.nome;
     document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.toggle("is-active", card === button));
     setStatus(`Fundo ${item.nome} aplicado à prévia.`);
@@ -547,6 +569,7 @@ function carregarImagem(url) {
 async function carregarFundo(file) {
   if (fundoUrl) URL.revokeObjectURL(fundoUrl);
   fundoUrl = URL.createObjectURL(file);
+  fundoGradient = null;
   document.getElementById("videoFundoNome").textContent = file.name;
   document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.remove("is-active"));
   if (file.type.startsWith("video/")) {
