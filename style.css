@@ -3780,3 +3780,9 @@ body::after {
 .botoes .btn-criar-imagem:hover,.botoes .btn-criar-imagem:focus-visible{opacity:.92;transform:translateY(-1px);}
 .dark .botoes .btn-criar-imagem{background:linear-gradient(135deg,#c8782c,#e8b55b);color:#fffaf0;}
 @media(max-width:520px){.botoes .btn-criar-imagem{min-height:42px;}}
+
+/* Acesso rápido ao Editor de Vídeo nos cartões de frases */
+.botoes .btn-criar-video{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;padding:8px 12px;border-radius:8px;background:linear-gradient(135deg,#c52f58,#ef5b68);color:#fff;text-decoration:none;font-size:14px;font-weight:800;transition:.3s;}
+.botoes .btn-criar-video:hover,.botoes .btn-criar-video:focus-visible{opacity:.92;transform:translateY(-1px);}
+.dark .botoes .btn-criar-video{background:linear-gradient(135deg,#d64769,#f47775);color:#fff;}
+@media(max-width:520px){.botoes .btn-criar-video{min-height:42px;}}
