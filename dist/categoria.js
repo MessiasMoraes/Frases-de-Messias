@@ -133,9 +133,11 @@ function imagemDaFrase(frase) {
 
 function caminhoFundoEditor(imagem = "") {
   try {
-    const endereco = new URL(String(imagem || ""), window.location.href);
+    const valor = String(imagem || "").trim();
+    const endereco = new URL(valor, window.location.href);
     const correspondencia = endereco.pathname.match(/\/(imagens\/categorias\/[a-z0-9-]+\.png)$/i);
-    return correspondencia ? correspondencia[1] : "";
+    if (correspondencia) return correspondencia[1];
+    return endereco.protocol === "https:" ? endereco.href : "";
   } catch (_) {
     return "";
   }

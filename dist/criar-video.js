@@ -166,8 +166,9 @@ function carregarDadosDoCriadorDeImagens(){
   const incomingTemplate=MODELOS_VIDEO[parametrosEntrada.get("modelo")];
   if(incomingTemplate) template=incomingTemplate;
   const fundoEntrada=parametrosEntrada.get("fundo");
-  if(fundoEntrada && /^imagens\/categorias\/[a-z-]+\.png$/.test(fundoEntrada)){
-    carregarImagem(fundoEntrada).then((image)=>{ fundo=image; document.getElementById("videoFundoNome").textContent="Fundo do modelo selecionado"; atualizarPrevia(); }).catch(()=>{});
+  const urlFundo = prepararUrlFundo(fundoEntrada);
+  if(urlFundo){
+    carregarImagem(urlFundo).then((image)=>{ fundo=image; document.getElementById("videoFundoNome").textContent="Imagem recebida da frase"; atualizarPrevia(); }).catch(()=>{ setStatus("Não foi possível carregar a imagem recebida. Escolha outro fundo na galeria.", true); });
   }
   document.querySelectorAll("[data-format]").forEach((button)=>{const active=button.dataset.format===formato;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   document.querySelectorAll("[data-template]").forEach((button)=>{const active=button.dataset.template===template;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
@@ -638,6 +639,20 @@ function carregarImagem(url) {
     image.onerror = reject;
     image.src = url;
   });
+}
+
+function prepararUrlFundo(valor = "") {
+  const entrada = String(valor || "").trim();
+  if (!entrada) return "";
+  try {
+    const endereco = new URL(entrada, window.location.href);
+    if (endereco.protocol !== "https:") return "";
+    if (endereco.origin === window.location.origin || /^imagens\/categorias\/[a-z0-9-]+\.png$/i.test(entrada)) return endereco.href;
+    const proxyBase = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
+    return `${proxyBase}/api/image?url=${encodeURIComponent(endereco.href)}`;
+  } catch (_) {
+    return "";
+  }
 }
 
 async function carregarFundo(file) {
