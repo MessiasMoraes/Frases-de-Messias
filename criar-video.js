@@ -698,9 +698,13 @@ function escolherTemplate(button) {
   atualizarPrevia();
 }
 
-function escolherMime(preferido = "webm") {
-  const mp4 = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4;codecs=h264,aac", "video/mp4"];
-  const webm = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+function escolherMime(preferido = "webm", comAudio = false) {
+  const mp4 = comAudio
+    ? ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=h264,aac", "video/mp4;codecs=avc1", "video/mp4"]
+    : ["video/mp4;codecs=avc1", "video/mp4", "video/mp4;codecs=avc1.42E01E,mp4a.40.2"];
+  const webm = comAudio
+    ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+    : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
   const opcoes = preferido === "mp4" ? [...mp4, ...webm] : [...webm, ...mp4];
   return opcoes.find((tipo) => window.MediaRecorder?.isTypeSupported(tipo)) || "";
 }
@@ -789,7 +793,7 @@ async function exportarVideo() {
   }
   const seconds = Number(duracao.value);
   const solicitado = formatoExportacao?.value === "mp4" ? "mp4" : "webm";
-  const mime = escolherMime(solicitado);
+  const mime = escolherMime(solicitado, Boolean(musicaFile));
   if (!mime) { setStatus("Este navegador não encontrou um formato de vídeo compatível.", true); return; }
   exportar.disabled = true;
   reproduzir.disabled = true;
@@ -819,7 +823,16 @@ async function exportarVideo() {
       await audioElement.play();
     }
     const chunks = [];
-    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: perfil.videoBitsPerSecond, audioBitsPerSecond: perfil.audioBitsPerSecond });
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: perfil.videoBitsPerSecond, ...(musicaFile ? { audioBitsPerSecond: perfil.audioBitsPerSecond } : {}) });
+    } catch (_) {
+      try {
+        recorder = new MediaRecorder(stream, { mimeType: mime });
+      } catch (_) {
+        recorder = new MediaRecorder(stream);
+      }
+    }
     const done = new Promise((resolve, reject) => {
       recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
       recorder.onerror = () => reject(new Error("Falha no gravador local."));
@@ -851,8 +864,8 @@ async function exportarVideo() {
     }
     ultimoVideoNome = `frases-de-messias-${formato}-${Date.now()}.${extensao}`;
     ultimoVideoBlob = blob;
-    await salvarVideoParaPublicacao(blob, ultimoVideoNome);
     baixarBlob(blob, ultimoVideoNome);
+    salvarVideoParaPublicacao(blob, ultimoVideoNome).catch((erroSalvar) => console.warn("Não foi possível guardar o vídeo para publicação.", erroSalvar));
     if (compartilhar) compartilhar.disabled = false;
     if (publicarFeed) publicarFeed.hidden = false;
     setStatus(`Vídeo ${extensao.toUpperCase()} pronto em 30 FPS. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.${avisoConversao}`);
