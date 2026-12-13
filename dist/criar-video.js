@@ -750,7 +750,7 @@ async function carregarConversorMp4() {
   return ffmpegLoading;
 }
 
-async function converterWebmParaMp4(webmBlob) {
+async function converterWebmParaMp4(webmBlob, duracaoSegundos = 0) {
   setStatus("Carregando conversor MP4 no navegador...", false);
   const ffmpeg = await carregarConversorMp4();
   const baseName = `frases-${Date.now()}`;
@@ -761,7 +761,9 @@ async function converterWebmParaMp4(webmBlob) {
   ffmpeg.on("progress", progresso);
   try {
     await ffmpeg.writeFile(inputName, await fetchFile(webmBlob));
-      await ffmpeg.exec(["-i", inputName, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart", "-shortest", outputName]);
+    const argumentos = ["-fflags", "+genpts", "-i", inputName, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", "-r", "30", "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart"];
+    if (Number.isFinite(Number(duracaoSegundos)) && Number(duracaoSegundos) > 0) argumentos.push("-t", String(Number(duracaoSegundos)));
+    await ffmpeg.exec([...argumentos, outputName]);
     const data = await ffmpeg.readFile(outputName);
     return new Blob([data.buffer], { type: "video/mp4" });
   } finally {
@@ -831,13 +833,14 @@ async function exportarVideo() {
     };
     recorder.start(1000);
     draw();
-    await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + 250));
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + 350));
+    drawTimeline(1);
     if (recorder.state !== "inactive") recorder.stop();
     await done;
     let blob = new Blob(chunks, { type: mime });
     let extensao = mime.startsWith("video/mp4") ? "mp4" : "webm";
     if (solicitado === "mp4" && extensao !== "mp4") {
-      blob = await converterWebmParaMp4(blob);
+      blob = await converterWebmParaMp4(blob, seconds);
       extensao = "mp4";
     }
     ultimoVideoNome = `frases-de-messias-${formato}-${Date.now()}.${extensao}`;
