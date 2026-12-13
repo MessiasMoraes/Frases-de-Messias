@@ -13,18 +13,28 @@ const TEMPLATES = {
 
 const DEFAULT_IMAGE = "imagens/categorias/bom-dia.png";
 const FUNDOS_EDITOR = [
-  { nome: "Café da manhã", categoria: "cafe", arquivo: "imagens/categorias/bom-dia.png" },
-  { nome: "Café e esperança", categoria: "cafe", arquivo: "imagens/categorias/gratidao.png" },
-  { nome: "Verde natural", categoria: "natureza", arquivo: "imagens/categorias/vida.png" },
-  { nome: "Horizonte aberto", categoria: "natureza", arquivo: "imagens/categorias/esperanca.png" },
-  { nome: "Luz do entardecer", categoria: "por-do-sol", arquivo: "imagens/categorias/amor.png" },
-  { nome: "Caminho e viagem", categoria: "viagens", arquivo: "imagens/categorias/sucesso.png" },
-  { nome: "Conquista", categoria: "conquistas", arquivo: "imagens/categorias/motivacao.png" },
-  { nome: "Fé e luz", categoria: "fe", arquivo: "imagens/categorias/fe.png" },
-  { nome: "Amor", categoria: "amor", arquivo: "imagens/categorias/amor.png" },
-  { nome: "Laços de família", categoria: "familia", arquivo: "imagens/categorias/familia.png" },
-  { nome: "Natal acolhedor", categoria: "natal", arquivo: "imagens/categorias/familia.png" },
-  { nome: "Novo começo", categoria: "ano-novo", arquivo: "imagens/categorias/esperanca.png" }
+  { nome: "Café da manhã", categoria: "cafe", estilo: "editorial", orientacao: "quadrado", clima: "acolhedor", cor: "dourado", arquivo: "imagens/categorias/bom-dia.png" },
+  { nome: "Café e esperança", categoria: "cafe", estilo: "natural", orientacao: "paisagem", clima: "inspirador", cor: "verde", arquivo: "imagens/categorias/gratidao.png" },
+  { nome: "Verde natural", categoria: "natureza", estilo: "natural", orientacao: "vertical", clima: "sereno", cor: "verde", arquivo: "imagens/categorias/vida.png" },
+  { nome: "Horizonte aberto", categoria: "natureza", estilo: "cinema", orientacao: "paisagem", clima: "inspirador", cor: "azul", arquivo: "imagens/categorias/esperanca.png" },
+  { nome: "Luz do entardecer", categoria: "por-do-sol", estilo: "cinema", orientacao: "paisagem", clima: "sereno", cor: "quente", arquivo: "imagens/categorias/amor.png" },
+  { nome: "Caminho e viagem", categoria: "viagens", estilo: "cinema", orientacao: "vertical", clima: "inspirador", cor: "dourado", arquivo: "imagens/categorias/sucesso.png" },
+  { nome: "Conquista", categoria: "conquistas", estilo: "cinema", orientacao: "vertical", clima: "vibrante", cor: "quente", arquivo: "imagens/categorias/motivacao.png" },
+  { nome: "Caderno e foco", categoria: "estudos", estilo: "minimalista", orientacao: "quadrado", clima: "sereno", cor: "azul", arquivo: "imagens/categorias/reflexao.png" },
+  { nome: "Trabalho e sucesso", categoria: "trabalho", estilo: "editorial", orientacao: "paisagem", clima: "inspirador", cor: "dourado", arquivo: "imagens/categorias/sucesso.png" },
+  { nome: "Saúde e equilíbrio", categoria: "saude", estilo: "natural", orientacao: "vertical", clima: "sereno", cor: "verde", arquivo: "imagens/categorias/vida.png" },
+  { nome: "Paz interior", categoria: "paz", estilo: "minimalista", orientacao: "quadrado", clima: "sereno", cor: "azul", arquivo: "imagens/categorias/boa-noite.png" },
+  { nome: "Espiritualidade e luz", categoria: "espiritualidade", estilo: "cinema", orientacao: "vertical", clima: "inspirador", cor: "dourado", arquivo: "imagens/categorias/fe.png" },
+  { nome: "Aniversário especial", categoria: "aniversario", estilo: "festivo", orientacao: "quadrado", clima: "celebracao", cor: "quente", arquivo: "imagens/categorias/amor.png" },
+  { nome: "Celebração de amor", categoria: "casamento", estilo: "festivo", orientacao: "paisagem", clima: "celebracao", cor: "quente", arquivo: "imagens/categorias/familia.png" },
+  { nome: "Dias de férias", categoria: "ferias", estilo: "natural", orientacao: "paisagem", clima: "vibrante", cor: "verde", arquivo: "imagens/categorias/amizade.png" },
+  { nome: "Fé e luz", categoria: "fe", estilo: "cinema", orientacao: "vertical", clima: "inspirador", cor: "azul", arquivo: "imagens/categorias/fe.png" },
+  { nome: "Amor", categoria: "amor", estilo: "cinema", orientacao: "quadrado", clima: "acolhedor", cor: "quente", arquivo: "imagens/categorias/amor.png" },
+  { nome: "Laços de família", categoria: "familia", estilo: "natural", orientacao: "paisagem", clima: "acolhedor", cor: "quente", arquivo: "imagens/categorias/familia.png" },
+  { nome: "Natal acolhedor", categoria: "natal", estilo: "festivo", orientacao: "vertical", clima: "celebracao", cor: "quente", arquivo: "imagens/categorias/familia.png" },
+  { nome: "Novo começo", categoria: "ano-novo", estilo: "festivo", orientacao: "quadrado", clima: "celebracao", cor: "dourado", arquivo: "imagens/categorias/esperanca.png" },
+  { nome: "Reisado e tradição", categoria: "reisado", estilo: "festivo", orientacao: "vertical", clima: "celebracao", cor: "quente", arquivo: "imagens/categorias/familia.png" },
+  { nome: "Fundo sereno", categoria: "paz", estilo: "minimalista", orientacao: "paisagem", clima: "sereno", cor: "azul", arquivo: "imagens/categorias/reflexao.png" }
 ];
 const TRANSITION_TIME = .18;
 
@@ -59,6 +69,10 @@ const formatoExportacao = document.getElementById("videoFormatoExportacao");
 const formatoStatus = document.getElementById("videoFormatoStatus");
 const fundoGaleria = document.getElementById("videoFundosGaleria");
 const fundoFiltro = document.getElementById("fundoFiltro");
+const fundoBusca = document.getElementById("fundoBusca");
+const fundoEstilo = document.getElementById("fundoEstilo");
+const fundoOrientacao = document.getElementById("fundoOrientacao");
+const fundoClima = document.getElementById("fundoClima");
 const fundoAleatorio = document.getElementById("fundoAleatorio");
 const fundoGaleriaStatus = document.getElementById("fundoGaleriaStatus");
 
@@ -458,21 +472,40 @@ function atualizarPrevia() {
   drawTimeline(previewPlaying ? Math.min(1, (performance.now() - previewStart) / 1000 / Number(duracao.value)) : .4);
 }
 
+function fundosFiltrados() {
+  const busca = textoLimpo(fundoBusca?.value, 80).toLowerCase();
+  const filtros = {
+    categoria: fundoFiltro?.value || "todos",
+    estilo: fundoEstilo?.value || "todos",
+    orientacao: fundoOrientacao?.value || "todos",
+    clima: fundoClima?.value || "todos"
+  };
+  return FUNDOS_EDITOR.filter((item) => {
+    const texto = `${item.nome} ${item.categoria} ${item.estilo} ${item.clima} ${item.cor}`.toLowerCase();
+    return (!busca || texto.includes(busca))
+      && (filtros.categoria === "todos" || item.categoria === filtros.categoria)
+      && (filtros.estilo === "todos" || item.estilo === filtros.estilo)
+      && (filtros.orientacao === "todos" || item.orientacao === filtros.orientacao)
+      && (filtros.clima === "todos" || item.clima === filtros.clima);
+  });
+}
+
 function renderizarGaleriaFundos() {
   if (!fundoGaleria) return;
-  const filtro = fundoFiltro?.value || "todos";
-  const itens = filtro === "todos" ? FUNDOS_EDITOR : FUNDOS_EDITOR.filter((item) => item.categoria === filtro);
+  const itens = fundosFiltrados();
   fundoGaleria.replaceChildren();
   itens.forEach((item) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "video-fundo-card";
     button.dataset.fundo = item.arquivo;
-    button.innerHTML = `<img src="${item.arquivo}" alt="" loading="lazy"><span>${item.nome}</span><small>${item.categoria.replace("-", " ")}</small>`;
+    button.dataset.nome = item.nome;
+    button.innerHTML = `<img src="${item.arquivo}" alt="" loading="lazy"><span>${item.nome}</span><small>${item.categoria.replace("-", " ")} · ${item.estilo}</small>`;
     button.addEventListener("click", () => selecionarFundoGaleria(item, button));
     fundoGaleria.appendChild(button);
   });
-  fundoGaleriaStatus.textContent = `${itens.length} ${itens.length === 1 ? "fundo disponível" : "fundos disponíveis"}`;
+  fundoGaleriaStatus.textContent = `${itens.length} ${itens.length === 1 ? "fundo encontrado" : "fundos encontrados"}`;
+  if (!itens.length) fundoGaleria.innerHTML = '<p class="video-fundos-empty">Nenhum fundo corresponde aos filtros. Tente outra combinação.</p>';
 }
 
 async function selecionarFundoGaleria(item, button) {
@@ -490,11 +523,10 @@ async function selecionarFundoGaleria(item, button) {
 }
 
 function escolherFundoAleatorio() {
-  const filtro = fundoFiltro?.value || "todos";
-  const itens = filtro === "todos" ? FUNDOS_EDITOR : FUNDOS_EDITOR.filter((item) => item.categoria === filtro);
+  const itens = fundosFiltrados();
   if (!itens.length) return;
   const item = itens[Math.floor(Math.random() * itens.length)];
-  const button = [...(fundoGaleria?.querySelectorAll(".video-fundo-card") || [])].find((card) => card.dataset.fundo === item.arquivo && card.textContent.includes(item.nome));
+  const button = [...(fundoGaleria?.querySelectorAll(".video-fundo-card") || [])].find((card) => card.dataset.nome === item.nome);
   selecionarFundoGaleria(item, button);
 }
 
@@ -802,7 +834,8 @@ transicao?.addEventListener("change", () => { transitionAtual = transicao.value;
 formatoExportacao?.addEventListener("change", atualizarFormatoExportacao);
 novaCenaBtn?.addEventListener("click", () => { cenas.push({ id: nextSceneId++, quote: "", author: "— Messias" }); renderCenas(); atualizarPrevia(); setStatus("Nova cena adicionada à timeline."); });
 fundoInput.addEventListener("change", () => fundoInput.files[0] && carregarFundo(fundoInput.files[0]));
-fundoFiltro?.addEventListener("change", renderizarGaleriaFundos);
+[fundoFiltro, fundoEstilo, fundoOrientacao, fundoClima].forEach((controle) => controle?.addEventListener("change", renderizarGaleriaFundos));
+fundoBusca?.addEventListener("input", renderizarGaleriaFundos);
 fundoAleatorio?.addEventListener("click", escolherFundoAleatorio);
 musicaInput.addEventListener("change", () => { musicaFile = musicaInput.files[0] || null; document.getElementById("videoMusicaNome").textContent = musicaFile ? musicaFile.name : "Sem música"; setStatus(musicaFile ? "Música pronta para a exportação local." : "Música removida."); });
 reproduzir.addEventListener("click", alternarPreview);
