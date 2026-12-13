@@ -71,6 +71,12 @@ const posicao = document.getElementById("videoPosicao");
 const posicaoValor = document.getElementById("posicaoValor");
 const sombra = document.getElementById("videoSombra");
 const sombraValor = document.getElementById("sombraValor");
+const textoEstilo = document.getElementById("videoTextoEstilo");
+const tamanhoTexto = document.getElementById("videoTamanhoTexto");
+const tamanhoTextoValor = document.getElementById("tamanhoTextoValor");
+const espacamentoTexto = document.getElementById("videoEspacamento");
+const espacamentoValor = document.getElementById("espacamentoValor");
+const saidaTexto = document.getElementById("videoSaida");
 const formatoExportacao = document.getElementById("videoFormatoExportacao");
 const formatoStatus = document.getElementById("videoFormatoStatus");
 const fundoGaleria = document.getElementById("videoFundosGaleria");
@@ -95,6 +101,10 @@ let fonteAtual = "playfair";
 let alinhamentoAtual = "center";
 let posicaoAtual = .48;
 let sombraAtual = .42;
+let textoEstiloAtual = "sombra";
+let tamanhoTextoAtual = 76;
+let espacamentoAtual = 1.22;
+let saidaAtual = "fade-up";
 let previewStart = 0;
 let previewFrame = 0;
 let previewPlaying = false;
@@ -129,10 +139,10 @@ const FONTES = {
 };
 
 const PRESETS_PRO = {
-  cafe: { template: "editorial", font: "playfair", animation: "fade", transition: "crossfade", align: "center", position: .48, shadow: .42 },
-  fe: { template: "aurora", font: "cormorant", animation: "blur-in", transition: "color-wash", align: "center", position: .46, shadow: .48 },
-  cinema: { template: "cinema", font: "dm-serif", animation: "zoom", transition: "blur-transition", align: "center", position: .5, shadow: .58 },
-  neon: { template: "noite", font: "bebas", animation: "slide-up", transition: "flash", align: "left", position: .56, shadow: .38 }
+  cafe: { template: "editorial", font: "playfair", animation: "fade", transition: "crossfade", align: "center", position: .48, shadow: .42, textStyle: "sombra", exit: "fade-up" },
+  fe: { template: "aurora", font: "cormorant", animation: "blur-in", transition: "color-wash", align: "center", position: .46, shadow: .48, textStyle: "brilho", exit: "fade" },
+  cinema: { template: "cinema", font: "dm-serif", animation: "cinematic", transition: "blur-transition", align: "center", position: .5, shadow: .58, textStyle: "caixa", exit: "zoom-out" },
+  neon: { template: "noite", font: "bebas", animation: "glow", transition: "light-leak", align: "left", position: .56, shadow: .38, textStyle: "brilho", exit: "fade" }
 };
 
 const MODELOS_VIDEO = {
@@ -259,6 +269,7 @@ function drawText(scene, progress, opacity = 1) {
   let offsetX = 0;
   let offsetY = 0;
   let scale = 1;
+  let rotate = 0;
   let filter = "none";
   let visibleQuote = quote;
 
@@ -272,15 +283,25 @@ function drawText(scene, progress, opacity = 1) {
   }
   if (animacaoAtual === "blur-in") { alpha *= Math.min(1, p * 2.8); filter = `blur(${Math.max(0, (1 - entrance) * 7)}px)`; }
   if (animacaoAtual === "bounce") { alpha *= Math.min(1, p * 3); offsetY = Math.sin(entrance * Math.PI * 1.25) * (1 - entrance) * -18; scale = .94 + entrance * .06; }
+  if (animacaoAtual === "glow") { alpha *= Math.min(1, p * 3); }
+  if (animacaoAtual === "rotate-in") { alpha *= Math.min(1, p * 3); offsetY = (1 - entrance) * 28; rotate = (1 - entrance) * -.08; }
+  if (animacaoAtual === "cinematic") { alpha *= Math.min(1, p * 2.5); offsetY = (1 - entrance) * 34; scale = .92 + entrance * .08; filter = `blur(${Math.max(0, (1 - entrance) * 5)}px)`; }
   if (animacaoAtual === "static") { alpha = opacity; }
 
-  const baseQuoteSize = formato === "feed" ? 64 : 76;
+  const exitProgress = clamp((p - .82) / .18);
+  if (saidaAtual !== "static" && exitProgress > 0) {
+    alpha *= 1 - exitProgress;
+    if (saidaAtual === "fade-up") offsetY -= exitProgress * 28;
+    if (saidaAtual === "zoom-out") scale *= 1 - exitProgress * .06;
+  }
+
+  const baseQuoteSize = formato === "feed" ? tamanhoTextoAtual * .84 : tamanhoTextoAtual;
   const quoteSize = visibleQuote.length > 150 ? baseQuoteSize * .78 : visibleQuote.length > 105 ? baseQuoteSize * .88 : baseQuoteSize;
   const italic = fonteAtual === "manrope" || fonteAtual === "bebas" ? "" : "italic ";
   const weight = fonteAtual === "bebas" ? "400" : fonteAtual === "dm-serif" ? "400" : "700";
   const quoteFont = `${italic}${weight} ${quoteSize}px ${FONTES[fonteAtual] || FONTES.cormorant}`;
   const lines = wrapText(visibleQuote, cfg.width * .78, quoteFont);
-  const lineHeight = quoteSize * 1.22;
+  const lineHeight = quoteSize * espacamentoAtual;
   const quoteY = cfg.height * posicaoAtual - ((lines.length - 1) * lineHeight) / 2;
   const textX = alinhamentoAtual === "left" ? cfg.width * .14 : alinhamentoAtual === "right" ? cfg.width * .86 : cfg.width / 2;
 
@@ -289,6 +310,7 @@ function drawText(scene, progress, opacity = 1) {
   context.filter = filter;
   context.translate(cfg.width / 2 + offsetX, cfg.height / 2 + offsetY);
   context.scale(scale, scale);
+  context.rotate(rotate);
   context.translate(-cfg.width / 2, -cfg.height / 2);
   context.textAlign = alinhamentoAtual;
   context.textBaseline = "middle";
@@ -303,12 +325,28 @@ function drawText(scene, progress, opacity = 1) {
   context.moveTo(lineStart, cfg.height * .155);
   context.lineTo(lineEnd, cfg.height * .155);
   context.stroke();
-  context.shadowColor = `rgba(0,0,0,${sombraAtual})`;
-  context.shadowBlur = 12 + sombraAtual * 24;
-  context.shadowOffsetY = 8;
+  const brilhoAtivo = textoEstiloAtual === "brilho" || animacaoAtual === "glow";
+  const shadowAlpha = textoEstiloAtual === "limpo" && !brilhoAtivo ? 0 : brilhoAtivo ? .72 : sombraAtual;
+  context.shadowColor = brilhoAtivo ? style.accent : `rgba(0,0,0,${shadowAlpha})`;
+  context.shadowBlur = textoEstiloAtual === "limpo" && !brilhoAtivo ? 0 : brilhoAtivo ? 28 : 12 + sombraAtual * 24;
+  context.shadowOffsetY = brilhoAtivo ? 0 : 8;
   context.font = quoteFont;
+  if (textoEstiloAtual === "caixa") {
+    const boxX = alinhamentoAtual === "left" ? cfg.width * .08 : alinhamentoAtual === "right" ? cfg.width * .16 : cfg.width * .1;
+    context.shadowColor = "transparent";
+    context.fillStyle = "rgba(5,18,34,.34)";
+    context.fillRect(boxX, quoteY - lineHeight * .78, cfg.width * .82, lines.length * lineHeight + lineHeight * .9);
+  }
   context.fillStyle = "#fffdf7";
-  lines.forEach((line, index) => context.fillText(line, textX, quoteY + index * lineHeight));
+  lines.forEach((line, index) => {
+    const y = quoteY + index * lineHeight;
+    if (textoEstiloAtual === "contorno") {
+      context.strokeStyle = "rgba(255,255,255,.8)";
+      context.lineWidth = Math.max(2, quoteSize * .025);
+      context.strokeText(line, textX, y);
+    }
+    context.fillText(line, textX, y);
+  });
   context.shadowColor = "transparent";
   context.shadowBlur = 0;
   context.shadowOffsetY = 0;
@@ -415,6 +453,42 @@ function drawTransition(current, next, progress) {
     context.globalAlpha = Math.max(0, p - .18) / .82;
     drawScene(next, p, { clear: false });
     context.restore();
+    return;
+  }
+  if (type === "circle-reveal") {
+    drawScene(current, 1);
+    context.save();
+    context.beginPath();
+    context.arc(cfg.width / 2, cfg.height / 2, Math.max(cfg.width, cfg.height) * p, 0, Math.PI * 2);
+    context.clip();
+    drawScene(next, p, { clear: false });
+    context.restore();
+    return;
+  }
+  if (type === "diagonal") {
+    drawScene(current, 1);
+    context.save();
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.lineTo(cfg.width * p, 0);
+    context.lineTo(0, cfg.height * p);
+    context.closePath();
+    context.clip();
+    drawScene(next, p, { clear: false });
+    context.restore();
+    return;
+  }
+  if (type === "light-leak") {
+    drawScene(current, 1 - p);
+    const leak = context.createLinearGradient(0, 0, cfg.width, cfg.height);
+    leak.addColorStop(0, `rgba(246,200,117,${Math.sin(p * Math.PI) * .75})`);
+    leak.addColorStop(.5, `rgba(255,255,255,${Math.sin(p * Math.PI) * .18})`);
+    leak.addColorStop(1, "rgba(246,200,117,0)");
+    context.fillStyle = leak;
+    context.fillRect(0, 0, cfg.width, cfg.height);
+    context.globalAlpha = p;
+    drawScene(next, p, { clear: false });
+    context.globalAlpha = 1;
     return;
   }
   drawScene(current, 1, { opacity: 1 - p });
@@ -825,6 +899,8 @@ function aplicarPresetPro(nome) {
   alinhamentoAtual = preset.align;
   posicaoAtual = preset.position;
   sombraAtual = preset.shadow;
+  textoEstiloAtual = preset.textStyle || "sombra";
+  saidaAtual = preset.exit || "fade-up";
   document.querySelectorAll("[data-template]").forEach((item) => { const active = item.dataset.template === template; item.classList.toggle("is-active", active); item.setAttribute("aria-pressed", String(active)); });
   if (fonte) fonte.value = fonteAtual;
   if (animacao) animacao.value = animacaoAtual;
@@ -832,6 +908,8 @@ function aplicarPresetPro(nome) {
   if (alinhamento) alinhamento.value = alinhamentoAtual;
   if (posicao) posicao.value = Math.round(posicaoAtual * 100);
   if (sombra) sombra.value = Math.round(sombraAtual * 100);
+  if (textoEstilo) textoEstilo.value = textoEstiloAtual;
+  if (saidaTexto) saidaTexto.value = saidaAtual;
   document.querySelectorAll("[data-pro-preset]").forEach((item) => item.classList.toggle("is-active", item.dataset.proPreset === nome));
   atualizarPrevia();
   setStatus(`Preset ${nome === "cafe" ? "Café editorial" : nome === "fe" ? "Fé serena" : nome === "cinema" ? "Cinema dourado" : "Neon moderno"} aplicado.`);
@@ -840,6 +918,8 @@ function aplicarPresetPro(nome) {
 function atualizarControlesPro() {
   if (posicaoValor) posicaoValor.textContent = `${Math.round(posicaoAtual * 100)}%`;
   if (sombraValor) sombraValor.textContent = `${Math.round(sombraAtual * 100)}%`;
+  if (tamanhoTextoValor) tamanhoTextoValor.textContent = Math.round(tamanhoTextoAtual);
+  if (espacamentoValor) espacamentoValor.textContent = `${Math.round(espacamentoAtual * 100)}%`;
 }
 
 document.querySelectorAll("[data-pro-preset]").forEach((button) => button.addEventListener("click", () => aplicarPresetPro(button.dataset.proPreset)));
@@ -853,6 +933,10 @@ fonte?.addEventListener("change", () => { fonteAtual = fonte.value; atualizarPre
 alinhamento?.addEventListener("change", () => { alinhamentoAtual = alinhamento.value; atualizarPrevia(); });
 posicao?.addEventListener("input", () => { posicaoAtual = Number(posicao.value) / 100; atualizarControlesPro(); atualizarPrevia(); });
 sombra?.addEventListener("input", () => { sombraAtual = Number(sombra.value) / 100; atualizarControlesPro(); atualizarPrevia(); });
+textoEstilo?.addEventListener("change", () => { textoEstiloAtual = textoEstilo.value; atualizarPrevia(); });
+tamanhoTexto?.addEventListener("input", () => { tamanhoTextoAtual = Number(tamanhoTexto.value); atualizarControlesPro(); atualizarPrevia(); });
+espacamentoTexto?.addEventListener("input", () => { espacamentoAtual = Number(espacamentoTexto.value) / 100; atualizarControlesPro(); atualizarPrevia(); });
+saidaTexto?.addEventListener("change", () => { saidaAtual = saidaTexto.value; atualizarPrevia(); });
 transicao?.addEventListener("change", () => { transitionAtual = transicao.value; atualizarPrevia(); });
 formatoExportacao?.addEventListener("change", atualizarFormatoExportacao);
 novaCenaBtn?.addEventListener("click", () => { cenas.push({ id: nextSceneId++, quote: "", author: "— Messias" }); renderCenas(); atualizarPrevia(); setStatus("Nova cena adicionada à timeline."); });

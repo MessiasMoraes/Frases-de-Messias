@@ -148,7 +148,14 @@
 
           <div class="video-range-grid">
             <div class="video-field"><label for="videoDuracao">Duração <output id="duracaoValor">8 s</output></label><input id="videoDuracao" type="range" min="4" max="15" value="8"></div>
-            <div class="video-field"><label for="videoAnimacao">Entrada de texto</label><select id="videoAnimacao"><option value="fade">Fade suave</option><option value="slide-up">Subir suavemente</option><option value="slide-left">Entrar pela esquerda</option><option value="typewriter">Máquina de escrever</option><option value="word-by-word">Palavra por palavra</option><option value="blur-in">Desfoque para foco</option><option value="bounce">Quicar suavemente</option><option value="zoom">Zoom lento</option><option value="static">Sem animação</option></select></div>
+            <div class="video-field"><label for="videoAnimacao">Entrada de texto</label><select id="videoAnimacao"><option value="fade">Fade suave</option><option value="slide-up">Subir suavemente</option><option value="slide-left">Entrar pela esquerda</option><option value="typewriter">Máquina de escrever</option><option value="word-by-word">Palavra por palavra</option><option value="blur-in">Desfoque para foco</option><option value="bounce">Quicar suavemente</option><option value="zoom">Zoom lento</option><option value="glow">Brilho suave</option><option value="rotate-in">Entrada inclinada</option><option value="cinematic">Entrada cinematográfica</option><option value="static">Sem animação</option></select></div>
+          </div>
+
+          <div class="video-text-pro-grid">
+            <div class="video-field"><label for="videoTextoEstilo">Estilo do texto</label><select id="videoTextoEstilo"><option value="limpo">Limpo</option><option value="sombra" selected>Sombra profunda</option><option value="caixa">Caixa translúcida</option><option value="brilho">Brilho dourado</option><option value="contorno">Contorno elegante</option></select></div>
+            <div class="video-field"><label for="videoSaida">Saída da cena</label><select id="videoSaida"><option value="fade-up" selected>Fade para cima</option><option value="fade">Fade suave</option><option value="zoom-out">Zoom de saída</option><option value="static">Sem saída</option></select></div>
+            <div class="video-field"><label for="videoTamanhoTexto">Tamanho <output id="tamanhoTextoValor">76</output></label><input id="videoTamanhoTexto" type="range" min="48" max="110" value="76"></div>
+            <div class="video-field"><label for="videoEspacamento">Espaçamento <output id="espacamentoValor">122%</output></label><input id="videoEspacamento" type="range" min="100" max="160" value="122"></div>
           </div>
 
           <div class="video-export-format">
@@ -159,7 +166,7 @@
           <div class="video-scenes-panel">
             <div class="video-scenes-heading"><div><label>Cenas do vídeo</label><small>Crie uma sequência de frases.</small></div><button class="video-add-scene" id="novaCena" type="button">Nova cena</button></div>
             <div class="video-scenes-list" id="videoCenas" aria-live="polite"></div>
-            <div class="video-field video-transition-field"><label for="videoTransicao">Transição para a próxima cena</label><select id="videoTransicao"><option value="crossfade">Crossfade suave</option><option value="wipe">Wipe lateral</option><option value="slide">Slide horizontal</option><option value="zoom-transition">Zoom de entrada</option><option value="blur-transition">Desfoque cinematográfico</option><option value="curtain">Cortina lateral</option><option value="color-wash">Lavagem de cor</option><option value="flash">Flash de luz</option><option value="none">Corte direto</option></select></div>
+            <div class="video-field video-transition-field"><label for="videoTransicao">Transição para a próxima cena</label><select id="videoTransicao"><option value="crossfade">Crossfade suave</option><option value="wipe">Wipe lateral</option><option value="slide">Slide horizontal</option><option value="zoom-transition">Zoom de entrada</option><option value="blur-transition">Desfoque cinematográfico</option><option value="curtain">Cortina lateral</option><option value="color-wash">Lavagem de cor</option><option value="circle-reveal">Revelação circular</option><option value="diagonal">Revelação diagonal</option><option value="light-leak">Vazamento de luz</option><option value="flash">Flash de luz</option><option value="none">Corte direto</option></select></div>
           </div>
 
           <div class="video-editor-note"><strong>Privacidade:</strong> a criação acontece no navegador. O arquivo só sai do aparelho quando você escolhe compartilhar ou baixar.</div>
