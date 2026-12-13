@@ -133,6 +133,12 @@
             </div>
           </div>
 
+          <section class="video-fundos-panel" aria-labelledby="fundosTitulo">
+            <div class="video-fundos-heading"><div><span class="video-pro-badge">BIBLIOTECA VISUAL</span><h3 id="fundosTitulo">Escolha um fundo</h3></div><button type="button" class="video-random-fundo" id="fundoAleatorio">Fundo aleatório</button></div>
+            <div class="video-fundos-toolbar"><label class="sr-only" for="fundoFiltro">Filtrar fundos</label><select id="fundoFiltro"><option value="todos">Todas as categorias</option><option value="cafe">Café</option><option value="natureza">Natureza</option><option value="por-do-sol">Pôr do sol</option><option value="viagens">Viagens</option><option value="conquistas">Conquistas</option><option value="fe">Fé</option><option value="amor">Amor</option><option value="familia">Família</option><option value="natal">Natal</option><option value="ano-novo">Ano Novo</option></select><span id="fundoGaleriaStatus">Fundos locais e prontos para usar</span></div>
+            <div class="video-fundos-grid" id="videoFundosGaleria" aria-live="polite"></div>
+          </section>
+
           <div class="video-range-grid">
             <div class="video-field"><label for="videoDuracao">Duração <output id="duracaoValor">8 s</output></label><input id="videoDuracao" type="range" min="4" max="15" value="8"></div>
             <div class="video-field"><label for="videoAnimacao">Entrada de texto</label><select id="videoAnimacao"><option value="fade">Fade suave</option><option value="slide-up">Subir suavemente</option><option value="slide-left">Entrar pela esquerda</option><option value="typewriter">Máquina de escrever</option><option value="word-by-word">Palavra por palavra</option><option value="blur-in">Desfoque para foco</option><option value="bounce">Quicar suavemente</option><option value="zoom">Zoom lento</option><option value="static">Sem animação</option></select></div>

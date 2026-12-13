@@ -12,6 +12,20 @@ const TEMPLATES = {
 };
 
 const DEFAULT_IMAGE = "imagens/categorias/bom-dia.png";
+const FUNDOS_EDITOR = [
+  { nome: "Café da manhã", categoria: "cafe", arquivo: "imagens/categorias/bom-dia.png" },
+  { nome: "Café e esperança", categoria: "cafe", arquivo: "imagens/categorias/gratidao.png" },
+  { nome: "Verde natural", categoria: "natureza", arquivo: "imagens/categorias/vida.png" },
+  { nome: "Horizonte aberto", categoria: "natureza", arquivo: "imagens/categorias/esperanca.png" },
+  { nome: "Luz do entardecer", categoria: "por-do-sol", arquivo: "imagens/categorias/amor.png" },
+  { nome: "Caminho e viagem", categoria: "viagens", arquivo: "imagens/categorias/sucesso.png" },
+  { nome: "Conquista", categoria: "conquistas", arquivo: "imagens/categorias/motivacao.png" },
+  { nome: "Fé e luz", categoria: "fe", arquivo: "imagens/categorias/fe.png" },
+  { nome: "Amor", categoria: "amor", arquivo: "imagens/categorias/amor.png" },
+  { nome: "Laços de família", categoria: "familia", arquivo: "imagens/categorias/familia.png" },
+  { nome: "Natal acolhedor", categoria: "natal", arquivo: "imagens/categorias/familia.png" },
+  { nome: "Novo começo", categoria: "ano-novo", arquivo: "imagens/categorias/esperanca.png" }
+];
 const TRANSITION_TIME = .18;
 
 const canvas = document.getElementById("videoCanvas");
@@ -43,6 +57,10 @@ const sombra = document.getElementById("videoSombra");
 const sombraValor = document.getElementById("sombraValor");
 const formatoExportacao = document.getElementById("videoFormatoExportacao");
 const formatoStatus = document.getElementById("videoFormatoStatus");
+const fundoGaleria = document.getElementById("videoFundosGaleria");
+const fundoFiltro = document.getElementById("fundoFiltro");
+const fundoAleatorio = document.getElementById("fundoAleatorio");
+const fundoGaleriaStatus = document.getElementById("fundoGaleriaStatus");
 
 let formato = "story";
 let template = "editorial";
@@ -440,6 +458,46 @@ function atualizarPrevia() {
   drawTimeline(previewPlaying ? Math.min(1, (performance.now() - previewStart) / 1000 / Number(duracao.value)) : .4);
 }
 
+function renderizarGaleriaFundos() {
+  if (!fundoGaleria) return;
+  const filtro = fundoFiltro?.value || "todos";
+  const itens = filtro === "todos" ? FUNDOS_EDITOR : FUNDOS_EDITOR.filter((item) => item.categoria === filtro);
+  fundoGaleria.replaceChildren();
+  itens.forEach((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "video-fundo-card";
+    button.dataset.fundo = item.arquivo;
+    button.innerHTML = `<img src="${item.arquivo}" alt="" loading="lazy"><span>${item.nome}</span><small>${item.categoria.replace("-", " ")}</small>`;
+    button.addEventListener("click", () => selecionarFundoGaleria(item, button));
+    fundoGaleria.appendChild(button);
+  });
+  fundoGaleriaStatus.textContent = `${itens.length} ${itens.length === 1 ? "fundo disponível" : "fundos disponíveis"}`;
+}
+
+async function selecionarFundoGaleria(item, button) {
+  try {
+    if (fundoUrl) { URL.revokeObjectURL(fundoUrl); fundoUrl = null; }
+    fundoVideo = null;
+    fundo = await carregarImagem(item.arquivo);
+    document.getElementById("videoFundoNome").textContent = item.nome;
+    document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.toggle("is-active", card === button));
+    setStatus(`Fundo ${item.nome} aplicado à prévia.`);
+    atualizarPrevia();
+  } catch (_) {
+    setStatus("Não foi possível carregar este fundo local.", true);
+  }
+}
+
+function escolherFundoAleatorio() {
+  const filtro = fundoFiltro?.value || "todos";
+  const itens = filtro === "todos" ? FUNDOS_EDITOR : FUNDOS_EDITOR.filter((item) => item.categoria === filtro);
+  if (!itens.length) return;
+  const item = itens[Math.floor(Math.random() * itens.length)];
+  const button = [...(fundoGaleria?.querySelectorAll(".video-fundo-card") || [])].find((card) => card.dataset.fundo === item.arquivo && card.textContent.includes(item.nome));
+  selecionarFundoGaleria(item, button);
+}
+
 function setStatus(message, error = false) {
   status.textContent = message;
   status.classList.toggle("is-error", error);
@@ -458,6 +516,7 @@ async function carregarFundo(file) {
   if (fundoUrl) URL.revokeObjectURL(fundoUrl);
   fundoUrl = URL.createObjectURL(file);
   document.getElementById("videoFundoNome").textContent = file.name;
+  document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.remove("is-active"));
   if (file.type.startsWith("video/")) {
     fundo = null;
     fundoVideo = document.createElement("video");
@@ -743,6 +802,8 @@ transicao?.addEventListener("change", () => { transitionAtual = transicao.value;
 formatoExportacao?.addEventListener("change", atualizarFormatoExportacao);
 novaCenaBtn?.addEventListener("click", () => { cenas.push({ id: nextSceneId++, quote: "", author: "— Messias" }); renderCenas(); atualizarPrevia(); setStatus("Nova cena adicionada à timeline."); });
 fundoInput.addEventListener("change", () => fundoInput.files[0] && carregarFundo(fundoInput.files[0]));
+fundoFiltro?.addEventListener("change", renderizarGaleriaFundos);
+fundoAleatorio?.addEventListener("click", escolherFundoAleatorio);
 musicaInput.addEventListener("change", () => { musicaFile = musicaInput.files[0] || null; document.getElementById("videoMusicaNome").textContent = musicaFile ? musicaFile.name : "Sem música"; setStatus(musicaFile ? "Música pronta para a exportação local." : "Música removida."); });
 reproduzir.addEventListener("click", alternarPreview);
 exportar.addEventListener("click", exportarVideo);
@@ -751,6 +812,7 @@ if (compartilhar) compartilhar.disabled = true;
 document.getElementById("temaBtn")?.addEventListener("click", () => { document.body.classList.toggle("dark"); document.getElementById("temaBtn").textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro"; });
 
 renderCenas();
+renderizarGaleriaFundos();
 atualizarControlesPro();
 carregarDadosDoCriadorDeImagens();
 atualizarFormatoExportacao();
