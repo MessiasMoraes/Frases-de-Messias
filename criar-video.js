@@ -36,6 +36,11 @@ const cenasEl = document.getElementById("videoCenas");
 const novaCenaBtn = document.getElementById("novaCena");
 const transicao = document.getElementById("videoTransicao");
 const fonte = document.getElementById("videoFonte");
+const alinhamento = document.getElementById("videoAlinhamento");
+const posicao = document.getElementById("videoPosicao");
+const posicaoValor = document.getElementById("posicaoValor");
+const sombra = document.getElementById("videoSombra");
+const sombraValor = document.getElementById("sombraValor");
 const formatoExportacao = document.getElementById("videoFormatoExportacao");
 const formatoStatus = document.getElementById("videoFormatoStatus");
 
@@ -47,7 +52,10 @@ let fundoVideo = null;
 let musicaFile = null;
 let animacaoAtual = "fade";
 let transitionAtual = "crossfade";
-let fonteAtual = "cormorant";
+let fonteAtual = "playfair";
+let alinhamentoAtual = "center";
+let posicaoAtual = .48;
+let sombraAtual = .42;
 let previewStart = 0;
 let previewFrame = 0;
 let previewPlaying = false;
@@ -79,6 +87,13 @@ const FONTES = {
   "dm-serif": '"DM Serif Display", Georgia, serif',
   manrope: 'Manrope, Arial, sans-serif',
   bebas: '"Bebas Neue", Impact, sans-serif'
+};
+
+const PRESETS_PRO = {
+  cafe: { template: "editorial", font: "playfair", animation: "fade", transition: "crossfade", align: "center", position: .48, shadow: .42 },
+  fe: { template: "aurora", font: "cormorant", animation: "blur-in", transition: "color-wash", align: "center", position: .46, shadow: .48 },
+  cinema: { template: "cinema", font: "dm-serif", animation: "zoom", transition: "blur-transition", align: "center", position: .5, shadow: .58 },
+  neon: { template: "noite", font: "bebas", animation: "slide-up", transition: "flash", align: "left", position: .56, shadow: .38 }
 };
 
 const MODELOS_VIDEO = {
@@ -221,7 +236,8 @@ function drawText(scene, progress, opacity = 1) {
   const quoteFont = `${italic}${weight} ${quoteSize}px ${FONTES[fonteAtual] || FONTES.cormorant}`;
   const lines = wrapText(visibleQuote, cfg.width * .78, quoteFont);
   const lineHeight = quoteSize * 1.22;
-  const quoteY = cfg.height * .48 - ((lines.length - 1) * lineHeight) / 2;
+  const quoteY = cfg.height * posicaoAtual - ((lines.length - 1) * lineHeight) / 2;
+  const textX = alinhamentoAtual === "left" ? cfg.width * .14 : alinhamentoAtual === "right" ? cfg.width * .86 : cfg.width / 2;
 
   context.save();
   context.globalAlpha = clamp(alpha);
@@ -229,23 +245,25 @@ function drawText(scene, progress, opacity = 1) {
   context.translate(cfg.width / 2 + offsetX, cfg.height / 2 + offsetY);
   context.scale(scale, scale);
   context.translate(-cfg.width / 2, -cfg.height / 2);
-  context.textAlign = "center";
+  context.textAlign = alinhamentoAtual;
   context.textBaseline = "middle";
   context.fillStyle = style.accent;
   context.font = `800 ${formato === "feed" ? 30 : 32}px Manrope, Arial`;
-  context.fillText("FRASES DE MESSIAS", cfg.width / 2, cfg.height * .12);
+  context.fillText("FRASES DE MESSIAS", textX, cfg.height * .12);
   context.strokeStyle = style.accent + "99";
   context.lineWidth = 4;
   context.beginPath();
-  context.moveTo(cfg.width * .39, cfg.height * .155);
-  context.lineTo(cfg.width * .61, cfg.height * .155);
+  const lineStart = alinhamentoAtual === "left" ? cfg.width * .14 : alinhamentoAtual === "right" ? cfg.width * .68 : cfg.width * .39;
+  const lineEnd = alinhamentoAtual === "left" ? cfg.width * .32 : alinhamentoAtual === "right" ? cfg.width * .86 : cfg.width * .61;
+  context.moveTo(lineStart, cfg.height * .155);
+  context.lineTo(lineEnd, cfg.height * .155);
   context.stroke();
-  context.shadowColor = "rgba(0,0,0,.42)";
-  context.shadowBlur = 22;
+  context.shadowColor = `rgba(0,0,0,${sombraAtual})`;
+  context.shadowBlur = 12 + sombraAtual * 24;
   context.shadowOffsetY = 8;
   context.font = quoteFont;
   context.fillStyle = "#fffdf7";
-  lines.forEach((line, index) => context.fillText(line, cfg.width / 2, quoteY + index * lineHeight));
+  lines.forEach((line, index) => context.fillText(line, textX, quoteY + index * lineHeight));
   context.shadowColor = "transparent";
   context.shadowBlur = 0;
   context.shadowOffsetY = 0;
@@ -253,7 +271,7 @@ function drawText(scene, progress, opacity = 1) {
   const quoteBottom = quoteY + (lines.length - 1) * lineHeight;
   context.font = `600 ${formato === "feed" ? 40 : 46}px Manrope, Arial`;
   context.fillStyle = "#ffffffee";
-  context.fillText(signature, cfg.width / 2, quoteBottom + lineHeight * .78);
+  context.fillText(signature, textX, quoteBottom + lineHeight * .78);
   context.restore();
 }
 
@@ -683,6 +701,34 @@ function alternarPreview() {
   loop();
 }
 
+function aplicarPresetPro(nome) {
+  const preset = PRESETS_PRO[nome];
+  if (!preset) return;
+  template = preset.template;
+  fonteAtual = preset.font;
+  animacaoAtual = preset.animation;
+  transitionAtual = preset.transition;
+  alinhamentoAtual = preset.align;
+  posicaoAtual = preset.position;
+  sombraAtual = preset.shadow;
+  document.querySelectorAll("[data-template]").forEach((item) => { const active = item.dataset.template === template; item.classList.toggle("is-active", active); item.setAttribute("aria-pressed", String(active)); });
+  if (fonte) fonte.value = fonteAtual;
+  if (animacao) animacao.value = animacaoAtual;
+  if (transicao) transicao.value = transitionAtual;
+  if (alinhamento) alinhamento.value = alinhamentoAtual;
+  if (posicao) posicao.value = Math.round(posicaoAtual * 100);
+  if (sombra) sombra.value = Math.round(sombraAtual * 100);
+  document.querySelectorAll("[data-pro-preset]").forEach((item) => item.classList.toggle("is-active", item.dataset.proPreset === nome));
+  atualizarPrevia();
+  setStatus(`Preset ${nome === "cafe" ? "Café editorial" : nome === "fe" ? "Fé serena" : nome === "cinema" ? "Cinema dourado" : "Neon moderno"} aplicado.`);
+}
+
+function atualizarControlesPro() {
+  if (posicaoValor) posicaoValor.textContent = `${Math.round(posicaoAtual * 100)}%`;
+  if (sombraValor) sombraValor.textContent = `${Math.round(sombraAtual * 100)}%`;
+}
+
+document.querySelectorAll("[data-pro-preset]").forEach((button) => button.addEventListener("click", () => aplicarPresetPro(button.dataset.proPreset)));
 document.querySelectorAll("[data-format]").forEach((button) => button.addEventListener("click", () => escolherFormato(button)));
 document.querySelectorAll("[data-template]").forEach((button) => button.addEventListener("click", () => escolherTemplate(button)));
 frase.addEventListener("input", () => { syncFirstScene(); atualizarPrevia(); });
@@ -690,6 +736,9 @@ autor.addEventListener("input", () => { syncFirstScene(); atualizarPrevia(); });
 duracao.addEventListener("input", atualizarPrevia);
 animacao.addEventListener("change", () => { animacaoAtual = animacao.value; atualizarPrevia(); });
 fonte?.addEventListener("change", () => { fonteAtual = fonte.value; atualizarPrevia(); });
+alinhamento?.addEventListener("change", () => { alinhamentoAtual = alinhamento.value; atualizarPrevia(); });
+posicao?.addEventListener("input", () => { posicaoAtual = Number(posicao.value) / 100; atualizarControlesPro(); atualizarPrevia(); });
+sombra?.addEventListener("input", () => { sombraAtual = Number(sombra.value) / 100; atualizarControlesPro(); atualizarPrevia(); });
 transicao?.addEventListener("change", () => { transitionAtual = transicao.value; atualizarPrevia(); });
 formatoExportacao?.addEventListener("change", atualizarFormatoExportacao);
 novaCenaBtn?.addEventListener("click", () => { cenas.push({ id: nextSceneId++, quote: "", author: "— Messias" }); renderCenas(); atualizarPrevia(); setStatus("Nova cena adicionada à timeline."); });
@@ -702,6 +751,7 @@ if (compartilhar) compartilhar.disabled = true;
 document.getElementById("temaBtn")?.addEventListener("click", () => { document.body.classList.toggle("dark"); document.getElementById("temaBtn").textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro"; });
 
 renderCenas();
+atualizarControlesPro();
 carregarDadosDoCriadorDeImagens();
 atualizarFormatoExportacao();
 if (!parametrosEntrada.get("fundo")) carregarImagem(DEFAULT_IMAGE).then((image) => { fundo = image; atualizarPrevia(); }).catch(() => { atualizarPrevia(); setStatus("Escolha uma imagem ou vídeo para personalizar o fundo."); });

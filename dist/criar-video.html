@@ -96,12 +96,28 @@
           <div class="video-field video-font-field">
             <label for="videoFonte">Tipografia da frase</label>
             <select id="videoFonte">
-              <option value="cormorant" selected>Cormorant — elegante</option>
-              <option value="playfair">Playfair — editorial</option>
+              <option value="cormorant">Cormorant — elegante</option>
+              <option value="playfair" selected>Playfair — editorial</option>
               <option value="dm-serif">DM Serif — marcante</option>
               <option value="manrope">Manrope — moderno</option>
               <option value="bebas">Bebas Neue — impacto</option>
             </select>
+          </div>
+
+          <section class="video-pro-panel" aria-labelledby="videoProTitulo">
+            <div class="video-pro-heading"><div><span class="video-pro-badge">EDITOR PRO</span><h3 id="videoProTitulo">Presets profissionais</h3></div><small>Um toque aplica a identidade completa.</small></div>
+            <div class="video-pro-presets">
+              <button type="button" class="video-pro-preset is-active" data-pro-preset="cafe"><span class="pro-preset-swatch pro-cafe"></span><strong>Café editorial</strong><small>Elegante</small></button>
+              <button type="button" class="video-pro-preset" data-pro-preset="fe"><span class="pro-preset-swatch pro-fe"></span><strong>Fé serena</strong><small>Inspirador</small></button>
+              <button type="button" class="video-pro-preset" data-pro-preset="cinema"><span class="pro-preset-swatch pro-cinema"></span><strong>Cinema dourado</strong><small>Cinematográfico</small></button>
+              <button type="button" class="video-pro-preset" data-pro-preset="neon"><span class="pro-preset-swatch pro-neon"></span><strong>Neon moderno</strong><small>Vibrante</small></button>
+            </div>
+          </section>
+
+          <div class="video-pro-controls">
+            <div class="video-field"><label for="videoAlinhamento">Alinhamento do texto</label><select id="videoAlinhamento"><option value="center" selected>Centralizado</option><option value="left">Esquerda</option><option value="right">Direita</option></select></div>
+            <div class="video-field"><label for="videoPosicao">Posição vertical <output id="posicaoValor">48%</output></label><input id="videoPosicao" type="range" min="30" max="68" value="48"></div>
+            <div class="video-field"><label for="videoSombra">Sombra do texto <output id="sombraValor">42%</output></label><input id="videoSombra" type="range" min="0" max="70" value="42"></div>
           </div>
 
           <div class="video-upload-grid">
