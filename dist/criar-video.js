@@ -694,6 +694,13 @@ function suportaMp4Nativo() {
   return Boolean(window.MediaRecorder && ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1"].some((tipo) => MediaRecorder.isTypeSupported(tipo)));
 }
 
+function obterPerfilExportacao() {
+  const memoria = Number(navigator.deviceMemory || 4);
+  const bitrateBase = formato === "feed" ? 7_000_000 : 8_000_000;
+  const videoBitsPerSecond = memoria <= 2 ? 5_000_000 : memoria <= 4 ? Math.min(bitrateBase, 7_000_000) : bitrateBase;
+  return { videoBitsPerSecond, audioBitsPerSecond: 128_000, memoria };
+}
+
 function atualizarFormatoExportacao() {
   if (!formatoStatus || !formatoExportacao) return;
   const mp4 = formatoExportacao.value === "mp4";
@@ -739,7 +746,7 @@ async function converterWebmParaMp4(webmBlob) {
   ffmpeg.on("progress", progresso);
   try {
     await ffmpeg.writeFile(inputName, await fetchFile(webmBlob));
-      await ffmpeg.exec(["-i", inputName, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-shortest", outputName]);
+      await ffmpeg.exec(["-i", inputName, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart", "-shortest", outputName]);
     const data = await ffmpeg.readFile(outputName);
     return new Blob([data.buffer], { type: "video/mp4" });
   } finally {
@@ -772,13 +779,18 @@ async function exportarVideo() {
   setStatus(`Renderizando ${cenas.length} ${cenas.length === 1 ? "cena" : "cenas"} no aparelho...`);
   let audioContext;
   let audioElement;
+  let audioUrl;
+  let videoStream;
+  let stream;
   try {
     if (fundoVideo) { fundoVideo.currentTime = 0; await fundoVideo.play().catch(() => {}); }
-    const videoStream = canvas.captureStream(30);
-    let stream = videoStream;
+    const perfil = obterPerfilExportacao();
+    videoStream = canvas.captureStream(30);
+    stream = videoStream;
     if (musicaFile) {
       audioContext = new AudioContext();
-      audioElement = new Audio(URL.createObjectURL(musicaFile));
+      audioUrl = URL.createObjectURL(musicaFile);
+      audioElement = new Audio(audioUrl);
       audioElement.loop = true;
       audioElement.crossOrigin = "anonymous";
       const source = audioContext.createMediaElementSource(audioElement);
@@ -790,7 +802,7 @@ async function exportarVideo() {
       await audioElement.play();
     }
     const chunks = [];
-    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: perfil.videoBitsPerSecond, audioBitsPerSecond: perfil.audioBitsPerSecond });
     const done = new Promise((resolve, reject) => {
       recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
       recorder.onerror = () => reject(new Error("Falha no gravador local."));
@@ -802,7 +814,7 @@ async function exportarVideo() {
       drawTimeline(Math.min(1, elapsed / seconds));
       if (elapsed < seconds) requestAnimationFrame(draw);
     };
-    recorder.start(200);
+    recorder.start(1000);
     draw();
     await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + 250));
     if (recorder.state !== "inactive") recorder.stop();
@@ -819,13 +831,16 @@ async function exportarVideo() {
     baixarBlob(blob, ultimoVideoNome);
     if (compartilhar) compartilhar.disabled = false;
     if (publicarFeed) publicarFeed.hidden = false;
-    setStatus(`Vídeo ${extensao.toUpperCase()} pronto. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.`);
+    setStatus(`Vídeo ${extensao.toUpperCase()} pronto em 30 FPS. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.`);
+    chunks.length = 0;
   } catch (error) {
     console.error(error);
     setStatus(solicitado === "mp4" ? "Não foi possível converter para MP4 neste navegador. Escolha WebM ou tente Chrome atualizado." : "Não foi possível exportar agora. Verifique se o navegador permite áudio e vídeo.", true);
   } finally {
     audioElement?.pause();
     audioContext?.close();
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    stream?.getTracks().forEach((track) => track.stop());
     exportar.disabled = false;
     reproduzir.disabled = false;
     atualizarPrevia();
