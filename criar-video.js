@@ -799,6 +799,7 @@ async function exportarVideo() {
   let audioUrl;
   let videoStream;
   let stream;
+  let avisoFormato = "";
   try {
     if (fundoVideo) { fundoVideo.currentTime = 0; await fundoVideo.play().catch(() => {}); }
     const perfil = obterPerfilExportacao();
@@ -840,20 +841,33 @@ async function exportarVideo() {
     let blob = new Blob(chunks, { type: mime });
     let extensao = mime.startsWith("video/mp4") ? "mp4" : "webm";
     if (solicitado === "mp4" && extensao !== "mp4") {
-      blob = await converterWebmParaMp4(blob, seconds);
-      extensao = "mp4";
+      const capturaWebm = blob;
+      try {
+        blob = await converterWebmParaMp4(capturaWebm, seconds);
+        extensao = "mp4";
+      } catch (errorConversao) {
+        console.warn("Conversão MP4 indisponível; usando a captura WebM.", errorConversao);
+        blob = capturaWebm;
+        extensao = "webm";
+        avisoFormato = "A conversão para MP4 falhou neste navegador; baixando em WebM como alternativa.";
+      }
     }
     ultimoVideoNome = `frases-de-messias-${formato}-${Date.now()}.${extensao}`;
     ultimoVideoBlob = blob;
-    await salvarVideoParaPublicacao(blob, ultimoVideoNome);
+    try {
+      await salvarVideoParaPublicacao(blob, ultimoVideoNome);
+    } catch (errorArmazenamento) {
+      console.warn("Não foi possível guardar uma cópia local do vídeo.", errorArmazenamento);
+    }
     baixarBlob(blob, ultimoVideoNome);
     if (compartilhar) compartilhar.disabled = false;
     if (publicarFeed) publicarFeed.hidden = false;
-    setStatus(`Vídeo ${extensao.toUpperCase()} pronto em 30 FPS. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.`);
+    const statusDownload = `Vídeo ${extensao.toUpperCase()} pronto em 30 FPS. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.`;
+    setStatus(avisoFormato ? `${avisoFormato} ${statusDownload}` : statusDownload, Boolean(avisoFormato));
     chunks.length = 0;
   } catch (error) {
     console.error(error);
-    setStatus(solicitado === "mp4" ? "Não foi possível converter para MP4 neste navegador. Escolha WebM ou tente Chrome atualizado." : "Não foi possível exportar agora. Verifique se o navegador permite áudio e vídeo.", true);
+    setStatus(solicitado === "mp4" ? "Não foi possível exportar o vídeo. Tente WebM ou abra esta página no Chrome atualizado." : "Não foi possível exportar agora. Verifique se o navegador permite áudio e vídeo.", true);
   } finally {
     audioElement?.pause();
     audioContext?.close();
