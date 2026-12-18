@@ -344,12 +344,14 @@ async function curtir(frase) {
 }
 
 async function compartilhar(frase) {
-  const texto = `“${frase.texto || ""}” — ${frase.autor || "Messias"}\n\n${window.location.href}`;
+  // O link vai só no campo url: se ele também estiver dentro do texto,
+  // o Android junta os dois e o link aparece duplicado ao compartilhar.
+  const texto = `“${frase.texto || ""}” — ${frase.autor || "Messias"}`;
   try {
     if (navigator.share) {
       await navigator.share({ title: `Frases de ${categoria}`, text: texto, url: window.location.href });
     } else {
-      await copiarTexto(texto);
+      await copiarTexto(`${texto}\n\n${window.location.href}`);
       alert("Link e frase copiados para compartilhar.");
     }
     if (!fraseEstatica(frase)) {
