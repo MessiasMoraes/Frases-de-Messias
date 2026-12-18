@@ -632,13 +632,45 @@ function setStatus(message, error = false) {
   status.classList.toggle("is-error", error);
 }
 
+let ultimaImagemCarregadaUrl = "";
+
 function carregarImagem(url) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
+    // Sem crossOrigin, a foto de fundo vinda do proxy de imagens (outro
+    // domínio) "contamina" o canvas: a prévia aparece, mas o navegador
+    // bloqueia captureStream() com "Canvas is not origin-clean" e a
+    // exportação do vídeo falha em MP4 e em WebM. O proxy já responde
+    // Access-Control-Allow-Origin: *, então pedir a imagem em modo CORS
+    // mantém o canvas limpo e gravável.
+    if (!/^(blob|data):/i.test(url)) image.crossOrigin = "anonymous";
+    image.onload = () => { ultimaImagemCarregadaUrl = url; resolve(image); };
     image.onerror = reject;
     image.src = url;
   });
+}
+
+function canvasContaminado() {
+  try {
+    context.getImageData(0, 0, 1, 1);
+    return false;
+  } catch (_) {
+    return true;
+  }
+}
+
+// Rede de segurança na exportação: se algum fundo tiver contaminado o
+// canvas, recarrega a foto em modo CORS e redesenha antes de gravar.
+async function garantirCanvasLimpo() {
+  drawTimeline(.4);
+  if (!canvasContaminado()) return;
+  if (fundo && !fundoVideo && ultimaImagemCarregadaUrl) {
+    fundo = await carregarImagem(ultimaImagemCarregadaUrl);
+    drawTimeline(.4);
+  }
+  if (canvasContaminado()) {
+    throw new Error("A foto de fundo bloqueou a gravação do vídeo. Escolha outra foto na galeria de fundos e tente de novo.");
+  }
 }
 
 function prepararUrlFundo(valor = "") {
@@ -805,6 +837,7 @@ async function exportarVideo() {
   let stream;
   try {
     if (fundoVideo) { fundoVideo.currentTime = 0; await fundoVideo.play().catch(() => {}); }
+    await garantirCanvasLimpo();
     const perfil = obterPerfilExportacao();
     videoStream = canvas.captureStream(30);
     stream = videoStream;
@@ -872,8 +905,13 @@ async function exportarVideo() {
     chunks.length = 0;
   } catch (error) {
     console.error(error);
-    const detalhe = error?.message ? ` (${error.message})` : "";
-    setStatus(`Não foi possível exportar agora.${detalhe} Tente de novo ou escolha WebM.`, true);
+    if (/origin-clean|tainted|insecure/i.test(error?.message || "")) {
+      // Trocar para WebM não resolve: os dois formatos gravam do mesmo canvas.
+      setStatus("A foto de fundo bloqueou a gravação do vídeo. Escolha outra foto na galeria de fundos e tente de novo.", true);
+    } else {
+      const detalhe = error?.message ? ` (${error.message})` : "";
+      setStatus(`Não foi possível exportar agora.${detalhe} Tente de novo ou escolha WebM.`, true);
+    }
   } finally {
     audioElement?.pause();
     audioContext?.close();
