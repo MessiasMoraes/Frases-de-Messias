@@ -52,6 +52,9 @@ const frase = document.getElementById("videoFrase");
 const autor = document.getElementById("videoAutor");
 const fundoInput = document.getElementById("videoFundo");
 const musicaInput = document.getElementById("videoMusica");
+const vozSelect = document.getElementById("videoVoz");
+const ouvirVozBtn = document.getElementById("ouvirVoz");
+const vozStatus = document.getElementById("videoVozStatus");
 const status = document.getElementById("videoStatus");
 const exportar = document.getElementById("exportarVideo");
 const compartilhar = document.getElementById("compartilharVideo");
@@ -818,47 +821,189 @@ function baixarBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+// ===== Voz lendo a frase =====
+// A narração vem como MP3 do proxy /api/voz (voz em português, gratuita),
+// porque a voz do próprio aparelho (speechSynthesis) não pode ser gravada
+// dentro do vídeo exportado. Com o arquivo em mãos, a voz entra na prévia
+// e é mixada na gravação, junto com a música mais baixinha ao fundo.
+const cacheVoz = new Map();
+let previewAudioContext = null;
+
+function vozLigada() {
+  return vozSelect?.value === "ligada";
+}
+
+function dividirTextoVoz(texto, limite = 180) {
+  const partes = [];
+  let resto = textoLimpo(texto, 220);
+  while (resto.length > limite) {
+    let corte = resto.lastIndexOf(" ", limite);
+    if (corte < 40) corte = limite;
+    partes.push(resto.slice(0, corte).trim());
+    resto = resto.slice(corte).trim();
+  }
+  if (resto) partes.push(resto);
+  return partes;
+}
+
+function buscarAudioVoz(texto) {
+  if (!cacheVoz.has(texto)) {
+    const proxyBase = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
+    const promessa = (async () => {
+      const buffers = [];
+      for (const parte of dividirTextoVoz(texto)) {
+        const resposta = await fetch(`${proxyBase}/api/voz?texto=${encodeURIComponent(parte)}`, { mode: "cors" });
+        const tipo = resposta.headers.get("content-type") || "";
+        if (!resposta.ok || !tipo.toLowerCase().startsWith("audio/")) {
+          throw new Error("A voz não pôde ser gerada agora.");
+        }
+        buffers.push(await resposta.arrayBuffer());
+      }
+      return buffers;
+    })().catch((erro) => {
+      cacheVoz.delete(texto);
+      throw erro;
+    });
+    cacheVoz.set(texto, promessa);
+  }
+  return cacheVoz.get(texto);
+}
+
+// Devolve, por cena, os trechos de áudio já decodificados e a duração total
+// da leitura daquela cena. syncFirstScene garante a frase atual na cena 1.
+async function prepararNarracao(audioContext) {
+  syncFirstScene();
+  const narracoes = [];
+  for (const cena of cenas) {
+    const buffers = [];
+    let duracaoCena = 0;
+    for (const dados of await buscarAudioVoz(sceneText(cena))) {
+      // decodeAudioData consome o ArrayBuffer; a cópia preserva o cache.
+      const buffer = await audioContext.decodeAudioData(dados.slice(0));
+      buffers.push(buffer);
+      duracaoCena += buffer.duration;
+    }
+    narracoes.push({ buffers, duracao: duracaoCena });
+  }
+  return narracoes;
+}
+
+// Agenda a leitura de cada cena no começo da sua parte do vídeo.
+function agendarNarracao(audioContext, narracoes, destinos, inicio, duracaoTotal) {
+  const fatia = duracaoTotal / Math.max(1, narracoes.length);
+  narracoes.forEach((narracao, indice) => {
+    let quando = inicio + indice * fatia + .4;
+    narracao.buffers.forEach((buffer) => {
+      const fonteAudio = audioContext.createBufferSource();
+      fonteAudio.buffer = buffer;
+      destinos.forEach((destino) => fonteAudio.connect(destino));
+      fonteAudio.start(quando);
+      quando += buffer.duration;
+    });
+  });
+}
+
+function pararVozPrevia() {
+  previewAudioContext?.close().catch(() => {});
+  previewAudioContext = null;
+}
+
+async function ouvirVoz() {
+  if (previewAudioContext) {
+    pararVozPrevia();
+    if (ouvirVozBtn) ouvirVozBtn.textContent = "▶ Ouvir a voz";
+    return;
+  }
+  try {
+    if (ouvirVozBtn) { ouvirVozBtn.disabled = true; ouvirVozBtn.textContent = "Gerando a voz..."; }
+    previewAudioContext = new AudioContext();
+    const narracoes = await prepararNarracao(previewAudioContext);
+    await previewAudioContext.resume();
+    agendarNarracao(previewAudioContext, narracoes, [previewAudioContext.destination], previewAudioContext.currentTime, narracoes.reduce((total, n) => total + n.duracao + .8, 0));
+    if (vozStatus) vozStatus.textContent = "É assim que a voz lê a sua frase.";
+    if (ouvirVozBtn) ouvirVozBtn.textContent = "■ Parar a voz";
+    const totalMs = narracoes.reduce((total, n) => total + n.duracao + .8, 0) * 1000 + 600;
+    window.setTimeout(() => {
+      if (!previewPlaying) pararVozPrevia();
+      if (ouvirVozBtn) ouvirVozBtn.textContent = "▶ Ouvir a voz";
+    }, totalMs);
+  } catch (erro) {
+    console.error("Erro ao gerar a voz:", erro);
+    pararVozPrevia();
+    if (vozStatus) vozStatus.textContent = "Não foi possível gerar a voz agora. Confira a internet e tente de novo.";
+    if (ouvirVozBtn) ouvirVozBtn.textContent = "▶ Ouvir a voz";
+  } finally {
+    if (ouvirVozBtn) ouvirVozBtn.disabled = false;
+  }
+}
+
 async function exportarVideo() {
   if (!window.MediaRecorder || !canvas.captureStream) {
     setStatus("Seu navegador não oferece exportação de vídeo local. Tente Chrome ou Safari atualizado.", true);
     return;
   }
-  const seconds = Number(duracao.value);
+  let seconds = Number(duracao.value);
   const solicitado = formatoExportacao?.value === "mp4" ? "mp4" : "webm";
-  const mime = escolherMime(solicitado, Boolean(musicaFile));
-  if (!mime) { setStatus("Este navegador não encontrou um formato de vídeo compatível.", true); return; }
   exportar.disabled = true;
   reproduzir.disabled = true;
-  setStatus(`Renderizando ${cenas.length} ${cenas.length === 1 ? "cena" : "cenas"} no aparelho...`);
+  setStatus(vozLigada() ? "Gerando a voz que lê a frase..." : `Renderizando ${cenas.length} ${cenas.length === 1 ? "cena" : "cenas"} no aparelho...`);
   let audioContext;
   let audioElement;
   let audioUrl;
   let videoStream;
   let stream;
+  let narracoes = [];
+  let avisoVoz = "";
   try {
     if (fundoVideo) { fundoVideo.currentTime = 0; await fundoVideo.play().catch(() => {}); }
     await garantirCanvasLimpo();
+    if (musicaFile || vozLigada()) audioContext = new AudioContext();
+    if (vozLigada()) {
+      try {
+        narracoes = await prepararNarracao(audioContext);
+        const leituraMaisLonga = Math.max(...narracoes.map((n) => n.duracao));
+        const necessario = Math.ceil((leituraMaisLonga + 1.2) * cenas.length);
+        if (necessario > seconds) {
+          seconds = Math.min(60, necessario);
+          avisoVoz = ` A duração foi ajustada para ${seconds}s para a voz caber inteira.`;
+        }
+      } catch (erroVoz) {
+        // Nunca perder o vídeo por causa da voz: exporta sem narração e avisa.
+        console.error("Voz indisponível; exportando sem narração.", erroVoz);
+        narracoes = [];
+        avisoVoz = " A voz não pôde ser gerada agora, então o vídeo saiu sem narração.";
+      }
+    }
+    const temAudio = Boolean(musicaFile || narracoes.length);
+    const mime = escolherMime(solicitado, temAudio);
+    if (!mime) { setStatus("Este navegador não encontrou um formato de vídeo compatível.", true); return; }
+    setStatus(`Renderizando ${cenas.length} ${cenas.length === 1 ? "cena" : "cenas"} no aparelho...`);
     const perfil = obterPerfilExportacao();
     videoStream = canvas.captureStream(30);
     stream = videoStream;
+    let destination;
+    if (temAudio) {
+      destination = audioContext.createMediaStreamDestination();
+      stream = new MediaStream([...videoStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
+      await audioContext.resume();
+    }
     if (musicaFile) {
-      audioContext = new AudioContext();
       audioUrl = URL.createObjectURL(musicaFile);
       audioElement = new Audio(audioUrl);
       audioElement.loop = true;
       audioElement.crossOrigin = "anonymous";
       const source = audioContext.createMediaElementSource(audioElement);
-      const destination = audioContext.createMediaStreamDestination();
-      source.connect(destination);
-      source.connect(audioContext.destination);
-      stream = new MediaStream([...videoStream.getVideoTracks(), ...destination.stream.getAudioTracks()]);
-      await audioContext.resume();
+      const ganhoMusica = audioContext.createGain();
+      ganhoMusica.gain.value = narracoes.length ? .3 : 1;
+      source.connect(ganhoMusica);
+      ganhoMusica.connect(destination);
+      ganhoMusica.connect(audioContext.destination);
       await audioElement.play();
     }
     const chunks = [];
     let recorder;
     try {
-      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: perfil.videoBitsPerSecond, ...(musicaFile ? { audioBitsPerSecond: perfil.audioBitsPerSecond } : {}) });
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: perfil.videoBitsPerSecond, ...(temAudio ? { audioBitsPerSecond: perfil.audioBitsPerSecond } : {}) });
     } catch (_) {
       try {
         recorder = new MediaRecorder(stream, { mimeType: mime });
@@ -877,6 +1022,13 @@ async function exportarVideo() {
       drawTimeline(Math.min(1, elapsed / seconds));
       if (elapsed < seconds) requestAnimationFrame(draw);
     };
+    if (narracoes.length) {
+      const ganhoVoz = audioContext.createGain();
+      ganhoVoz.gain.value = 1;
+      ganhoVoz.connect(destination);
+      ganhoVoz.connect(audioContext.destination);
+      agendarNarracao(audioContext, narracoes, [ganhoVoz], audioContext.currentTime, seconds);
+    }
     recorder.start(1000);
     draw();
     await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + 350));
@@ -901,7 +1053,7 @@ async function exportarVideo() {
     salvarVideoParaPublicacao(blob, ultimoVideoNome).catch((erroSalvar) => console.warn("Não foi possível guardar o vídeo para publicação.", erroSalvar));
     if (compartilhar) compartilhar.disabled = false;
     if (publicarFeed) publicarFeed.hidden = false;
-    setStatus(`Vídeo ${extensao.toUpperCase()} pronto em 30 FPS. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.${avisoConversao}`);
+    setStatus(`Vídeo ${extensao.toUpperCase()} pronto em 30 FPS. O download foi iniciado. Toque em Compartilhar para enviar às redes sociais.${avisoConversao}${avisoVoz}`);
     chunks.length = 0;
   } catch (error) {
     console.error(error);
@@ -955,21 +1107,47 @@ async function compartilharVideo() {
   }
 }
 
-function alternarPreview() {
+async function alternarPreview() {
   if (previewPlaying) {
     previewPlaying = false;
     cancelAnimationFrame(previewFrame);
+    pararVozPrevia();
     reproduzir.textContent = "Reproduzir";
     atualizarPrevia();
     return;
   }
+  let duracaoPrevia = Number(duracao.value);
+  let narracoes = [];
+  if (vozLigada()) {
+    try {
+      reproduzir.disabled = true;
+      reproduzir.textContent = "Gerando a voz...";
+      pararVozPrevia();
+      previewAudioContext = new AudioContext();
+      narracoes = await prepararNarracao(previewAudioContext);
+      const leituraMaisLonga = Math.max(...narracoes.map((n) => n.duracao));
+      duracaoPrevia = Math.min(60, Math.max(duracaoPrevia, Math.ceil((leituraMaisLonga + 1.2) * cenas.length)));
+    } catch (erroVoz) {
+      console.error("Voz indisponível na prévia.", erroVoz);
+      pararVozPrevia();
+      narracoes = [];
+      setStatus("A voz não pôde ser gerada agora; a prévia vai sem narração.", true);
+    } finally {
+      reproduzir.disabled = false;
+    }
+  }
   previewPlaying = true;
   previewStart = performance.now();
   reproduzir.textContent = "■ Parar prévia";
+  if (narracoes.length && previewAudioContext) {
+    await previewAudioContext.resume().catch(() => {});
+    agendarNarracao(previewAudioContext, narracoes, [previewAudioContext.destination], previewAudioContext.currentTime, duracaoPrevia);
+  }
   const loop = () => {
-    const progress = (performance.now() - previewStart) / 1000 / Number(duracao.value);
+    const progress = (performance.now() - previewStart) / 1000 / duracaoPrevia;
     if (progress >= 1 || !previewPlaying) {
       previewPlaying = false;
+      pararVozPrevia();
       reproduzir.textContent = "Reproduzir";
       drawTimeline(.4);
       return;
@@ -1036,6 +1214,11 @@ fundoInput.addEventListener("change", () => fundoInput.files[0] && carregarFundo
 fundoBusca?.addEventListener("input", renderizarGaleriaFundos);
 fundoAleatorio?.addEventListener("click", escolherFundoAleatorio);
 musicaInput.addEventListener("change", () => { musicaFile = musicaInput.files[0] || null; document.getElementById("videoMusicaNome").textContent = musicaFile ? musicaFile.name : "Sem música"; setStatus(musicaFile ? "Música pronta para a exportação local." : "Música removida."); });
+vozSelect?.addEventListener("change", () => {
+  if (vozStatus) vozStatus.textContent = vozLigada() ? "Voz ligada: ela lê a frase na prévia e no vídeo exportado." : "A voz lê a frase na prévia e no vídeo exportado.";
+  setStatus(vozLigada() ? "Voz ligada. Toque em Reproduzir para ouvir junto com a prévia." : "Voz desligada.");
+});
+ouvirVozBtn?.addEventListener("click", ouvirVoz);
 reproduzir.addEventListener("click", alternarPreview);
 exportar.addEventListener("click", exportarVideo);
 compartilhar?.addEventListener("click", compartilharVideo);
