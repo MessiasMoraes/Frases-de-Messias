@@ -175,7 +175,9 @@ function configurarTema() {
 }
 
 async function compartilhar(texto, titulo) {
-  const mensagem = `“${texto}” — Messias\n\n${window.location.href}`;
+  // O link vai só no campo url: se ele também estiver dentro do texto,
+  // o Android junta os dois e o link aparece duplicado ao compartilhar.
+  const mensagem = `“${texto}” — Messias`;
   if (navigator.share) {
     try {
       await navigator.share({ title: titulo || 'Frases de Messias', text: mensagem, url: window.location.href });
@@ -185,7 +187,7 @@ async function compartilhar(texto, titulo) {
       console.warn('Compartilhamento nativo indisponível; usando cópia.', erro);
     }
   }
-  await copiarTexto(mensagem);
+  await copiarTexto(`${mensagem}\n\n${window.location.href}`);
   alert('Frase e link copiados para compartilhar.');
 }
 

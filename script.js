@@ -657,7 +657,7 @@ window.compartilhar = async function(id, texto) {
         if (navigator.share) {
             await navigator.share({ title: "Frases de Messias", text: texto, url: location.href });
         } else {
-            await navigator.clipboard.writeText(texto);
+            await navigator.clipboard.writeText(`${texto}\n\n${location.href}`);
             alert("📋 Frase copiada para compartilhar.");
         }
         atualizarListaComFiltros();
