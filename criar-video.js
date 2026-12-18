@@ -830,7 +830,11 @@ const cacheVoz = new Map();
 let previewAudioContext = null;
 
 function vozLigada() {
-  return vozSelect?.value === "ligada";
+  return vozSelect?.value === "feminina" || vozSelect?.value === "masculina";
+}
+
+function generoVoz() {
+  return vozSelect?.value === "masculina" ? "male" : "female";
 }
 
 function dividirTextoVoz(texto, limite = 180) {
@@ -846,13 +850,14 @@ function dividirTextoVoz(texto, limite = 180) {
   return partes;
 }
 
-async function baixarParteVoz(parte) {
+async function baixarParteVoz(parte, genero) {
   const proxyBase = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
   const ttsGoogle = `https://translate.google.com/translate_tts?ie=UTF-8&tl=pt-BR&client=tw-ob&q=${encodeURIComponent(parte)}`;
-  // Primeiro o serviço do próprio site; se ele não responder (por exemplo,
-  // enquanto a publicação dele não entra), o caminho reserva busca a mesma
-  // voz em português por um intermediário público gratuito.
+  // Primeiro a voz escolhida (feminina ou masculina) no serviço gratuito;
+  // se ele não responder, os caminhos reserva buscam a voz em português
+  // do site e a do Google, para o vídeo nunca ficar sem narração.
   const enderecos = [
+    `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(parte)}&tl=pt-BR&sv=g1&vn=&pitch=0.5&rate=0.5&vol=1&gender=${genero}`,
     `${proxyBase}/api/voz?texto=${encodeURIComponent(parte)}`,
     `https://api.allorigins.win/raw?url=${encodeURIComponent(ttsGoogle)}`,
   ];
@@ -871,20 +876,22 @@ async function baixarParteVoz(parte) {
 }
 
 function buscarAudioVoz(texto) {
-  if (!cacheVoz.has(texto)) {
+  const genero = generoVoz();
+  const chave = `${genero}:${texto}`;
+  if (!cacheVoz.has(chave)) {
     const promessa = (async () => {
       const buffers = [];
       for (const parte of dividirTextoVoz(texto)) {
-        buffers.push(await baixarParteVoz(parte));
+        buffers.push(await baixarParteVoz(parte, genero));
       }
       return buffers;
     })().catch((erro) => {
-      cacheVoz.delete(texto);
+      cacheVoz.delete(chave);
       throw erro;
     });
-    cacheVoz.set(texto, promessa);
+    cacheVoz.set(chave, promessa);
   }
-  return cacheVoz.get(texto);
+  return cacheVoz.get(chave);
 }
 
 // Devolve, por cena, os trechos de áudio já decodificados e a duração total
