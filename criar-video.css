@@ -76,3 +76,9 @@
 
 
 .video-duration-help{display:block;margin-top:6px;color:#71839b;font-size:.65rem}.pagina-criador-video.dark .video-duration-help{color:#b9c9e4}
+.video-upload-card select{width:100%;border:1px solid #d7e2eb;border-radius:12px;padding:12px 13px;background:#fff;color:#28445c;font:700 .82rem Manrope,Arial;cursor:pointer}
+.video-upload-card select:focus{outline:3px solid rgba(23,105,232,.14);border-color:var(--video-blue)}
+.video-ouvir-voz{margin-top:8px;border:1px solid #b9cbe7;border-radius:9px;padding:8px 10px;background:#edf4ff;color:#1457b9;font:800 .72rem Manrope,Arial;cursor:pointer}
+.video-ouvir-voz:disabled{opacity:.6;cursor:wait}
+.pagina-criador-video.dark .video-upload-card select{background:#132b45;color:#e8f2ff;border-color:#365775}
+.pagina-criador-video.dark .video-ouvir-voz{background:#132b45;color:#b9d4ff;border-color:#38527c}

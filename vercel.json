@@ -8,6 +8,9 @@
     "api/image.js": {
       "maxDuration": 15
     },
+    "api/voz.js": {
+      "maxDuration": 15
+    },
     "api/telegram-webhook.js": {
       "maxDuration": 300,
       "includeFiles": "dados/frases-bot.json"
@@ -29,6 +32,10 @@
     {
       "source": "/api/image",
       "destination": "/api/image.js"
+    },
+    {
+      "source": "/api/voz",
+      "destination": "/api/voz.js"
     }
   ]
 }
