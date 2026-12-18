@@ -846,18 +846,36 @@ function dividirTextoVoz(texto, limite = 180) {
   return partes;
 }
 
+async function baixarParteVoz(parte) {
+  const proxyBase = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
+  const ttsGoogle = `https://translate.google.com/translate_tts?ie=UTF-8&tl=pt-BR&client=tw-ob&q=${encodeURIComponent(parte)}`;
+  // Primeiro o serviço do próprio site; se ele não responder (por exemplo,
+  // enquanto a publicação dele não entra), o caminho reserva busca a mesma
+  // voz em português por um intermediário público gratuito.
+  const enderecos = [
+    `${proxyBase}/api/voz?texto=${encodeURIComponent(parte)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(ttsGoogle)}`,
+  ];
+  for (const endereco of enderecos) {
+    try {
+      const resposta = await fetch(endereco, { mode: "cors" });
+      const tipo = resposta.headers.get("content-type") || "";
+      if (resposta.ok && tipo.toLowerCase().startsWith("audio/")) {
+        return await resposta.arrayBuffer();
+      }
+    } catch (erro) {
+      // Tenta o próximo endereço; o erro só aparece se todos falharem.
+    }
+  }
+  throw new Error("A voz não pôde ser gerada agora.");
+}
+
 function buscarAudioVoz(texto) {
   if (!cacheVoz.has(texto)) {
-    const proxyBase = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
     const promessa = (async () => {
       const buffers = [];
       for (const parte of dividirTextoVoz(texto)) {
-        const resposta = await fetch(`${proxyBase}/api/voz?texto=${encodeURIComponent(parte)}`, { mode: "cors" });
-        const tipo = resposta.headers.get("content-type") || "";
-        if (!resposta.ok || !tipo.toLowerCase().startsWith("audio/")) {
-          throw new Error("A voz não pôde ser gerada agora.");
-        }
-        buffers.push(await resposta.arrayBuffer());
+        buffers.push(await baixarParteVoz(parte));
       }
       return buffers;
     })().catch((erro) => {
