@@ -3806,3 +3806,11 @@ body::after {
 .dark .opcoesDownload .tituloDownload,.dark-mode .opcoesDownload .tituloDownload{color:#f4c96b}
 .dark .opcoesDownload .grupoDownload,.dark-mode .opcoesDownload .grupoDownload{background:#1f2937;border-color:#374151;box-shadow:none}
 @media(max-width:380px){.opcoesDownload .botoesDownload{grid-template-columns:1fr}}
+
+/* Frases em texto (SEO e leitura) */
+.frases-texto{max-width:900px;margin:28px auto;padding:22px 18px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:18px}
+.frases-texto h2{margin-top:0}
+.frases-texto details summary{cursor:pointer;font-weight:800;color:#1d4ed8;padding:10px 0}
+.frases-texto ol{line-height:1.65;padding-left:22px}
+.frases-texto li{margin-bottom:8px}
+.dark .frases-texto{background:#1f2937;border-color:#374151}
