@@ -1,0 +1,250 @@
+// Assistente do Frases de Messias
+// Conversa com o visitante, entende como ele esta se sentindo e sugere
+// uma frase do acervo do site. Gratuito, sem chave e sem custo.
+(function () {
+  "use strict";
+  if (window.__assistenteMessias) return;
+  window.__assistenteMessias = true;
+
+  var CATEGORIAS = {
+    "Fé": "frases-de-fe.html",
+    "Motivação": "frases-de-motivacao.html",
+    "Esperança": "frases-de-esperanca.html",
+    "Gratidão": "frases-de-gratidao.html",
+    "Amor": "frases-de-amor.html",
+    "Amizade": "frases-de-amizade.html",
+    "Reflexão": "frases-de-reflexao.html",
+    "Bom Dia": "frases-de-bom-dia.html",
+    "Boa Noite": "frases-de-boa-noite.html",
+    "Família": "frases-de-familia.html",
+    "Sucesso": "frases-de-sucesso.html",
+    "Vida": "frases-de-vida.html",
+    "Humor": "frases-de-humor.html",
+    "Natal": "frases-de-natal.html",
+    "Ano Novo": "frases-de-ano-novo.html",
+    "Réveillon": "frases-de-reveillon.html",
+    "Reisado": "frases-de-reisado.html"
+  };
+
+  // Palavras que o visitante pode escrever -> categoria sugerida
+  var SENTIMENTOS = [
+    { categoria: "Esperança", palavras: ["triste", "tristeza", "chorando", "deprimido", "desanimado", "sozinho", "solidão", "luto", "perdi", "dor", "sofrendo", "difícil", "esperança"] },
+    { categoria: "Fé", palavras: ["fé", "deus", "oração", "orar", "igreja", "ansioso", "ansiedade", "preocupado", "medo", "aflito", "doente", "doença", "cura", "milagre", "jesus"] },
+    { categoria: "Motivação", palavras: ["motivação", "desistir", "cansado", "força", "trabalho", "estudo", "estudar", "prova", "concurso", "sonho", "meta", "foco", "coragem"] },
+    { categoria: "Gratidão", palavras: ["gratidão", "grato", "grata", "agradecer", "obrigado", "obrigada", "bênção", "benção"] },
+    { categoria: "Amor", palavras: ["amor", "namorada", "namorado", "esposa", "marido", "paixão", "coração", "romântico", "casal"] },
+    { categoria: "Amizade", palavras: ["amizade", "amigo", "amiga", "amigos"] },
+    { categoria: "Família", palavras: ["família", "mãe", "pai", "filho", "filha", "irmão", "irmã", "avó", "avô"] },
+    { categoria: "Bom Dia", palavras: ["bom dia", "manhã", "acordei", "amanhecer"] },
+    { categoria: "Boa Noite", palavras: ["boa noite", "dormir", "sono", "descansar", "noite"] },
+    { categoria: "Sucesso", palavras: ["sucesso", "vitória", "conquista", "vencer", "prosperidade"] },
+    { categoria: "Vida", palavras: ["vida", "viver", "aniversário", "parabéns"] },
+    { categoria: "Humor", palavras: ["humor", "engraçado", "rir", "piada", "alegria", "feliz"] },
+    { categoria: "Reflexão", palavras: ["reflexão", "pensar", "pensamento", "sabedoria", "calma", "paz"] },
+    { categoria: "Natal", palavras: ["natal", "jesus nasceu", "dezembro"] },
+    { categoria: "Ano Novo", palavras: ["ano novo", "virada", "réveillon", "reveillon", "janeiro"] },
+    { categoria: "Reisado", palavras: ["reisado", "reis magos", "folia de reis"] }
+  ];
+
+  var RESPOSTAS = {
+    "Esperança": "Sinto muito que você esteja assim. Que esta frase abrace seu coração:",
+    "Fé": "Que Deus fortaleça você. Separei esta frase de fé:",
+    "Motivação": "Você consegue! Olha esta frase para te dar força:",
+    "Gratidão": "Coração grato é coração abençoado. Esta é para você:",
+    "Amor": "O amor merece palavras bonitas. Que tal esta?",
+    "Amizade": "Amizade de verdade é tesouro. Separei esta:",
+    "Família": "Família é presente de Deus. Esta frase é para você:",
+    "Bom Dia": "Bom dia! Que seu dia comece com esta palavra:",
+    "Boa Noite": "Boa noite! Descanse com esta frase no coração:",
+    "Sucesso": "Rumo à vitória! Esta frase é para você:",
+    "Vida": "A vida é um presente. Olha esta frase:",
+    "Humor": "Vamos sorrir um pouco? Esta é para você:",
+    "Reflexão": "Para acalmar a mente, separei esta reflexão:",
+    "Natal": "Feliz Natal! Esta frase é para você:",
+    "Ano Novo": "Feliz Ano Novo! Comece bem com esta frase:",
+    "Réveillon": "Boa virada! Esta frase é para você:",
+    "Reisado": "Viva a tradição! Separei esta frase de Reisado:"
+  };
+
+  function normalizar(texto) {
+    return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  var estilo = document.createElement("style");
+  estilo.textContent = [
+    "#assistenteBotao{position:fixed;right:16px;bottom:16px;z-index:9999;border:0;border-radius:999px;padding:14px 20px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 24px rgba(37,99,235,.4);cursor:pointer}",
+    "#assistenteBotao:hover{transform:translateY(-2px)}",
+    "#assistenteJanela{position:fixed;right:16px;bottom:82px;z-index:9999;width:min(370px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(7,25,54,.35);overflow:hidden;font-family:inherit}",
+    "#assistenteJanela.aberta{display:flex}",
+    ".assistente-topo{background:linear-gradient(135deg,#071936,#103b72);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}",
+    ".assistente-topo .avatar{width:40px;height:40px;border-radius:50%;background:#f4c96b;color:#071936;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}",
+    ".assistente-topo strong{display:block;font-size:15px}",
+    ".assistente-topo small{opacity:.85;font-size:12px}",
+    ".assistente-fechar{margin-left:auto;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}",
+    "#assistenteMensagens{padding:14px;overflow-y:auto;background:#f4f7fb;display:flex;flex-direction:column;gap:10px}",
+    ".assistente-msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.45}",
+    ".assistente-msg.bot{background:#fff;color:#1e293b;border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(7,25,54,.08);align-self:flex-start}",
+    ".assistente-msg.eu{background:#2563eb;color:#fff;border-bottom-right-radius:4px;align-self:flex-end}",
+    ".assistente-frase{background:linear-gradient(135deg,#071936,#8f2438);color:#fff;border-radius:16px;padding:16px;text-align:center;align-self:stretch}",
+    ".assistente-frase p{margin:0 0 8px;font-size:17px;line-height:1.5;font-weight:600}",
+    ".assistente-frase small{color:#f4c96b;font-weight:700}",
+    ".assistente-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}",
+    ".assistente-acoes a,.assistente-acoes button{flex:1 1 auto;text-align:center;padding:10px 8px;border-radius:999px;border:0;background:#e8effa;color:#1d4ed8;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}",
+    ".assistente-rapidos{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 4px;background:#f4f7fb}",
+    ".assistente-rapidos button{border:1px solid #c9d9f2;background:#fff;color:#1d4ed8;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}",
+    ".assistente-envio{display:flex;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid #e5e7eb}",
+    ".assistente-envio input{flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:11px 15px;font-size:14.5px;outline:none}",
+    ".assistente-envio input:focus{border-color:#2563eb}",
+    ".assistente-envio button{border:0;border-radius:50%;width:44px;height:44px;background:#2563eb;color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}"
+  ].join("\n");
+  document.head.appendChild(estilo);
+
+  var botao = document.createElement("button");
+  botao.id = "assistenteBotao";
+  botao.type = "button";
+  botao.textContent = "💬 Precisa de uma frase?";
+  botao.setAttribute("aria-label", "Abrir o assistente do Frases de Messias");
+  document.body.appendChild(botao);
+
+  var janela = document.createElement("section");
+  janela.id = "assistenteJanela";
+  janela.setAttribute("aria-label", "Assistente do Frases de Messias");
+  janela.innerHTML =
+    '<div class="assistente-topo"><div class="avatar">✦</div>' +
+    "<div><strong>Assistente Frases de Messias</strong><small>Palavras que inspiram. Fé que transforma.</small></div>" +
+    '<button type="button" class="assistente-fechar" aria-label="Fechar assistente">×</button></div>' +
+    '<div id="assistenteMensagens"></div>' +
+    '<div class="assistente-rapidos">' +
+    ["🙏 Fé", "💪 Motivação", "🎄 Natal", "🌞 Bom Dia", "❤️ Amor", "😢 Estou triste"].map(function (r) {
+      return '<button type="button" data-rapido="' + r + '">' + r + "</button>";
+    }).join("") +
+    "</div>" +
+    '<form class="assistente-envio"><input type="text" placeholder="Como você está se sentindo?" aria-label="Escreva como você está se sentindo" maxlength="140">' +
+    '<button type="submit" aria-label="Enviar">➤</button></form>';
+  document.body.appendChild(janela);
+
+  var mensagens = janela.querySelector("#assistenteMensagens");
+  var entrada = janela.querySelector("input");
+  var frases = null;
+  var ultimaCategoria = null;
+  var saudou = false;
+
+  function rolar() { mensagens.scrollTop = mensagens.scrollHeight; }
+
+  function falar(texto, quem) {
+    var div = document.createElement("div");
+    div.className = "assistente-msg " + (quem || "bot");
+    div.textContent = texto;
+    mensagens.appendChild(div);
+    rolar();
+  }
+
+  function carregarFrases() {
+    if (frases) return Promise.resolve(frases);
+    return fetch("dados/frases-expansao-publica.json", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (dados) { frases = Array.isArray(dados) ? dados : []; return frases; })
+      .catch(function () { frases = []; return frases; });
+  }
+
+  function sortear(categoria) {
+    var opcoes = (frases || []).filter(function (f) { return f.categoria === categoria; });
+    if (!opcoes.length) return null;
+    return opcoes[Math.floor(Math.random() * opcoes.length)];
+  }
+
+  function mostrarFrase(categoria) {
+    ultimaCategoria = categoria;
+    carregarFrases().then(function () {
+      var frase = sortear(categoria);
+      if (!frase) {
+        falar("Separei as frases de " + categoria + " para você. Toque no botão abaixo para ver todas.");
+      } else {
+        falar(RESPOSTAS[categoria] || "Separei esta frase para você:");
+        var cartao = document.createElement("div");
+        cartao.className = "assistente-frase";
+        var p = document.createElement("p");
+        p.textContent = "“" + frase.texto + "”";
+        var autor = document.createElement("small");
+        autor.textContent = "— " + (frase.autor || "Messias");
+        cartao.appendChild(p);
+        cartao.appendChild(autor);
+        mensagens.appendChild(cartao);
+
+        var modelo = normalizar(categoria).replace(/\s+/g, "-");
+        var paramsImagem = new URLSearchParams({ texto: frase.texto.slice(0, 180), assinatura: frase.autor || "Messias", modelo: modelo, formato: "feed" });
+        var paramsVideo = new URLSearchParams({ texto: frase.texto.slice(0, 220), assinatura: frase.autor || "Messias", modelo: modelo, formato: "story" });
+        var acoes = document.createElement("div");
+        acoes.className = "assistente-acoes";
+        acoes.innerHTML =
+          '<button type="button" data-outra>🔄 Outra frase</button>' +
+          '<a href="' + CATEGORIAS[categoria] + '">📂 Ver ' + categoria + "</a>" +
+          '<a href="criar-imagem.html?' + paramsImagem.toString() + '">✦ Criar imagem</a>' +
+          '<a href="criar-video.html?' + paramsVideo.toString() + '">🎬 Criar vídeo</a>';
+        mensagens.appendChild(acoes);
+        acoes.querySelector("[data-outra]").addEventListener("click", function () {
+          falar("Outra frase de " + categoria, "eu");
+          mostrarFrase(categoria);
+        });
+      }
+      rolar();
+    });
+  }
+
+  function responder(texto) {
+    var limpo = normalizar(texto);
+    if (/^(oi|ola|bom dia|boa tarde|boa noite)\b/.test(limpo) && limpo.length < 22 && !/frase/.test(limpo)) {
+      // saudacao simples cai nas categorias de bom dia/boa noite quando for o caso
+      if (limpo.indexOf("boa noite") === 0) return mostrarFrase("Boa Noite");
+      if (limpo.indexOf("bom dia") === 0) return mostrarFrase("Bom Dia");
+      falar("Olá! Que bom te ver por aqui. Como você está se sentindo hoje? Posso separar uma frase de fé, motivação, amor e muito mais.");
+      return;
+    }
+    if (/obrigad|valeu|amei|gostei|linda/.test(limpo)) {
+      falar("Fico feliz que tenha tocado seu coração! ❤️ Quer outra frase? É só escrever como está se sentindo ou tocar em um dos botões abaixo.");
+      return;
+    }
+    for (var i = 0; i < SENTIMENTOS.length; i++) {
+      var grupo = SENTIMENTOS[i];
+      for (var j = 0; j < grupo.palavras.length; j++) {
+        if (limpo.indexOf(normalizar(grupo.palavras[j])) !== -1) {
+          return mostrarFrase(grupo.categoria);
+        }
+      }
+    }
+    if (/outra|mais uma|de novo/.test(limpo) && ultimaCategoria) return mostrarFrase(ultimaCategoria);
+    falar("Entendi. Para te ajudar melhor, me conta: você quer uma frase de fé, motivação, amor, gratidão, bom dia ou boa noite? Também pode tocar em um dos botões abaixo. 🙏");
+  }
+
+  botao.addEventListener("click", function () {
+    var abrir = !janela.classList.contains("aberta");
+    janela.classList.toggle("aberta", abrir);
+    if (abrir && !saudou) {
+      saudou = true;
+      falar("Olá! Eu sou o assistente do Frases de Messias. 🙏 Como você está se sentindo hoje? Escreva aqui ou toque em um botão, e eu separo uma frase especial para você.");
+      carregarFrases();
+    }
+    if (abrir) setTimeout(function () { entrada.focus(); }, 60);
+  });
+
+  janela.querySelector(".assistente-fechar").addEventListener("click", function () {
+    janela.classList.remove("aberta");
+  });
+
+  janela.querySelectorAll("[data-rapido]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var texto = b.getAttribute("data-rapido");
+      falar(texto, "eu");
+      responder(texto.replace(/^[^\p{L}]+/u, ""));
+    });
+  });
+
+  janela.querySelector("form").addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    var texto = entrada.value.trim();
+    if (!texto) return;
+    entrada.value = "";
+    falar(texto, "eu");
+    setTimeout(function () { responder(texto); }, 350);
+  });
+})();
