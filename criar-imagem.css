@@ -260,3 +260,16 @@
 .dark .estado-historico, .dark .detalhes-historico small { color: #b8ad9f; }
 .dark .btn-limpar-historico, .dark .acoes-historico button { border-color: rgba(255,255,255,.22); color: #f0c887; }
 @media (max-width: 520px) { .cabecalho-historico { align-items: start; flex-direction: column; } }
+
+/* Ilustração da frase */
+.quadro-previa { position: relative; }
+.ilustracao-previa { position: absolute; right: 5%; bottom: 6%; font-size: clamp(44px, 9vw, 84px); line-height: 1; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); pointer-events: none; z-index: 3; }
+.opcoes-ilustracao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.opcao-ilustracao { min-height: 58px; padding: 9px 12px; border: 1px solid #ded5c7; border-radius: 8px; background: #fffdf9; color: #3a3e3e; text-align: left; cursor: pointer; transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+.opcao-ilustracao strong, .opcao-ilustracao small { display: block; }
+.opcao-ilustracao strong { font-size: .76rem; }
+.opcao-ilustracao small { margin-top: 3px; color: #827565; font-size: .62rem; }
+.opcao-ilustracao:hover, .opcao-ilustracao:focus-visible, .opcao-ilustracao.ativo { border-color: var(--aurora-dourado); box-shadow: 0 0 0 3px rgba(216,153,49,.12); }
+.opcao-ilustracao:active { transform: scale(.98); }
+.dark .opcao-ilustracao { border-color: rgba(255,255,255,.17); background: #1a222b; color: #f4ecdf; }
+.dark .opcao-ilustracao small { color: #b8ad9f; }
