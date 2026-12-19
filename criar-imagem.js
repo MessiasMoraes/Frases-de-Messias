@@ -157,9 +157,71 @@ const FUNDOS_EXTRAS = [
   "imagens/categorias/vida.png"
 ];
 
-Object.values(MODELOS).forEach((dados) => {
-  dados.fundos = [...new Set([...(dados.fundos || []), ...FUNDOS_EXTRAS])];
+const FUNDOS_ILUSTRADOS = [
+  "imagens/ilustracoes/bom-dia.svg",
+  "imagens/ilustracoes/fe.svg",
+  "imagens/ilustracoes/amor.svg",
+  "imagens/ilustracoes/gratidao.svg",
+  "imagens/ilustracoes/reflexao.svg",
+  "imagens/ilustracoes/boa-noite.svg",
+  "imagens/ilustracoes/motivacao.svg",
+  "imagens/ilustracoes/familia.svg",
+  "imagens/ilustracoes/natal.svg",
+  "imagens/ilustracoes/ano-novo.svg",
+  "imagens/ilustracoes/amizade.svg",
+  "imagens/ilustracoes/esperanca.svg",
+  "imagens/ilustracoes/sucesso.svg",
+  "imagens/ilustracoes/vida.svg"
+];
+
+Object.entries(MODELOS).forEach(([modelo, dados]) => {
+  dados.fundos = [...new Set([
+    ...(dados.fundos || []),
+    `imagens/ilustracoes/${modelo}.svg`,
+    ...FUNDOS_EXTRAS,
+    ...FUNDOS_ILUSTRADOS
+  ])];
 });
+
+// Ilustração decorativa de cada frase: automática por categoria ou
+// escolhida pela pessoa no seletor "Ilustração da frase".
+const ILUSTRACOES = {
+  nenhuma: "",
+  pomba: "🕊️",
+  coracao: "❤️",
+  flor: "🌸",
+  sol: "☀️",
+  lua: "🌙",
+  estrela: "⭐",
+  folha: "🍃",
+  cruz: "✝️",
+  borboleta: "🦋",
+  arcoiris: "🌈"
+};
+
+const ILUSTRACAO_POR_MODELO = {
+  "bom-dia": "sol",
+  fe: "pomba",
+  amor: "coracao",
+  gratidao: "flor",
+  reflexao: "lua",
+  "boa-noite": "lua",
+  motivacao: "estrela",
+  familia: "coracao",
+  natal: "estrela",
+  "ano-novo": "estrela",
+  amizade: "flor",
+  esperanca: "arcoiris",
+  sucesso: "estrela",
+  vida: "borboleta"
+};
+
+let ilustracaoAtual = "automatica";
+
+function ilustracaoDaFrase() {
+  const chave = ilustracaoAtual === "automatica" ? ILUSTRACAO_POR_MODELO[modeloAtual] : ilustracaoAtual;
+  return ILUSTRACOES[chave] || "";
+}
 
 const FORMATOS = {
   paisagem: { label: "1200 × 630 px", largura: 1200, altura: 630 },
@@ -208,6 +270,8 @@ const statusCriador = document.getElementById("statusCriador");
 const botaoBaixar = document.getElementById("baixarImagem");
 const dimensaoPrevia = document.getElementById("dimensaoPrevia");
 const botoesEstilo = document.querySelectorAll(".opcao-estilo");
+const ilustracaoPrevia = document.getElementById("ilustracaoPrevia");
+const botoesIlustracao = document.querySelectorAll(".opcao-ilustracao");
 const tamanhoPersonalizadoEl = document.getElementById("tamanhoPersonalizado");
 const larguraPersonalizada = document.getElementById("larguraPersonalizada");
 const alturaPersonalizada = document.getElementById("alturaPersonalizada");
@@ -414,6 +478,7 @@ function atualizarPrevia() {
   quadroPrevia.style.marginInline = formato.altura / formato.largura > 1.45 ? "auto" : "0";
   frasePrevia.textContent = frase;
   assinaturaPrevia.textContent = assinatura;
+  if (ilustracaoPrevia) ilustracaoPrevia.textContent = ilustracaoDaFrase();
   dimensaoPrevia.textContent = formato.label;
   atualizarPainelTamanho();
   atualizarContador();
@@ -430,7 +495,7 @@ function carregarParametrosEntrada() {
   const formatoEntrada = params.get("formato");
   if (formatoEntrada && FORMATOS[formatoEntrada]) selecionarFormato(formatoEntrada);
   const fundoEntrada = params.get("fundo");
-  if (fundoEntrada && /^imagens\/categorias\/[a-z0-9-]+\.png$/i.test(fundoEntrada)) {
+  if (fundoEntrada && /^imagens\/(categorias|ilustracoes)\/[a-z0-9-]+\.(png|svg)$/i.test(fundoEntrada)) {
     const dados = MODELOS[modeloAtual];
     if (dados && dados.fundos.includes(fundoEntrada)) {
       dados.fundoAtual = fundoEntrada;
@@ -482,6 +547,20 @@ function selecionarEstilo(estilo) {
   aplicarFundoPrevia(MODELOS[modeloAtual]);
   const nomes = { fotografico: "Fotográfico", ilustrativo: "Ilustrativo", aquarela: "Aquarela", neon: "Neon", vintage: "Vintage", minimalista: "Minimalista", geometrico: "Geométrico" };
   statusCriador.textContent = `Estilo ${nomes[estilo]} selecionado. A arte será criada no seu aparelho.`;
+}
+
+function selecionarIlustracao(ilustracao) {
+  if (ilustracao !== "automatica" && !(ilustracao in ILUSTRACOES)) return;
+  ilustracaoAtual = ilustracao;
+  botoesIlustracao.forEach((botao) => {
+    const ativo = botao.dataset.ilustracao === ilustracao;
+    botao.classList.toggle("ativo", ativo);
+    botao.setAttribute("aria-pressed", String(ativo));
+  });
+  atualizarPrevia();
+  statusCriador.textContent = ilustracao === "nenhuma"
+    ? "Ilustração removida. A arte fica só com a frase."
+    : "Ilustração aplicada à frase. Ela sai também na imagem baixada.";
 }
 
 function corTextoDaArte(dados) {
@@ -667,6 +746,20 @@ async function criarDownload() {
     ctx.fillText(assinatura, margem, Math.min(y + 56 * escala, canvas.height - 60 * escala));
     ctx.globalAlpha = 1;
 
+    const ilustracao = ilustracaoDaFrase();
+    if (ilustracao) {
+      const tamanhoIlustracao = Math.min(canvas.width, canvas.height) * .16;
+      ctx.save();
+      ctx.font = `${tamanhoIlustracao}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0,0,0,.35)";
+      ctx.shadowBlur = 18 * escala;
+      ctx.shadowOffsetY = 6 * escala;
+      ctx.fillText(ilustracao, canvas.width - margem * .7, canvas.height - margem * .55);
+      ctx.restore();
+    }
+
     const blob = await new Promise((resolve, reject) => canvas.toBlob((resultado) => resultado ? resolve(resultado) : reject(new Error("Não foi possível preparar a imagem.")), "image/png"));
     try {
       await salvarNoHistorico(blob, { frase, categoria: dados.categoria, formato: formato.label, estilo: estiloAtual });
@@ -709,6 +802,7 @@ larguraPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key =
 alturaPersonalizada?.addEventListener("keydown", (evento) => { if (evento.key === "Enter") aplicarTamanho(); });
 limparHistoricoBtn?.addEventListener("click", limparHistorico);
 botoesEstilo.forEach((botao) => botao.addEventListener("click", () => selecionarEstilo(botao.dataset.estilo)));
+botoesIlustracao.forEach((botao) => botao.addEventListener("click", () => selecionarIlustracao(botao.dataset.ilustracao)));
 textoImagem.addEventListener("input", () => {
   atualizarPrevia();
   programarTrocaFundoPorFrase();
