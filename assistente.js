@@ -91,6 +91,7 @@
     ".assistente-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}",
     ".assistente-acoes a,.assistente-acoes button{flex:1 1 auto;text-align:center;padding:10px 8px;border-radius:999px;border:0;background:#e8effa;color:#1d4ed8;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}",
     ".assistente-rapidos{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch;padding:2px 0}",
+    ".assistente-canal{display:block;text-align:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:800;font-size:14px;text-decoration:none;align-self:stretch;box-shadow:0 6px 14px rgba(18,140,126,.35)}",
     ".assistente-rapidos button{border:1px solid #c9d9f2;background:#fff;color:#1d4ed8;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}",
     ".assistente-envio{display:flex;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid #e5e7eb}",
     ".assistente-envio input{flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:11px 15px;font-size:14.5px;outline:none}",
@@ -125,6 +126,18 @@
   var saudou = false;
 
   function rolar() { mensagens.scrollTop = mensagens.scrollHeight; }
+
+  function mostrarCanal() {
+    var antigos = mensagens.querySelectorAll(".assistente-canal");
+    antigos.forEach(function (el) { el.remove(); });
+    var link = document.createElement("a");
+    link.className = "assistente-canal";
+    link.href = "https://whatsapp.com/channel/0029Va94RaR3bbV779wzFL1J";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "💚 Siga nosso canal no WhatsApp e receba a frase do dia";
+    mensagens.appendChild(link);
+  }
 
   function mostrarRapidos() {
     var antigos = mensagens.querySelectorAll(".assistente-rapidos");
@@ -201,6 +214,7 @@
           mostrarFrase(categoria);
         });
       }
+      mostrarCanal();
       mostrarRapidos();
     });
   }
@@ -212,11 +226,13 @@
       if (limpo.indexOf("boa noite") === 0) return mostrarFrase("Boa Noite");
       if (limpo.indexOf("bom dia") === 0) return mostrarFrase("Bom Dia");
       falar("Olá! Que bom te ver por aqui. Como você está se sentindo hoje? Posso separar uma frase de fé, motivação, amor e muito mais.");
+      mostrarCanal();
       mostrarRapidos();
       return;
     }
     if (/obrigad|valeu|amei|gostei|linda/.test(limpo)) {
       falar("Fico feliz que tenha tocado seu coração! ❤️ Quer outra frase? É só escrever como está se sentindo ou tocar em um dos botões abaixo.");
+      mostrarCanal();
       mostrarRapidos();
       return;
     }
@@ -230,6 +246,7 @@
     }
     if (/outra|mais uma|de novo/.test(limpo) && ultimaCategoria) return mostrarFrase(ultimaCategoria);
     falar("Entendi. Para te ajudar melhor, me conta: você quer uma frase de fé, motivação, amor, gratidão, bom dia ou boa noite? Também pode tocar em um dos botões abaixo. 🙏");
+    mostrarCanal();
     mostrarRapidos();
   }
 
