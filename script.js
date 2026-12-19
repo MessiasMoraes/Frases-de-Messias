@@ -566,12 +566,22 @@ function criarCardFrase(f, lista) {
             <a class="btn-criar-imagem" href="${linkCriarImagem(f, imagem)}" aria-label="Criar imagem com esta frase">✦ Criar imagem</a>
             <a class="btn-criar-video" href="${linkVideo}" aria-label="Criar vídeo com esta frase">▶ Criar vídeo</a>
         </div>
-        <div class="opcoesDownload" hidden style="margin-top:10px; text-align:center;">
-            <p style="font-size:13px; margin-bottom:5px; font-weight:bold;">Escolha o formato:</p>
-            <button onclick="baixarImagem(this, 'story')" style="margin-right:5px; font-size:12px; padding:6px 12px;">📱 Story (9:16)</button>
-            <button onclick="baixarImagem(this, 'feed')" style="font-size:12px; padding:6px 12px;">📸 Feed (1:1)</button>
-            <button onclick="gerarVideo(this, 'story')" style="margin-top:8px; margin-right:5px; font-size:12px; padding:6px 12px; background:#ff6b6b; color:white; border:none; border-radius:4px; cursor:pointer;">🎬 Vídeo Story</button>
-            <button onclick="gerarVideo(this, 'feed')" style="margin-top:8px; font-size:12px; padding:6px 12px; background:#ff6b6b; color:white; border:none; border-radius:4px; cursor:pointer;">🎬 Vídeo Feed</button>
+        <div class="opcoesDownload" hidden aria-label="Escolha o formato para baixar">
+            <p class="tituloDownload">📥 Baixar esta frase</p>
+            <div class="grupoDownload grupo-imagem">
+                <span class="rotuloGrupo">🖼️ Imagem</span>
+                <div class="botoesDownload">
+                    <button type="button" class="btn-formato" onclick="baixarImagem(this, 'story')"><strong>📱 Story</strong><small>9:16 · WhatsApp e Instagram</small></button>
+                    <button type="button" class="btn-formato" onclick="baixarImagem(this, 'feed')"><strong>📸 Feed</strong><small>1:1 · Facebook e Instagram</small></button>
+                </div>
+            </div>
+            <div class="grupoDownload grupo-video">
+                <span class="rotuloGrupo">🎬 Vídeo</span>
+                <div class="botoesDownload">
+                    <button type="button" class="btn-formato btn-video" onclick="gerarVideo(this, 'story')"><strong>▶ Story</strong><small>9:16 · vídeo animado</small></button>
+                    <button type="button" class="btn-formato btn-video" onclick="gerarVideo(this, 'feed')"><strong>▶ Feed</strong><small>1:1 · vídeo animado</small></button>
+                </div>
+            </div>
         </div>
         <div class="estatisticas">
             <span>❤️ ${Number(f.curtidas || 0).toLocaleString("pt-BR")}</span>

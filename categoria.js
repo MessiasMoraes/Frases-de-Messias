@@ -277,11 +277,21 @@ function renderizar(frases) {
           <a class="btn-criar-video" href="${linkVideo}" aria-label="Criar vídeo com esta frase">▶ Criar vídeo</a>
         </div>
         <div class="opcoesDownload" hidden aria-label="Escolha o formato para baixar">
-          <p>Escolha o formato:</p>
-          <button type="button" data-acao="baixar-imagem" data-formato="story" data-id="${id}">📱 Imagem Story (9:16)</button>
-          <button type="button" data-acao="baixar-imagem" data-formato="feed" data-id="${id}">📸 Imagem Feed (1:1)</button>
-          <button type="button" class="btn-video" data-acao="baixar-video" data-formato="story" data-id="${id}">🎬 Vídeo Story</button>
-          <button type="button" class="btn-video" data-acao="baixar-video" data-formato="feed" data-id="${id}">🎬 Vídeo Feed</button>
+          <p class="tituloDownload">📥 Baixar esta frase</p>
+          <div class="grupoDownload grupo-imagem">
+            <span class="rotuloGrupo">🖼️ Imagem</span>
+            <div class="botoesDownload">
+              <button type="button" class="btn-formato" data-acao="baixar-imagem" data-formato="story" data-id="${id}"><strong>📱 Story</strong><small>9:16 · WhatsApp e Instagram</small></button>
+              <button type="button" class="btn-formato" data-acao="baixar-imagem" data-formato="feed" data-id="${id}"><strong>📸 Feed</strong><small>1:1 · Facebook e Instagram</small></button>
+            </div>
+          </div>
+          <div class="grupoDownload grupo-video">
+            <span class="rotuloGrupo">🎬 Vídeo</span>
+            <div class="botoesDownload">
+              <button type="button" class="btn-formato btn-video" data-acao="baixar-video" data-formato="story" data-id="${id}"><strong>▶ Story</strong><small>9:16 · vídeo animado</small></button>
+              <button type="button" class="btn-formato btn-video" data-acao="baixar-video" data-formato="feed" data-id="${id}"><strong>▶ Feed</strong><small>1:1 · vídeo animado</small></button>
+            </div>
+          </div>
         </div>
         <div class="estatisticas">
           <span>❤️ ${curtidas}</span>

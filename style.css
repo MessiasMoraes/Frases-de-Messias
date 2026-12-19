@@ -3786,3 +3786,23 @@ body::after {
 .botoes .btn-criar-video:hover,.botoes .btn-criar-video:focus-visible{opacity:.92;transform:translateY(-1px);}
 .dark .botoes .btn-criar-video{background:linear-gradient(135deg,#d64769,#f47775);color:#fff;}
 @media(max-width:520px){.botoes .btn-criar-video{min-height:42px;}}
+
+/* Baixar organizado: grupos Imagem e Vídeo */
+.opcoesDownload.aberta{display:block !important;padding:14px 12px 16px;background:linear-gradient(180deg,#f8fafc,#eef4fb);border-top:1px solid #e5e7eb;text-align:center}
+.opcoesDownload .tituloDownload{margin:0 0 12px;font-size:16px;font-weight:800;color:#1e3a5f}
+.opcoesDownload .grupoDownload{background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:12px;margin:0 auto 10px;max-width:560px;box-shadow:0 4px 14px rgba(30,58,95,.07)}
+.opcoesDownload .grupoDownload:last-child{margin-bottom:2px}
+.opcoesDownload .rotuloGrupo{display:block;margin-bottom:10px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2563eb}
+.opcoesDownload .grupo-video .rotuloGrupo{color:#d63a52}
+.opcoesDownload .botoesDownload{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opcoesDownload.aberta button.btn-formato{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:12px 8px !important;border:0;border-radius:14px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;cursor:pointer;box-shadow:0 5px 12px rgba(37,99,235,.28);transition:transform .15s ease,box-shadow .15s ease}
+.opcoesDownload.aberta button.btn-formato strong{font-size:16px;line-height:1.2}
+.opcoesDownload.aberta button.btn-formato small{font-size:11.5px;line-height:1.25;opacity:.92}
+.opcoesDownload.aberta button.btn-formato:hover,.opcoesDownload.aberta button.btn-formato:focus-visible{transform:translateY(-2px);box-shadow:0 8px 16px rgba(37,99,235,.34)}
+.opcoesDownload.aberta button.btn-formato.btn-video{background:linear-gradient(135deg,#ef5b68,#c52f58) !important;box-shadow:0 5px 12px rgba(197,47,88,.3)}
+.opcoesDownload.aberta button.btn-formato.btn-video:hover,.opcoesDownload.aberta button.btn-formato.btn-video:focus-visible{box-shadow:0 8px 16px rgba(197,47,88,.38)}
+.opcoesDownload.aberta button.btn-formato:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.dark .opcoesDownload.aberta,.dark-mode .opcoesDownload.aberta{background:linear-gradient(180deg,#1f2937,#111827);border-top-color:#374151}
+.dark .opcoesDownload .tituloDownload,.dark-mode .opcoesDownload .tituloDownload{color:#f4c96b}
+.dark .opcoesDownload .grupoDownload,.dark-mode .opcoesDownload .grupoDownload{background:#1f2937;border-color:#374151;box-shadow:none}
+@media(max-width:380px){.opcoesDownload .botoesDownload{grid-template-columns:1fr}}
