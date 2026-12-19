@@ -90,7 +90,7 @@
     ".assistente-frase small{color:#f4c96b;font-weight:700}",
     ".assistente-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}",
     ".assistente-acoes a,.assistente-acoes button{flex:1 1 auto;text-align:center;padding:10px 8px;border-radius:999px;border:0;background:#e8effa;color:#1d4ed8;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}",
-    ".assistente-rapidos{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 4px;background:#f4f7fb}",
+    ".assistente-rapidos{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch;padding:2px 0}",
     ".assistente-rapidos button{border:1px solid #c9d9f2;background:#fff;color:#1d4ed8;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}",
     ".assistente-envio{display:flex;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid #e5e7eb}",
     ".assistente-envio input{flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:11px 15px;font-size:14.5px;outline:none}",
@@ -114,11 +114,6 @@
     "<div><strong>Assistente Frases de Messias</strong><small>Palavras que inspiram. Fé que transforma.</small></div>" +
     '<button type="button" class="assistente-fechar" aria-label="Fechar assistente">×</button></div>' +
     '<div id="assistenteMensagens"></div>' +
-    '<div class="assistente-rapidos">' +
-    ["🙏 Fé", "💪 Motivação", "🎄 Natal", "🌞 Bom Dia", "❤️ Amor", "😢 Estou triste"].map(function (r) {
-      return '<button type="button" data-rapido="' + r + '">' + r + "</button>";
-    }).join("") +
-    "</div>" +
     '<form class="assistente-envio"><input type="text" placeholder="Como você está se sentindo?" aria-label="Escreva como você está se sentindo" maxlength="140">' +
     '<button type="submit" aria-label="Enviar">➤</button></form>';
   document.body.appendChild(janela);
@@ -130,6 +125,25 @@
   var saudou = false;
 
   function rolar() { mensagens.scrollTop = mensagens.scrollHeight; }
+
+  function mostrarRapidos() {
+    var antigos = mensagens.querySelectorAll(".assistente-rapidos");
+    antigos.forEach(function (el) { el.remove(); });
+    var barra = document.createElement("div");
+    barra.className = "assistente-rapidos";
+    ["🙏 Fé", "💪 Motivação", "🎄 Natal", "🌞 Bom Dia", "❤️ Amor", "😢 Estou triste"].forEach(function (r) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = r;
+      b.addEventListener("click", function () {
+        falar(r, "eu");
+        responder(r.replace(/^[^\p{L}]+/u, ""));
+      });
+      barra.appendChild(b);
+    });
+    mensagens.appendChild(barra);
+    rolar();
+  }
 
   function falar(texto, quem) {
     var div = document.createElement("div");
@@ -187,7 +201,7 @@
           mostrarFrase(categoria);
         });
       }
-      rolar();
+      mostrarRapidos();
     });
   }
 
@@ -198,10 +212,12 @@
       if (limpo.indexOf("boa noite") === 0) return mostrarFrase("Boa Noite");
       if (limpo.indexOf("bom dia") === 0) return mostrarFrase("Bom Dia");
       falar("Olá! Que bom te ver por aqui. Como você está se sentindo hoje? Posso separar uma frase de fé, motivação, amor e muito mais.");
+      mostrarRapidos();
       return;
     }
     if (/obrigad|valeu|amei|gostei|linda/.test(limpo)) {
       falar("Fico feliz que tenha tocado seu coração! ❤️ Quer outra frase? É só escrever como está se sentindo ou tocar em um dos botões abaixo.");
+      mostrarRapidos();
       return;
     }
     for (var i = 0; i < SENTIMENTOS.length; i++) {
@@ -214,6 +230,7 @@
     }
     if (/outra|mais uma|de novo/.test(limpo) && ultimaCategoria) return mostrarFrase(ultimaCategoria);
     falar("Entendi. Para te ajudar melhor, me conta: você quer uma frase de fé, motivação, amor, gratidão, bom dia ou boa noite? Também pode tocar em um dos botões abaixo. 🙏");
+    mostrarRapidos();
   }
 
   botao.addEventListener("click", function () {
@@ -222,6 +239,7 @@
     if (abrir && !saudou) {
       saudou = true;
       falar("Olá! Eu sou o assistente do Frases de Messias. 🙏 Como você está se sentindo hoje? Escreva aqui ou toque em um botão, e eu separo uma frase especial para você.");
+      mostrarRapidos();
       carregarFrases();
     }
     if (abrir) setTimeout(function () { entrada.focus(); }, 60);
@@ -229,14 +247,6 @@
 
   janela.querySelector(".assistente-fechar").addEventListener("click", function () {
     janela.classList.remove("aberta");
-  });
-
-  janela.querySelectorAll("[data-rapido]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var texto = b.getAttribute("data-rapido");
-      falar(texto, "eu");
-      responder(texto.replace(/^[^\p{L}]+/u, ""));
-    });
   });
 
   janela.querySelector("form").addEventListener("submit", function (evento) {
