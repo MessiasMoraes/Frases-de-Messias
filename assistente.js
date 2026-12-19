@@ -72,9 +72,9 @@
 
   var estilo = document.createElement("style");
   estilo.textContent = [
-    "#assistenteBotao{position:fixed;right:16px;bottom:16px;z-index:9999;border:0;border-radius:999px;padding:14px 20px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 24px rgba(37,99,235,.4);cursor:pointer}",
+    "#assistenteBotao{position:fixed;right:16px;bottom:84px;z-index:9999;border:0;border-radius:999px;padding:14px 20px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 24px rgba(37,99,235,.4);cursor:pointer}",
     "#assistenteBotao:hover{transform:translateY(-2px)}",
-    "#assistenteJanela{position:fixed;right:16px;bottom:82px;z-index:9999;width:min(370px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(7,25,54,.35);overflow:hidden;font-family:inherit}",
+    "#assistenteJanela{position:fixed;right:16px;bottom:150px;z-index:9999;width:min(370px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 178px));display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(7,25,54,.35);overflow:hidden;font-family:inherit}",
     "#assistenteJanela.aberta{display:flex}",
     ".assistente-topo{background:linear-gradient(135deg,#071936,#103b72);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}",
     ".assistente-topo .avatar{width:40px;height:40px;border-radius:50%;background:#f4c96b;color:#071936;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}",
