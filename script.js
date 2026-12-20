@@ -860,7 +860,9 @@ window.baixarImagem = async function(botao, formato = "story") {
                 rh = largura / imgRatio;
                 ry = (altura - rh) / 2;
             }
+            ctx.filter = imgElement?.style?.filter || "none";
             ctx.drawImage(img, rx, ry, rw, rh);
+            ctx.filter = "none";
         } finally {
             recursoImagem.liberar();
         }
@@ -875,8 +877,8 @@ window.baixarImagem = async function(botao, formato = "story") {
         ctx.fillStyle = "#ffffff";
 
         // Formatação do texto da frase
-        const fontSizeTextoNum = formato === "feed" ? 52 : 70;
-        ctx.font = `bold ${fontSizeTextoNum}px Arial, sans-serif`;
+        const fontSizeTextoNum = formato === "feed" ? 64 : 78;
+        ctx.font = `italic 600 ${fontSizeTextoNum}px Georgia, "Times New Roman", serif`;
         const maxWidth = largura - 140;
         const words = texto.replace(/^"|"$/g, "").trim().split(/\s+/);
         let lines = [];
@@ -913,20 +915,21 @@ window.baixarImagem = async function(botao, formato = "story") {
 
         for (let i = 0; i < lines.length; i++) {
             const lineY = startY - ((lines.length - i) * lineHeight) + (lineHeight / 2);
-            ctx.fillText('"' + lines[i] + '"', largura / 2, lineY);
+            ctx.fillText((i === 0 ? '\u201C' : '') + lines[i] + (i === lines.length - 1 ? '\u201D' : ''), largura / 2, lineY);
         }
 
         // Desenhar autor
         if (autor) {
             ctx.font = `600 ${fontSizeAutorNum}px Arial, sans-serif`;
             const autorY = startY + (autorSpacing / 2) + (fontSizeAutorNum / 2);
-            ctx.fillText(autor, largura / 2, autorY);
+            ctx.fillStyle = "#f0d48a";
+            ctx.fillText(String(autor).toUpperCase(), largura / 2, autorY);
         }
 
         // Desenhar marca d'água no rodapé
         ctx.font = `bold ${fontSizeMarcaNum}px Arial, sans-serif`;
         ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.fillText("Frases de Messias", largura / 2, altura - 80);
+        ctx.fillText("F R A S E S   D E   M E S S I A S", largura / 2, altura - 80);
 
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!blob) throw new Error("Erro ao gerar imagem.");

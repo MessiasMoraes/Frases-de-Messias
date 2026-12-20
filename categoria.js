@@ -516,9 +516,9 @@ async function baixarImagem(botao, formato) {
     const autor = card.querySelector(".autorFrase")?.innerText || "";
     const largura = 1080;
     const altura = formato === "feed" ? 1080 : 1920;
-    const tamanhoTexto = formato === "feed" ? 52 : 70;
-    const tamanhoAutor = formato === "feed" ? 34 : 42;
-    const tamanhoMarca = formato === "feed" ? 26 : 34;
+    const tamanhoTexto = formato === "feed" ? 64 : 78;
+    const tamanhoAutor = formato === "feed" ? 30 : 36;
+    const tamanhoMarca = formato === "feed" ? 24 : 30;
 
     const canvas = document.createElement("canvas");
     canvas.width = largura;
@@ -542,12 +542,18 @@ async function baixarImagem(botao, formato) {
         alturaDesenho = largura / proporcaoImagem;
         y = (altura - alturaDesenho) / 2;
       }
+      contexto.filter = imagemElemento?.style?.filter || "none";
       contexto.drawImage(imagem, x, y, larguraDesenho, alturaDesenho);
+      contexto.filter = "none";
     } finally {
       recurso.liberar();
     }
 
-    contexto.fillStyle = "rgba(0,0,0,.60)";
+    const veu = contexto.createLinearGradient(0, 0, 0, altura);
+    veu.addColorStop(0, "rgba(8,18,38,.16)");
+    veu.addColorStop(.78, "rgba(8,18,38,.55)");
+    veu.addColorStop(1, "rgba(8,18,38,.72)");
+    contexto.fillStyle = veu;
     contexto.fillRect(0, 0, largura, altura);
     contexto.textAlign = "center";
     contexto.textBaseline = "middle";
@@ -557,7 +563,7 @@ async function baixarImagem(botao, formato) {
     contexto.shadowOffsetX = 0;
     contexto.shadowOffsetY = 3;
 
-    contexto.font = `bold ${tamanhoTexto}px Arial, sans-serif`;
+    contexto.font = `italic 600 ${tamanhoTexto}px Georgia, "Times New Roman", serif`;
     const linhas = quebrarLinhas(contexto, texto, largura - 140);
     const alturaLinha = tamanhoTexto * 1.4;
     const alturaTexto = linhas.length * alturaLinha;
@@ -566,18 +572,21 @@ async function baixarImagem(botao, formato) {
 
     linhas.forEach((linha, indice) => {
       const y = inicioY - ((linhas.length - indice) * alturaLinha) + (alturaLinha / 2);
-      contexto.fillText(`“${linha}”`, largura / 2, y);
+      const prefixo = indice === 0 ? "\u201C" : "";
+      const sufixo = indice === linhas.length - 1 ? "\u201D" : "";
+      contexto.fillText(`${prefixo}${linha}${sufixo}`, largura / 2, y);
     });
 
     if (autor) {
       contexto.font = `600 ${tamanhoAutor}px Arial, sans-serif`;
-      contexto.fillText(autor, largura / 2, inicioY + 30 + (tamanhoAutor / 2));
+      contexto.fillStyle = "#f0d48a";
+      contexto.fillText(autor.toUpperCase(), largura / 2, inicioY + 30 + (tamanhoAutor / 2));
     }
 
     contexto.shadowColor = "transparent";
     contexto.font = `bold ${tamanhoMarca}px Arial, sans-serif`;
     contexto.fillStyle = "rgba(255,255,255,.92)";
-    contexto.fillText("Frases de Messias", largura / 2, altura - 80);
+    contexto.fillText("F R A S E S   D E   M E S S I A S", largura / 2, altura - 80);
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("Não foi possível gerar a imagem.");
