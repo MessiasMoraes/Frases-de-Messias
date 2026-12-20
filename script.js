@@ -1244,6 +1244,13 @@ function mostrarMp4Gerado(url, downloadUrl, filename, formato, dadosCapa = {}) {
     };
 }
 
+
+function imagemParaVideo(url) {
+  const valor = String(url || "");
+  if (/\.svg(\?|$)/i.test(valor)) return new URL("imagens/categorias/vida.png", window.location.href).href;
+  return valor;
+}
+
 window.gerarVideo = async function(botao, formato = "story") {
     const card = botao.closest(".cardFrase");
     if (!card) return;
@@ -1265,7 +1272,7 @@ window.gerarVideo = async function(botao, formato = "story") {
         const response = await fetch(`${origemApiVideo()}/api/video`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ imageUrl, texto, autor, formato })
+            body: JSON.stringify({ imageUrl: imagemParaVideo(imageUrl), texto, autor, formato })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.ok || !data.url) {
