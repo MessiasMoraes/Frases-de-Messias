@@ -3814,3 +3814,131 @@ body::after {
 .frases-texto ol{line-height:1.65;padding-left:22px}
 .frases-texto li{margin-bottom:8px}
 .dark .frases-texto{background:#1f2937;border-color:#374151}
+
+/* ============================================================
+   VISUAL PREMIUM V1 — identidade elegante Frases de Messias
+   Azul-noite, dourado e creme; cartões de vidro, sombras suaves
+   e tipografia editorial. Aplicado por cima do tema atual.
+   ============================================================ */
+:root{
+  --premium-navy:#0a1730;
+  --premium-navy-2:#12264d;
+  --premium-gold:#d4a94e;
+  --premium-gold-2:#f0d48a;
+  --premium-cream:#f7f1e3;
+  --premium-ink:#1d2a3d;
+  --premium-shadow:0 18px 45px rgba(10,23,48,.16),0 4px 14px rgba(10,23,48,.10);
+  --premium-shadow-hover:0 26px 60px rgba(10,23,48,.22),0 8px 22px rgba(10,23,48,.14);
+}
+body{
+  background:
+    radial-gradient(1100px 520px at 85% -120px, rgba(212,169,78,.20), transparent 60%),
+    radial-gradient(900px 480px at -10% 240px, rgba(18,38,77,.14), transparent 60%),
+    linear-gradient(180deg,#fbf7ec 0%,var(--premium-cream) 340px,#f3ecdb 100%) !important;
+  color:var(--premium-ink);
+}
+body.dark{
+  background:
+    radial-gradient(1100px 520px at 85% -120px, rgba(212,169,78,.14), transparent 60%),
+    linear-gradient(180deg,#081226 0%,#0a1730 420px,#0d1d3d 100%) !important;
+  color:#eef2f9;
+}
+header{
+  background:linear-gradient(135deg,#081226 0%,var(--premium-navy-2) 55%,#1b3263 100%) !important;
+  border-bottom:3px solid var(--premium-gold) !important;
+  box-shadow:0 14px 40px rgba(8,18,38,.35);
+}
+.nome-site, header h1{
+  letter-spacing:.01em;
+  text-shadow:0 3px 18px rgba(0,0,0,.45);
+}
+.nome-site-de{ color:var(--premium-gold-2) !important; }
+.hero{
+  border-radius:28px !important;
+  box-shadow:var(--premium-shadow);
+  border:1px solid rgba(212,169,78,.35) !important;
+  overflow:hidden;
+}
+.hero h2{
+  font-family:Georgia,'Times New Roman',serif !important;
+  letter-spacing:.01em;
+}
+.cardFrase{
+  border-radius:26px !important;
+  overflow:hidden;
+  border:1px solid rgba(212,169,78,.28) !important;
+  box-shadow:var(--premium-shadow) !important;
+  transition:transform .35s ease, box-shadow .35s ease;
+  background:#fffdf7;
+}
+.cardFrase:hover{
+  transform:translateY(-5px);
+  box-shadow:var(--premium-shadow-hover) !important;
+}
+.cardFrase > .conteudoFrase{
+  background:linear-gradient(180deg,rgba(8,18,38,.16) 0%,rgba(8,18,38,.55) 78%,rgba(8,18,38,.72) 100%) !important;
+}
+.cardFrase > .conteudoFrase .textoFrase{
+  font-family:Georgia,'Times New Roman',serif !important;
+  font-style:italic;
+  letter-spacing:.01em;
+}
+.cardFrase > .conteudoFrase .autorFrase{
+  color:var(--premium-gold-2) !important;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  font-size:.92rem !important;
+}
+.cardFrase > .conteudoFrase .marca{
+  color:rgba(255,255,255,.82) !important;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  font-size:.68rem !important;
+}
+.cardFrase .botoes button, .cardFrase .botoes a{
+  border-radius:14px !important;
+  font-weight:700;
+  transition:transform .2s ease, filter .2s ease, box-shadow .2s ease;
+  box-shadow:0 6px 16px rgba(10,23,48,.18);
+}
+.cardFrase .botoes button:hover, .cardFrase .botoes a:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.07);
+}
+.btn-categoria{
+  border-radius:999px !important;
+  border:1px solid rgba(212,169,78,.45) !important;
+  box-shadow:0 8px 20px rgba(10,23,48,.12);
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.btn-categoria:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px rgba(10,23,48,.18);
+}
+.card-colecao{
+  border-radius:22px !important;
+  border:1px solid rgba(212,169,78,.30) !important;
+  box-shadow:var(--premium-shadow) !important;
+  transition:transform .3s ease, box-shadow .3s ease;
+}
+.card-colecao:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--premium-shadow-hover) !important;
+}
+input[type="search"], input[type="text"], .filtros-pesquisa input{
+  border-radius:999px !important;
+  border:1.5px solid rgba(212,169,78,.55) !important;
+  box-shadow:0 10px 26px rgba(10,23,48,.14);
+  padding-left:22px !important;
+}
+footer{
+  background:linear-gradient(180deg,var(--premium-navy-2),#081226) !important;
+  border-top:3px solid var(--premium-gold) !important;
+  color:#e8edf7 !important;
+}
+footer a{ color:var(--premium-gold-2) !important; }
+::selection{ background:rgba(212,169,78,.45); }
+@media (prefers-reduced-motion: reduce){
+  .cardFrase, .card-colecao, .btn-categoria{ transition:none; }
+  .cardFrase:hover, .card-colecao:hover, .btn-categoria:hover{ transform:none; }
+}
