@@ -76,6 +76,9 @@
     "#assistenteBotao:hover{transform:translateY(-2px)}",
     "#assistenteJanela{position:fixed;right:16px;bottom:150px;z-index:9999;width:min(370px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 178px));display:none;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(7,25,54,.35);overflow:hidden;font-family:inherit}",
     "#assistenteJanela.aberta{display:flex}",
+    "#assistenteJanela.pagina{position:static;width:100%;max-height:none;height:100%;display:flex;border-radius:20px}",
+    "#assistenteJanela.pagina #assistenteMensagens{flex:1}",
+    "a#assistenteBotao{text-decoration:none;display:inline-block}",
     ".assistente-topo{background:linear-gradient(135deg,#071936,#103b72);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}",
     ".assistente-topo .avatar{width:40px;height:40px;border-radius:50%;background:#f4c96b;color:#071936;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}",
     ".assistente-topo strong{display:block;font-size:15px}",
@@ -100,12 +103,16 @@
   ].join("\n");
   document.head.appendChild(estilo);
 
-  var botao = document.createElement("button");
-  botao.id = "assistenteBotao";
-  botao.type = "button";
-  botao.textContent = "💬 Precisa de uma frase?";
-  botao.setAttribute("aria-label", "Abrir o assistente do Frases de Messias");
-  document.body.appendChild(botao);
+  var recipientePagina = document.getElementById("assistentePagina");
+  var botao = null;
+  if (!recipientePagina) {
+    botao = document.createElement("a");
+    botao.id = "assistenteBotao";
+    botao.href = "assistente.html";
+    botao.textContent = "💬 Precisa de uma frase?";
+    botao.setAttribute("aria-label", "Abrir a página do assistente do Frases de Messias");
+    document.body.appendChild(botao);
+  }
 
   var janela = document.createElement("section");
   janela.id = "assistenteJanela";
@@ -117,7 +124,12 @@
     '<div id="assistenteMensagens"></div>' +
     '<form class="assistente-envio"><input type="text" placeholder="Como você está se sentindo?" aria-label="Escreva como você está se sentindo" maxlength="140">' +
     '<button type="submit" aria-label="Enviar">➤</button></form>';
-  document.body.appendChild(janela);
+  if (recipientePagina) {
+    janela.classList.add("pagina");
+    recipientePagina.appendChild(janela);
+  } else {
+    document.body.appendChild(janela);
+  }
 
   var mensagens = janela.querySelector("#assistenteMensagens");
   var entrada = janela.querySelector("input");
@@ -250,19 +262,15 @@
     mostrarRapidos();
   }
 
-  botao.addEventListener("click", function () {
-    var abrir = !janela.classList.contains("aberta");
-    janela.classList.toggle("aberta", abrir);
-    if (abrir && !saudou) {
-      saudou = true;
-      falar("Olá! Eu sou o assistente do Frases de Messias. 🙏 Como você está se sentindo hoje? Escreva aqui ou toque em um botão, e eu separo uma frase especial para você.");
-      mostrarRapidos();
-      carregarFrases();
-    }
-    if (abrir) setTimeout(function () { entrada.focus(); }, 60);
-  });
+  if (recipientePagina) {
+    saudou = true;
+    falar("Olá! Eu sou o assistente do Frases de Messias. 🙏 Como você está se sentindo hoje? Escreva aqui ou toque em um botão, e eu separo uma frase especial para você.");
+    mostrarRapidos();
+    carregarFrases();
+  }
 
   janela.querySelector(".assistente-fechar").addEventListener("click", function () {
+    if (recipientePagina) { window.location.href = "index.html"; return; }
     janela.classList.remove("aberta");
   });
 
