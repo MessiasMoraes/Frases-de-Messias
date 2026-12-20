@@ -445,3 +445,83 @@ document.addEventListener('click', async (evento) => {
 
 busca?.addEventListener('input', atualizarBusca);
 configurarTema();
+
+// Completa cada coleção especial até 100 frases com o acervo de expansão.
+async function completarColecao() {
+  if (!lista) return;
+  const chave = window.location.pathname.split('/').pop().replace(/\.html$/, '');
+  const existentes = lista.querySelectorAll('[data-frase-card]').length;
+  if (!chave || existentes >= 100) return;
+  try {
+    const resposta = await fetch('dados/colecoes-expansao.json', { cache: 'no-store' });
+    if (!resposta.ok) return;
+    const dados = await resposta.json();
+    const novas = Array.isArray(dados[chave]) ? dados[chave] : [];
+    if (!novas.length) return;
+    const primeiro = lista.querySelector('[data-frase-card]');
+    const tema = primeiro?.dataset.tema || 'Frases';
+    const titulo = document.getElementById('tituloFrases')?.textContent?.trim() || 'Frases de Messias';
+    const jaTem = new Set([...lista.querySelectorAll('[data-frase-card]')].map((c) => normalizar(c.dataset.texto || '')));
+    const fragmento = document.createDocumentFragment();
+    let total = existentes;
+    for (const texto of novas) {
+      if (total >= 100) break;
+      if (!texto || jaTem.has(normalizar(texto))) continue;
+      jaTem.add(normalizar(texto));
+      const card = document.createElement('article');
+      card.className = 'card-frase-colecao';
+      card.setAttribute('data-frase-card', '');
+      card.dataset.texto = texto;
+      card.dataset.tema = tema;
+      const etiqueta = document.createElement('p');
+      etiqueta.className = 'etiqueta-colecao';
+      etiqueta.textContent = tema;
+      const citacao = document.createElement('blockquote');
+      citacao.textContent = `“${texto}”`;
+      const autor = document.createElement('p');
+      autor.className = 'autor-frase';
+      autor.textContent = '— Messias';
+      const acoes = document.createElement('div');
+      acoes.className = 'acoes-colecao';
+      acoes.setAttribute('aria-label', 'Ações da frase');
+      const copiar = document.createElement('button');
+      copiar.type = 'button';
+      copiar.dataset.copiarFrase = texto;
+      copiar.textContent = 'Copiar frase';
+      const compartilharBtn = document.createElement('button');
+      compartilharBtn.type = 'button';
+      compartilharBtn.dataset.compartilharFrase = texto;
+      compartilharBtn.dataset.titulo = titulo;
+      compartilharBtn.textContent = 'Compartilhar';
+      const baixar = document.createElement('button');
+      baixar.type = 'button';
+      baixar.className = 'btn-baixar-colecao';
+      baixar.setAttribute('data-alternar-download', '');
+      baixar.setAttribute('aria-expanded', 'false');
+      baixar.textContent = '📥 Baixar';
+      acoes.append(copiar, compartilharBtn, baixar);
+      const opcoes = document.createElement('div');
+      opcoes.className = 'opcoes-download-colecao';
+      opcoes.setAttribute('data-opcoes-download', '');
+      opcoes.hidden = true;
+      opcoes.setAttribute('aria-label', 'Formatos disponíveis para baixar');
+      opcoes.innerHTML = '<p>Escolha o formato:</p><div>'
+        + '<button type="button" data-baixar-imagem="story">📱 Imagem Story</button>'
+        + '<button type="button" data-baixar-imagem="feed">🖼️ Imagem Feed</button>'
+        + '<button type="button" class="btn-video-colecao" data-baixar-video="story">🎬 Vídeo Story</button>'
+        + '<button type="button" class="btn-video-colecao" data-baixar-video="feed">🎬 Vídeo Feed</button></div>';
+      card.append(etiqueta, citacao, autor, acoes, opcoes);
+      fragmento.appendChild(card);
+      total += 1;
+    }
+    lista.appendChild(fragmento);
+    if (contador && !(busca && busca.value.trim())) {
+      contador.textContent = `${total} frases para você`;
+    } else {
+      atualizarBusca();
+    }
+  } catch (erro) {
+    console.warn('Não foi possível completar a coleção agora.', erro);
+  }
+}
+completarColecao();
