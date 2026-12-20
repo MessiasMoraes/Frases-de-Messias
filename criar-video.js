@@ -829,12 +829,30 @@ function baixarBlob(blob, filename) {
 const cacheVoz = new Map();
 let previewAudioContext = null;
 
+// Cada voz combina o gênero do serviço gratuito com tom (pitch), ritmo
+// (rate) e um ajuste fino de altura na reprodução (detune, em cents),
+// para as opções soarem diferentes de verdade na prévia e no vídeo.
+const VOZES = {
+  "feminina": { genero: "female", pitch: 0.5, rate: 0.5, detune: 0 },
+  "feminina-suave": { genero: "female", pitch: 0.42, rate: 0.42, detune: -150 },
+  "feminina-jovem": { genero: "female", pitch: 0.68, rate: 0.56, detune: 250 },
+  "masculina": { genero: "male", pitch: 0.5, rate: 0.5, detune: 0 },
+  "masculina-grave": { genero: "male", pitch: 0.34, rate: 0.44, detune: -300 },
+  "masculina-jovem": { genero: "male", pitch: 0.62, rate: 0.56, detune: 200 },
+  "narrador": { genero: "male", pitch: 0.4, rate: 0.38, detune: -200 },
+  "infantil": { genero: "female", pitch: 0.85, rate: 0.55, detune: 500 },
+};
+
+function vozEscolhida() {
+  return VOZES[vozSelect?.value] || null;
+}
+
 function vozLigada() {
-  return vozSelect?.value === "feminina" || vozSelect?.value === "masculina";
+  return Boolean(vozEscolhida());
 }
 
 function generoVoz() {
-  return vozSelect?.value === "masculina" ? "male" : "female";
+  return vozEscolhida()?.genero || "female";
 }
 
 function dividirTextoVoz(texto, limite = 180) {
@@ -850,14 +868,14 @@ function dividirTextoVoz(texto, limite = 180) {
   return partes;
 }
 
-async function baixarParteVoz(parte, genero) {
+async function baixarParteVoz(parte, voz) {
   const proxyBase = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
   const ttsGoogle = `https://translate.google.com/translate_tts?ie=UTF-8&tl=pt-BR&client=tw-ob&q=${encodeURIComponent(parte)}`;
   // Primeiro a voz escolhida (feminina ou masculina) no serviço gratuito;
   // se ele não responder, os caminhos reserva buscam a voz em português
   // do site e a do Google, para o vídeo nunca ficar sem narração.
   const enderecos = [
-    `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(parte)}&tl=pt-BR&sv=g1&vn=&pitch=0.5&rate=0.5&vol=1&gender=${genero}`,
+    `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(parte)}&tl=pt-BR&sv=g1&vn=&pitch=${voz.pitch}&rate=${voz.rate}&vol=1&gender=${voz.genero}`,
     `${proxyBase}/api/voz?texto=${encodeURIComponent(parte)}`,
     `https://api.allorigins.win/raw?url=${encodeURIComponent(ttsGoogle)}`,
   ];
@@ -876,13 +894,13 @@ async function baixarParteVoz(parte, genero) {
 }
 
 function buscarAudioVoz(texto) {
-  const genero = generoVoz();
-  const chave = `${genero}:${texto}`;
+  const voz = vozEscolhida() || VOZES.feminina;
+  const chave = `${vozSelect?.value || "feminina"}:${texto}`;
   if (!cacheVoz.has(chave)) {
     const promessa = (async () => {
       const buffers = [];
       for (const parte of dividirTextoVoz(texto)) {
-        buffers.push(await baixarParteVoz(parte, genero));
+        buffers.push(await baixarParteVoz(parte, voz));
       }
       return buffers;
     })().catch((erro) => {
@@ -921,6 +939,7 @@ function agendarNarracao(audioContext, narracoes, destinos, inicio, duracaoTotal
     narracao.buffers.forEach((buffer) => {
       const fonteAudio = audioContext.createBufferSource();
       fonteAudio.buffer = buffer;
+      if (fonteAudio.detune) fonteAudio.detune.value = vozEscolhida()?.detune || 0;
       destinos.forEach((destino) => fonteAudio.connect(destino));
       fonteAudio.start(quando);
       quando += buffer.duration;
