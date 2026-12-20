@@ -793,7 +793,7 @@ async function converterWebmParaMp4(webmBlob, duracaoSegundos = 0) {
   setStatus("Carregando conversor MP4 no navegador...", false);
   const ffmpeg = await carregarConversorMp4();
   const baseName = `frases-${Date.now()}`;
-  const inputName = `${baseName}.webm`;
+  const inputName = `${baseName}.${webmBlob.type.includes("mp4") ? "mp4" : "webm"}`;
   const outputName = `${baseName}.mp4`;
   const { fetchFile } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/+esm");
   const progresso = ({ progress }) => setStatus(`Convertendo para MP4... ${Math.round(Math.max(0, Math.min(1, progress)) * 100)}%`);
@@ -1082,13 +1082,17 @@ async function exportarVideo() {
     let blob = new Blob(chunks, { type: mime });
     let extensao = mime.startsWith("video/mp4") ? "mp4" : "webm";
     let avisoConversao = "";
-    if (solicitado === "mp4" && extensao !== "mp4") {
+    if (solicitado === "mp4") {
+      // Sempre normalizar: o MP4 gravado direto pelo aparelho pode vir com
+      // a marca de tempo errada e os players mostram só poucos segundos.
+      // A conversão fixa 30 FPS e a duração escolhida; se falhar, entrega
+      // o arquivo original para o vídeo nunca se perder.
       try {
         blob = await converterWebmParaMp4(blob, seconds);
         extensao = "mp4";
       } catch (erroConversao) {
-        console.error("Conversão para MP4 falhou; entregando WebM.", erroConversao);
-        avisoConversao = " O MP4 não converteu neste aparelho, então baixei em WebM para você não perder o vídeo.";
+        console.error("Conversão para MP4 falhou; entregando o original.", erroConversao);
+        if (extensao !== "mp4") avisoConversao = " O MP4 não converteu neste aparelho, então baixei em WebM para você não perder o vídeo.";
       }
     }
     ultimoVideoNome = `frases-de-messias-${formato}-${Date.now()}.${extensao}`;
