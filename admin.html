@@ -7,7 +7,7 @@
 
 <title>Painel Administrativo - Frases de Messias</title>
 
-<link rel="stylesheet" href="admin.css?v=20260813-importacao-lote-v1">
+<link rel="stylesheet" href="admin.css?v=20261219-painel-v2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -105,7 +105,38 @@ Sair
 
 </div>
 
+<div class="card">
+<h2 id="totalExpansao">…</h2>
+<p>Frases nas categorias (expansão)</p>
+</div>
+
+<div class="card">
+<h2 id="totalColecoes">…</h2>
+<p>Frases nas coleções especiais</p>
+</div>
+
+<div class="card">
+<h2 id="totalAcervo">…</h2>
+<p>Acervo total do site</p>
+</div>
+
 </section>
+
+<section class="atalhos-painel" aria-label="Atalhos do site">
+<a href="index.html" target="_blank" rel="noopener">🏠 Ver o site</a>
+<a href="assistente.html" target="_blank" rel="noopener">💬 Assistente</a>
+<a href="colecoes.html" target="_blank" rel="noopener">✨ Coleções</a>
+<a href="categorias.html" target="_blank" rel="noopener">📂 Categorias</a>
+<a href="criar-imagem.html" target="_blank" rel="noopener">✦ Criar imagem</a>
+<a href="criar-video.html" target="_blank" rel="noopener">🎬 Criar vídeo</a>
+<button type="button" id="btnExportarCsv">⬇️ Exportar frases (CSV)</button>
+</section>
+<style>
+.atalhos-painel{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.atalhos-painel a,.atalhos-painel button{padding:11px 16px;border-radius:999px;border:0;background:#e8effa;color:#1d4ed8;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.atalhos-painel a:hover,.atalhos-painel button:hover{background:#d7e5fb}
+#resultadoBusca{font-weight:700;color:#475569;margin:6px 0 12px}
+</style>
 
 <!-- CADASTRO -->
 
@@ -244,6 +275,7 @@ style="display:none;max-width:250px;border-radius:12px;margin:10px 0;">
 id="pesquisa"
 placeholder="Pesquisar frase..."
 class="form-input">
+<p id="resultadoBusca" aria-live="polite"></p>
 
 </section>
 
@@ -363,7 +395,7 @@ class="form-input">
 
 </div>
 
-<script type="module" src="admin.js?v=20260813-importacao-lote-v1"></script>
+<script type="module" src="admin.js?v=20261219-painel-v2"></script>
 
 </body>
 </html>

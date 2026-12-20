@@ -109,7 +109,8 @@ const fecharSeletorCategoria = document.getElementById("fecharSeletorCategoria")
 const selectsCategoria = [categoria, editCategoria, iaCategoria, filtroCategoria];
 const CATEGORIAS_PADRAO = [
     "Motivação", "Fé", "Amor", "Reflexão", "Amizade", "Bom Dia", "Boa Noite",
-    "Esperança", "Gratidão", "Humor", "Família", "Sucesso", "Vida", "Sabedoria", "Deus"
+    "Esperança", "Gratidão", "Humor", "Família", "Sucesso", "Vida", "Sabedoria", "Deus",
+    "Natal", "Ano Novo", "Réveillon", "Reisado"
 ];
 let selectCategoriaAtivo = null;
 
@@ -951,36 +952,33 @@ function mostrarLista(lista) {
 // PESQUISA
 // ==========================
 
-pesquisa.addEventListener("input", () => {
-
-    const filtro = pesquisa.value.toLowerCase();
-
-    mostrarLista(
-        frases.filter(f =>
+function aplicarBuscaEFiltro() {
+    const filtro = pesquisa.value.toLowerCase().trim();
+    const categoriaFiltro = filtroCategoria.value;
+    const resultado = frases.filter(f => {
+        const combinaTexto = !filtro ||
             (f.texto || "").toLowerCase().includes(filtro) ||
             (f.autor || "").toLowerCase().includes(filtro) ||
-            (f.categoria || "").toLowerCase().includes(filtro)
-        )
-    );
+            (f.categoria || "").toLowerCase().includes(filtro);
+        const combinaCategoria = !categoriaFiltro || f.categoria === categoriaFiltro;
+        return combinaTexto && combinaCategoria;
+    });
+    const rotulo = document.getElementById("resultadoBusca");
+    if (rotulo) {
+        rotulo.textContent = (filtro || categoriaFiltro)
+            ? resultado.length + (resultado.length === 1 ? " frase encontrada" : " frases encontradas")
+            : "";
+    }
+    mostrarLista(resultado);
+}
 
-});
+pesquisa.addEventListener("input", aplicarBuscaEFiltro);
 
 // ==========================
 // FILTRO
 // ==========================
 
-filtroCategoria.addEventListener("change", () => {
-
-    if (filtroCategoria.value === "") {
-        mostrarLista(frases);
-        return;
-    }
-
-    mostrarLista(
-        frases.filter(f => f.categoria === filtroCategoria.value)
-    );
-
-});
+filtroCategoria.addEventListener("change", aplicarBuscaEFiltro);
 
 // ==========================
 // ATUALIZAR
@@ -1076,3 +1074,47 @@ if (btnConfig) {
         }
     });
 }
+
+// ==========================
+// ACERVO DO SITE (expansão + coleções) E EXPORTAÇÃO
+// ==========================
+
+async function carregarAcervo() {
+    const elExpansao = document.getElementById("totalExpansao");
+    const elColecoes = document.getElementById("totalColecoes");
+    const elTotal = document.getElementById("totalAcervo");
+    if (!elExpansao) return;
+    let expansao = 0;
+    let colecoes = 0;
+    try {
+        const r1 = await fetch("dados/frases-expansao-publica.json", { cache: "no-store" });
+        if (r1.ok) { const d1 = await r1.json(); expansao = Array.isArray(d1) ? d1.length : 0; }
+    } catch (e) { /* mantém 0 */ }
+    try {
+        const r2 = await fetch("dados/colecoes-expansao.json", { cache: "no-store" });
+        if (r2.ok) {
+            const d2 = await r2.json();
+            const novas = Object.values(d2).reduce((soma, lista) => soma + (Array.isArray(lista) ? lista.length : 0), 0);
+            colecoes = novas + Object.keys(d2).length * 0 + 370; // frases que já estavam nas páginas das coleções
+        }
+    } catch (e) { /* mantém 0 */ }
+    elExpansao.textContent = expansao;
+    if (elColecoes) elColecoes.textContent = colecoes;
+    if (elTotal) elTotal.textContent = expansao + colecoes + (Array.isArray(frases) ? frases.length : 0);
+}
+carregarAcervo();
+
+document.getElementById("btnExportarCsv")?.addEventListener("click", () => {
+    const escapar = (v) => '"' + String(v || "").replace(/"/g, '""') + '"';
+    const linhas = ["categoria,texto,autor,imagem"];
+    (frases || []).forEach((f) => {
+        linhas.push([f.categoria, f.texto, f.autor, f.imagem].map(escapar).join(","));
+    });
+    const blob = new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "frases-de-messias-backup.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+});
