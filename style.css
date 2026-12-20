@@ -4078,3 +4078,7 @@ footer{
 }
 header::after{ content:none !important; display:none !important; }
 .marca-site{ border-bottom:2px solid transparent; border-image:linear-gradient(90deg,transparent,#d4a94e,#f0d48a,#d4a94e,transparent) 1; padding-bottom:14px; }
+
+/* Assinatura menor nos cartões */
+.cardFrase > .conteudoFrase .autorFrase{ font-size:.78rem !important; margin-top:10px; }
+.cardFrase > .conteudoFrase .marca{ font-size:.58rem !important; margin-top:6px; }

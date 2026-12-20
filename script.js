@@ -574,21 +574,23 @@ function filtroVariadoDaFrase(frase) {
   return `filter:hue-rotate(${giro}deg) saturate(${saturacao}%) brightness(${brilho}%);`;
 }
 
-function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn) {
+function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn, indice = 0) {
   const chave = normalizarFn(categoriaNome || frase.categoria || "");
   const semente = frase.id || frase.texto || chave;
   if (chave === "humor") {
-    return "imagens/categorias/" + FUNDOS_HUMOR[hashFrase(semente) % FUNDOS_HUMOR.length];
+    return "imagens/categorias/" + FUNDOS_HUMOR[(hashFrase(semente) + indice * 5) % FUNDOS_HUMOR.length];
   }
   const tema = FUNDOS_POR_CATEGORIA[chave] || FUNDOS_GERAIS_FRASE;
   const opcoes = [...tema, ...TODOS_FUNDOS_FRASE.filter((f) => !tema.includes(f))];
-  return "imagens/categorias/" + opcoes[hashFrase(semente) % opcoes.length] + ".png";
+  return "imagens/categorias/" + opcoes[(hashFrase(semente) + indice * 5) % opcoes.length] + ".png";
 }
 
 // ======================
 // CRIAR CARD
 // ======================
+let contadorCardsFrase = 0;
 function criarCardFrase(f, lista) {
+    const indiceCard = contadorCardsFrase++;
     const categoriaLimpa = sanitizarTexto(f.categoria || "");
     const larguraImg = window.innerWidth < 600 ? 400 : 800;
     const alturaImg = window.innerWidth < 600 ? 300 : 600;
@@ -597,7 +599,7 @@ function criarCardFrase(f, lista) {
     const imagemPropria = (f.imagem && f.imagem.trim() !== "" && !f.imagem.includes("imagens/categorias/")) ? f.imagem : "";
     const imagem = normalizarUrlImagem(imagemPropria
         ? imagemPropria
-        : fundoVariadoDaFrase(f, f.categoria || "", normalizarCategoria));
+        : fundoVariadoDaFrase(f, f.categoria || "", normalizarCategoria, indiceCard));
     const linkImagem = linkCriarImagem(f, f.imagem || "");
     const linkVideo = linkCriarVideo(f, imagem);
 
