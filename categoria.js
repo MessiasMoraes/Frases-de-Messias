@@ -125,10 +125,52 @@ function normalizarImagem(url = "") {
   }
 }
 
+
+// Fundos variados: cada frase ganha uma imagem diferente, dentro do tema da categoria.
+const FUNDOS_POR_CATEGORIA = {
+  "fe": ["fe", "esperanca", "bom-dia", "reflexao", "gratidao"],
+  "motivacao": ["motivacao", "sucesso", "bom-dia", "esperanca", "vida"],
+  "esperanca": ["esperanca", "fe", "bom-dia", "vida", "reflexao"],
+  "gratidao": ["gratidao", "bom-dia", "familia", "vida", "fe"],
+  "amizade": ["amizade", "amor", "familia", "gratidao", "vida"],
+  "amor": ["amor", "familia", "amizade", "gratidao", "vida"],
+  "reflexao": ["reflexao", "vida", "esperanca", "boa-noite", "fe"],
+  "bom dia": ["bom-dia", "vida", "motivacao", "esperanca", "gratidao"],
+  "familia": ["familia", "amor", "gratidao", "amizade", "vida"],
+  "boa noite": ["boa-noite", "reflexao", "fe", "esperanca", "vida"],
+  "sucesso": ["sucesso", "motivacao", "vida", "esperanca", "reflexao"],
+  "vida": ["vida", "reflexao", "motivacao", "esperanca", "gratidao"],
+  "natal": ["familia", "fe", "bom-dia", "gratidao", "amor"],
+  "ano novo": ["esperanca", "bom-dia", "sucesso", "vida", "motivacao"],
+  "reveillon": ["esperanca", "sucesso", "bom-dia", "vida", "motivacao"],
+  "reisado": ["familia", "fe", "amizade", "gratidao", "vida"]
+};
+const FUNDOS_HUMOR = ["humor-1.svg", "humor-2.svg", "humor-3.svg", "humor-4.svg", "humor-5.svg", "humor-6.svg"];
+const FUNDOS_GERAIS_FRASE = ["vida", "reflexao", "motivacao", "esperanca", "gratidao", "bom-dia", "fe"];
+
+function hashFrase(valor) {
+  let hash = 2166136261;
+  const texto = String(valor || "");
+  for (let i = 0; i < texto.length; i += 1) {
+    hash ^= texto.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn) {
+  const chave = normalizarFn(categoriaNome || frase.categoria || "");
+  const semente = frase.id || frase.texto || chave;
+  if (chave === "humor") {
+    return "imagens/categorias/" + FUNDOS_HUMOR[hashFrase(semente) % FUNDOS_HUMOR.length];
+  }
+  const opcoes = FUNDOS_POR_CATEGORIA[chave] || FUNDOS_GERAIS_FRASE;
+  return "imagens/categorias/" + opcoes[hashFrase(semente) % opcoes.length] + ".png";
+}
+
 function imagemDaFrase(frase) {
-  const imagem = normalizarImagem(frase.imagem || imagensCategorias[categoria] || "");
-  if (imagem) return imagem;
-  return `https://picsum.photos/seed/${encodeURIComponent(frase.id || frase.texto || categoria)}/800/600`;
+  if (frase.imagem && String(frase.imagem).trim()) return normalizarImagem(frase.imagem);
+  return normalizarImagem(fundoVariadoDaFrase(frase, categoria, normalizar));
 }
 
 function caminhoFundoEditor(imagem = "") {
