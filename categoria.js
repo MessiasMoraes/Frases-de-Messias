@@ -168,23 +168,23 @@ function filtroVariadoDaFrase(frase) {
   return `filter:hue-rotate(${giro}deg) saturate(${saturacao}%) brightness(${brilho}%);`;
 }
 
-function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn) {
+function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn, indice = 0) {
   const chave = normalizarFn(categoriaNome || frase.categoria || "");
   const semente = frase.id || frase.texto || chave;
   if (chave === "humor") {
-    return "imagens/categorias/" + FUNDOS_HUMOR[hashFrase(semente) % FUNDOS_HUMOR.length];
+    return "imagens/categorias/" + FUNDOS_HUMOR[(hashFrase(semente) + indice * 5) % FUNDOS_HUMOR.length];
   }
   const tema = FUNDOS_POR_CATEGORIA[chave] || FUNDOS_GERAIS_FRASE;
   const opcoes = [...tema, ...TODOS_FUNDOS_FRASE.filter((f) => !tema.includes(f))];
-  return "imagens/categorias/" + opcoes[hashFrase(semente) % opcoes.length] + ".png";
+  return "imagens/categorias/" + opcoes[(hashFrase(semente) + indice * 5) % opcoes.length] + ".png";
 }
 
-function imagemDaFrase(frase) {
+function imagemDaFrase(frase, indice = 0) {
   const propria = String(frase.imagem || "").trim();
   // Imagem generica da categoria (ex.: humor.svg com a palavra HUMOR) nao conta
   // como imagem propria: a frase ganha um fundo variado, sem a palavra na arte.
   if (propria && !propria.includes("imagens/categorias/")) return normalizarImagem(propria);
-  return normalizarImagem(fundoVariadoDaFrase(frase, categoria, normalizar));
+  return normalizarImagem(fundoVariadoDaFrase(frase, categoria, normalizar, indice));
 }
 
 function caminhoFundoEditor(imagem = "") {
@@ -297,10 +297,10 @@ function renderizar(frases) {
     return;
   }
 
-  lista.innerHTML = resultado.map((frase) => {
+  lista.innerHTML = resultado.map((frase, indice) => {
     const texto = escaparHtml(frase.texto || "");
     const autor = escaparHtml(frase.autor || "Messias");
-    const imagemOriginal = imagemDaFrase(frase);
+    const imagemOriginal = imagemDaFrase(frase, indice);
     const imagem = escaparHtml(imagemOriginal);
     const linkImagem = escaparHtml(linkCriarImagem(frase, imagemOriginal, document.body?.dataset.categoria || frase.categoria));
     const linkVideo = escaparHtml(linkCriarVideo(frase, imagemOriginal, document.body?.dataset.categoria || frase.categoria));
