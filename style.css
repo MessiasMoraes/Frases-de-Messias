@@ -4082,3 +4082,12 @@ header::after{ content:none !important; display:none !important; }
 /* Assinatura menor nos cartões */
 .cardFrase > .conteudoFrase .autorFrase{ font-size:.78rem !important; margin-top:10px; }
 .cardFrase > .conteudoFrase .marca{ font-size:.58rem !important; margin-top:6px; }
+
+/* Frase do Dia legível no fundo azul-noite */
+.hero #fraseDia, .hero blockquote{
+  color:#fdf6e0 !important;
+  font-family:Georgia,'Times New Roman',serif;
+  font-style:italic;
+  text-shadow:0 2px 12px rgba(0,0,0,.55);
+}
+.hero p{ color:#f3e9cf !important; }
