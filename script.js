@@ -445,6 +445,53 @@ function mostrarStatusCarregandoBusca() {
     status.textContent = "Carregando frases… sua busca será aplicada automaticamente.";
 }
 
+// A página inicial carrega só o primeiro lote do banco; as frases das
+// categorias e coleções (Natal, Ano Novo etc.) vivem nos arquivos do site.
+// Ao buscar, o acervo completo entra na lista para a busca encontrar tudo.
+let acervoBuscaCarregado = false;
+let acervoBuscaCarregando = null;
+
+async function carregarAcervoCompletoParaBusca() {
+    if (acervoBuscaCarregado) return;
+    if (acervoBuscaCarregando) return acervoBuscaCarregando;
+    acervoBuscaCarregando = (async () => {
+        const arquivos = ["dados/frases-expansao-publica.json", "dados/colecoes-expansao.json"];
+        const conhecidos = new Set(frases.map(f => normalizarParaBusca(f.texto || "")));
+        for (const arquivo of arquivos) {
+            try {
+                const resposta = await fetch(arquivo);
+                if (!resposta.ok) continue;
+                const dados = await resposta.json();
+                let lista = Array.isArray(dados) ? dados : (dados.frases || []);
+                if (!Array.isArray(dados) && !dados.frases) {
+                    // Coleções: { "frases-de-paz": ["texto", ...], ... }
+                    lista = Object.entries(dados).flatMap(([colecao, textos]) =>
+                        (Array.isArray(textos) ? textos : []).map(texto => ({
+                            texto: typeof texto === "string" ? texto : texto.texto,
+                            categoria: colecao.replace(/^frases-de-/, "").replace(/-/g, " ")
+                        })));
+                }
+                lista.forEach(item => {
+                    const texto = String(item.texto || "").trim();
+                    if (!texto || conhecidos.has(normalizarParaBusca(texto))) return;
+                    conhecidos.add(normalizarParaBusca(texto));
+                    frases.push({
+                        id: item.id || `busca-${frases.length}`,
+                        texto,
+                        autor: item.autor || "Messias",
+                        categoria: item.categoria || item.colecao || "",
+                        imagem: item.imagem || ""
+                    });
+                });
+            } catch (erro) {
+                console.warn("Não foi possível carregar o acervo para a busca:", arquivo, erro);
+            }
+        }
+        acervoBuscaCarregado = true;
+    })();
+    return acervoBuscaCarregando;
+}
+
 function atualizarListaComFiltros() {
     const filtros = filtrosAtuais();
     if (!frasesCarregadas) {
@@ -452,6 +499,11 @@ function atualizarListaComFiltros() {
         return;
     }
     mostrarFrases(document.getElementById("listaFrases"), filtros);
+    if ((filtros.texto || filtros.autor) && !acervoBuscaCarregado) {
+        carregarAcervoCompletoParaBusca().then(() => {
+            mostrarFrases(document.getElementById("listaFrases"), filtrosAtuais());
+        });
+    }
 }
 
 function adicionarBotaoCarregarMais(lista) {
@@ -526,7 +578,7 @@ function mostrarFrases(lista, filtro = "") {
         return;
     }
 
-    resultado.forEach(f => criarCardFrase(f, lista));
+    resultado.slice(0, 80).forEach(f => criarCardFrase(f, lista));
 
     adicionarBotaoCarregarMais(lista);
 }
