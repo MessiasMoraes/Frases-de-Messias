@@ -583,8 +583,9 @@ function criarCardFrase(f, lista) {
     const alturaImg = window.innerWidth < 600 ? 300 : 600;
     const semente = f.id || "frase-padrao";
     
-    const imagem = normalizarUrlImagem((f.imagem && f.imagem.trim() !== "")
-        ? f.imagem
+    const imagemPropria = (f.imagem && f.imagem.trim() !== "" && !f.imagem.includes("imagens/categorias/")) ? f.imagem : "";
+    const imagem = normalizarUrlImagem(imagemPropria
+        ? imagemPropria
         : fundoVariadoDaFrase(f, f.categoria || "", normalizarCategoria));
     const linkImagem = linkCriarImagem(f, f.imagem || "");
     const linkVideo = linkCriarVideo(f, imagem);

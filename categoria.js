@@ -169,7 +169,10 @@ function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn) {
 }
 
 function imagemDaFrase(frase) {
-  if (frase.imagem && String(frase.imagem).trim()) return normalizarImagem(frase.imagem);
+  const propria = String(frase.imagem || "").trim();
+  // Imagem generica da categoria (ex.: humor.svg com a palavra HUMOR) nao conta
+  // como imagem propria: a frase ganha um fundo variado, sem a palavra na arte.
+  if (propria && !propria.includes("imagens/categorias/")) return normalizarImagem(propria);
   return normalizarImagem(fundoVariadoDaFrase(frase, categoria, normalizar));
 }
 
