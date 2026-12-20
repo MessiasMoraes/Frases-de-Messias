@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="titulo">
+  <title id="titulo">Fundo divertido de humor 6</title>
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d2105"/>
+      <stop offset="1" stop-color="#9a6214"/>
+    </linearGradient>
+    <radialGradient id="luz" cx="50%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#fundo)"/>
+  <rect width="1200" height="900" fill="url(#luz)"/>
+  <rect x="120" y="120" width="26" height="10" rx="5" fill="#ffd166" opacity=".75" transform="rotate(-35 120 120)"/><circle cx="260" cy="80" r="9" fill="#ffffff" opacity=".7"/><path d="M420 126 L424 136 L434 136 L426 143 L429 153 L420 146 L411 153 L414 143 L406 136 L416 136 Z" fill="#ff8fab" opacity=".8"/><rect x="780" y="90" width="26" height="10" rx="5" fill="#8ecae6" opacity=".75" transform="rotate(6 780 90)"/><circle cx="950" cy="150" r="9" fill="#b8f1cc" opacity=".7"/><path d="M1080 86 L1084 96 L1094 96 L1086 103 L1089 113 L1080 106 L1071 113 L1074 103 L1066 96 L1076 96 Z" fill="#ffd166" opacity=".8"/><rect x="90" y="300" width="26" height="10" rx="5" fill="#ffffff" opacity=".75" transform="rotate(-23 90 300)"/><circle cx="1110" cy="320" r="9" fill="#ff8fab" opacity=".7"/><path d="M150 686 L154 696 L164 696 L156 703 L159 713 L150 706 L141 713 L144 703 L136 696 L146 696 Z" fill="#8ecae6" opacity=".8"/><rect x="1050" y="690" width="26" height="10" rx="5" fill="#b8f1cc" opacity=".75" transform="rotate(18 1050 690)"/><circle cx="300" cy="800" r="9" fill="#ffd166" opacity=".7"/><path d="M900 796 L904 806 L914 806 L906 813 L909 823 L900 816 L891 823 L894 813 L886 806 L896 806 Z" fill="#ffffff" opacity=".8"/><rect x="600" y="70" width="26" height="10" rx="5" fill="#ff8fab" opacity=".75" transform="rotate(-11 600 70)"/><circle cx="70" cy="520" r="9" fill="#8ecae6" opacity=".7"/><path d="M1130 526 L1134 536 L1144 536 L1136 543 L1139 553 L1130 546 L1121 553 L1124 543 L1116 536 L1126 536 Z" fill="#b8f1cc" opacity=".8"/><rect x="480" y="830" width="26" height="10" rx="5" fill="#ffd166" opacity=".75" transform="rotate(30 480 830)"/><circle cx="720" cy="840" r="9" fill="#ffffff" opacity=".7"/>
+  <circle cx="600" cy="455" r="215" fill="#ffd166"/>
+  <circle cx="445" cy="495" r="34" fill="#ff8fab" opacity=".55"/>
+  <circle cx="755" cy="495" r="34" fill="#ff8fab" opacity=".55"/>
+  
+      <path d="M445 330q55-32 110-6M645 324q55-26 110 6" fill="none" stroke="#3d2b12" stroke-linecap="round" stroke-width="22"/>
+      <circle cx="500" cy="395" r="30" fill="#3d2b12"/>
+      <circle cx="700" cy="395" r="30" fill="#3d2b12"/>
+      <ellipse cx="600" cy="530" rx="62" ry="76" fill="#3d2b12"/>
+      <ellipse cx="600" cy="560" rx="36" ry="40" fill="#ff8fab"/>
+</svg>
