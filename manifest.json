@@ -7,9 +7,18 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#2563eb",
-  "categories": ["lifestyle", "entertainment"],
+  "theme_color": "#0045c7",
+  "categories": [
+    "lifestyle",
+    "entertainment"
+  ],
   "icons": [
+    {
+      "src": "imagens/logo-natal.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "imagens/1785461694182.png",
       "sizes": "192x192",
@@ -43,12 +52,22 @@
     {
       "name": "Ver Favoritos",
       "url": "favoritos.html",
-      "icons": [{ "src": "imagens/categorias/amor.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "imagens/categorias/amor.png",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "Contato",
       "url": "contato.html",
-      "icons": [{ "src": "imagens/categorias/amizade.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "imagens/categorias/amizade.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ]
 }
