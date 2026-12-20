@@ -4067,3 +4067,14 @@ footer{
     linear-gradient(180deg,#0a1730,#050b1c) !important;
   border-top:2px solid var(--premium-gold) !important;
 }
+
+/* VISUAL LUXO V3 — nome em ouro de verdade e sem selo antigo */
+.nome-site, .nome-site *, header h1, header h1 *{
+  background:linear-gradient(100deg,#b98a2f 0%,#f6e2a8 32%,#fff7dd 50%,#e9c877 68%,#a87c28 100%) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+}
+header::after{ content:none !important; display:none !important; }
+.marca-site{ border-bottom:2px solid transparent; border-image:linear-gradient(90deg,transparent,#d4a94e,#f0d48a,#d4a94e,transparent) 1; padding-bottom:14px; }
