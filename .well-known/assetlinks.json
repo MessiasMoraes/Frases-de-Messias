@@ -1,8 +1,18 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.messiasmoraes.frases",
-        "sha256_cert_fingerprints": ["4C:08:8D:60:7D:87:23:19:4C:05:76:92:48:63:95:39:E8:BE:66:2C:E0:C4:8F:8B:75:10:34:7C:3F:93:AC:1C"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.frasesdemessias",
+      "sha256_cert_fingerprints": ["1F:C7:E4:52:4C:D4:6A:DF:C4:A6:86:CD:AA:59:7E:60:33:52:A0:E7:DB:C2:31:36:6C:F4:1D:86:3D:48:C0:C1"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.messiasmoraes.frases",
+      "sha256_cert_fingerprints": ["4C:08:8D:60:7D:87:23:19:4C:05:76:92:48:63:95:39:E8:BE:66:2C:E0:C4:8F:8B:75:10:34:7C:3F:93:AC:1C"]
+    }
+  }
+]
