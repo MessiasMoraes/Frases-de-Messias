@@ -3942,3 +3942,128 @@ footer a{ color:var(--premium-gold-2) !important; }
   .cardFrase, .card-colecao, .btn-categoria{ transition:none; }
   .cardFrase:hover, .card-colecao:hover, .btn-categoria:hover{ transform:none; }
 }
+
+/* ============================================================
+   VISUAL LUXO V2 — cabeçalho exclusivo e acabamento de joalheria
+   Preto-azulado, ouro em degradê, filetes e brilho de vidro.
+   ============================================================ */
+body{
+  background:
+    radial-gradient(1200px 560px at 50% -180px, rgba(212,169,78,.28), transparent 62%),
+    radial-gradient(800px 460px at -10% 320px, rgba(18,38,77,.16), transparent 60%),
+    radial-gradient(800px 460px at 110% 620px, rgba(212,169,78,.14), transparent 60%),
+    linear-gradient(180deg,#fdf9ee 0%,#f7efdb 360px,#efe3c8 100%) !important;
+}
+header{
+  position:relative;
+  background:
+    radial-gradient(720px 300px at 50% -60px, rgba(240,212,138,.30), transparent 65%),
+    radial-gradient(420px 220px at 8% 110%, rgba(212,169,78,.18), transparent 60%),
+    radial-gradient(420px 220px at 92% 110%, rgba(212,169,78,.18), transparent 60%),
+    linear-gradient(160deg,#050b1c 0%,#0a1730 46%,#16295a 78%,#0a1730 100%) !important;
+  border-bottom:none !important;
+  box-shadow:0 22px 55px rgba(5,11,28,.5), inset 0 -1px 0 rgba(240,212,138,.55);
+  padding-bottom:26px;
+}
+header::before{
+  content:"✦ ✦ ✦";
+  display:block;
+  text-align:center;
+  color:rgba(240,212,138,.85);
+  letter-spacing:1.4em;
+  font-size:.72rem;
+  padding:14px 0 2px;
+  text-indent:1.4em;
+}
+header::after{
+  content:"";
+  display:block;
+  height:14px;
+  margin:18px auto 0;
+  width:min(560px,86%);
+  background:
+    linear-gradient(90deg,transparent,var(--premium-gold) 18%,var(--premium-gold-2) 50%,var(--premium-gold) 82%,transparent) center/100% 2px no-repeat;
+  position:relative;
+}
+.nome-site, header h1{
+  font-family:Georgia,'Playfair Display','Times New Roman',serif !important;
+  background:linear-gradient(100deg,#b98a2f 0%,#f6e2a8 32%,#fff7dd 50%,#e9c877 68%,#a87c28 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent !important;
+  filter:drop-shadow(0 3px 14px rgba(0,0,0,.55));
+  letter-spacing:.015em;
+}
+.nome-site-de{ -webkit-text-fill-color:transparent; }
+header p, header .slogan, header .subtitulo{
+  color:rgba(246,226,168,.92) !important;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+  font-size:.78rem !important;
+}
+nav.menu-principal a, header nav a{
+  border-radius:999px !important;
+  border:1px solid rgba(240,212,138,.38) !important;
+  background:rgba(255,255,255,.06) !important;
+  color:#f3e9cf !important;
+  backdrop-filter:blur(8px);
+  padding:9px 16px !important;
+  transition:all .25s ease;
+}
+nav.menu-principal a:hover, header nav a:hover{
+  background:linear-gradient(100deg,#b98a2f,#e9c877) !important;
+  color:#0a1730 !important;
+  transform:translateY(-2px);
+}
+.hero{
+  background:
+    radial-gradient(640px 300px at 50% -80px, rgba(240,212,138,.35), transparent 65%),
+    linear-gradient(150deg,#0a1730,#16295a 60%,#0a1730) !important;
+  color:#f7efdb !important;
+  border:1px solid rgba(240,212,138,.55) !important;
+  box-shadow:0 28px 65px rgba(5,11,28,.38), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.hero h2{
+  background:linear-gradient(100deg,#e9c877,#fff7dd 50%,#d4a94e);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.cardFrase{
+  border:1px solid rgba(212,169,78,.5) !important;
+  box-shadow:0 22px 55px rgba(10,23,48,.2),0 6px 18px rgba(10,23,48,.12), inset 0 0 0 1px rgba(255,255,255,.5) !important;
+}
+.cardFrase > .conteudoFrase{
+  box-shadow:inset 0 0 0 1px rgba(240,212,138,.35), inset 0 -70px 90px rgba(5,11,28,.55);
+}
+.cardFrase .botoes button, .cardFrase .botoes a{
+  background:linear-gradient(150deg,#16295a,#0a1730) !important;
+  color:#f3e9cf !important;
+  border:1px solid rgba(240,212,138,.4) !important;
+}
+.cardFrase .botoes .btn-criar-imagem{
+  background:linear-gradient(100deg,#b98a2f,#e9c877) !important;
+  color:#0a1730 !important;
+}
+.cardFrase .botoes .btn-criar-video{
+  background:linear-gradient(120deg,#5c1220,#8a1f33) !important;
+  color:#ffe9ec !important;
+}
+.btn-categoria{
+  background:linear-gradient(160deg,#fffdf7,#f3e9cf) !important;
+  color:#0a1730 !important;
+  border:1px solid rgba(212,169,78,.65) !important;
+  font-weight:700;
+}
+.card-colecao{
+  background:linear-gradient(160deg,#fffdf7,#f7efdb) !important;
+  border:1px solid rgba(212,169,78,.55) !important;
+}
+h2, h3{ letter-spacing:.01em; }
+footer{
+  background:
+    radial-gradient(700px 260px at 50% -60px, rgba(240,212,138,.22), transparent 65%),
+    linear-gradient(180deg,#0a1730,#050b1c) !important;
+  border-top:2px solid var(--premium-gold) !important;
+}
