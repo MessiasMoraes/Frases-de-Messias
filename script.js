@@ -552,7 +552,8 @@ const FUNDOS_POR_CATEGORIA = {
   "reisado": ["familia", "fe", "amizade", "gratidao", "vida"]
 };
 const FUNDOS_HUMOR = ["humor-1.svg", "humor-2.svg", "humor-3.svg", "humor-4.svg", "humor-5.svg", "humor-6.svg"];
-const FUNDOS_GERAIS_FRASE = ["vida", "reflexao", "motivacao", "esperanca", "gratidao", "bom-dia", "fe"];
+const FUNDOS_GERAIS_FRASE = ["vida", "reflexao", "motivacao", "esperanca", "gratidao", "bom-dia", "fe", "amor", "familia", "amizade", "boa-noite", "sucesso"];
+const TODOS_FUNDOS_FRASE = ["fe", "motivacao", "esperanca", "gratidao", "amizade", "amor", "reflexao", "bom-dia", "familia", "boa-noite", "sucesso", "vida"];
 
 function hashFrase(valor) {
   let hash = 2166136261;
@@ -564,13 +565,23 @@ function hashFrase(valor) {
   return hash >>> 0;
 }
 
+function filtroVariadoDaFrase(frase) {
+  // Cada frase ganha um tom proprio: mesmo fundo nunca parece igual.
+  const h = hashFrase(frase.id || frase.texto || "");
+  const giro = (h % 61) - 30;
+  const saturacao = 92 + (h % 29);
+  const brilho = 94 + (h % 13);
+  return `filter:hue-rotate(${giro}deg) saturate(${saturacao}%) brightness(${brilho}%);`;
+}
+
 function fundoVariadoDaFrase(frase, categoriaNome, normalizarFn) {
   const chave = normalizarFn(categoriaNome || frase.categoria || "");
   const semente = frase.id || frase.texto || chave;
   if (chave === "humor") {
     return "imagens/categorias/" + FUNDOS_HUMOR[hashFrase(semente) % FUNDOS_HUMOR.length];
   }
-  const opcoes = FUNDOS_POR_CATEGORIA[chave] || FUNDOS_GERAIS_FRASE;
+  const tema = FUNDOS_POR_CATEGORIA[chave] || FUNDOS_GERAIS_FRASE;
+  const opcoes = [...tema, ...TODOS_FUNDOS_FRASE.filter((f) => !tema.includes(f))];
   return "imagens/categorias/" + opcoes[hashFrase(semente) % opcoes.length] + ".png";
 }
 
@@ -600,7 +611,7 @@ function criarCardFrase(f, lista) {
             <div class="marca">Frases de Messias</div>
         </div>
         <div class="imagemFrase">
-            <img src="${imagem}" alt="Imagem da frase de Messias" loading="lazy">
+            <img src="${imagem}" alt="Imagem da frase de Messias" loading="lazy" style="${filtroVariadoDaFrase(f)}">
         </div>
         <div class="botoes">
             <button onclick="curtir('${f.id}')">❤️ Curtir</button>
