@@ -39,9 +39,32 @@
     ".fim-de-ano-banner .fim-de-ano-botoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}",
     ".fim-de-ano-banner a{display:inline-block;padding:11px 18px;border-radius:999px;background:#f4c96b;color:#071936;font-weight:700;text-decoration:none}",
     ".fim-de-ano-banner a.secundario{background:transparent;color:#fff;border:2px solid #f4c96b}",
-    "@media (prefers-reduced-motion: reduce){.fim-de-ano-luzes i{animation:none}}"
+    ".fim-de-ano-faixa{overflow:hidden;background:linear-gradient(90deg,#8f2438,#b93645,#17634e,#8f2438);border-bottom:2px solid #f4c96b;padding:7px 0}",
+    ".fim-de-ano-ano-novo .fim-de-ano-faixa{background:linear-gradient(90deg,#071936,#103b72,#8a6a1f,#071936)}",
+    ".fim-de-ano-faixa-trilho{display:inline-flex;white-space:nowrap;animation:fimDeAnoFaixa 22s linear infinite;will-change:transform}",
+    ".fim-de-ano-faixa-trilho span{font-weight:800;font-size:1.05rem;letter-spacing:.06em;color:#fffaf0;text-shadow:0 1px 6px rgba(0,0,0,.45);padding-right:14px}",
+    ".fim-de-ano-faixa-trilho b{color:#f4c96b}",
+    "@keyframes fimDeAnoFaixa{from{transform:translateX(0)}to{transform:translateX(-50%)}}",
+    "@media (prefers-reduced-motion: reduce){.fim-de-ano-luzes i{animation:none}.fim-de-ano-faixa-trilho{animation:none}}"
   ].join("\n");
   document.head.appendChild(estilo);
+
+
+  // Faixa animada "Feliz Natal" passando no topo do cabecalho
+  var cabecalhoFaixa = document.querySelector("header");
+  if (cabecalhoFaixa) {
+    var faixa = document.createElement("div");
+    faixa.className = "fim-de-ano-faixa";
+    faixa.setAttribute("aria-hidden", "true");
+    var saudacao = tema === "natal"
+      ? "<span>🎄 <b>Feliz Natal</b> 🎅</span><span>✨ <b>Feliz Natal</b> 🎄</span><span>🎁 <b>Feliz Natal</b> ✨</span><span>⭐ <b>Feliz Natal</b> 🎅</span>"
+      : "<span>🎆 <b>Feliz Ano Novo</b> ✨</span><span>🥂 <b>Feliz Ano Novo</b> 🎆</span><span>⭐ <b>Feliz Ano Novo</b> 🎇</span><span>✨ <b>Feliz Ano Novo</b> 🥂</span>";
+    var trilho = document.createElement("div");
+    trilho.className = "fim-de-ano-faixa-trilho";
+    trilho.innerHTML = saudacao + saudacao + saudacao + saudacao;
+    faixa.appendChild(trilho);
+    cabecalhoFaixa.insertBefore(faixa, cabecalhoFaixa.firstChild);
+  }
 
   // Luzinhas no topo
   var luzes = document.createElement("div");
