@@ -294,8 +294,8 @@
     img.className = "figurinha-messias";
     img.src = "imagens/figurinha-messias.svg";
     img.alt = "Figurinha animada do Messias";
-    img.style.cssText = "width:64px;height:64px;vertical-align:middle;margin-right:10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));";
-    marca.insertBefore(img, marca.firstChild);
+    img.style.cssText = "display:block;width:72px;height:72px;margin:6px auto 0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));";
+    marca.appendChild(img);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", colocarFigurinha);
   else colocarFigurinha();
