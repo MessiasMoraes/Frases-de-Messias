@@ -283,3 +283,20 @@
     setTimeout(function () { responder(texto); }, 350);
   });
 })();
+
+// Figurinha animada do Messias no cabeçalho, ao lado do nome do site.
+(function () {
+  function colocarFigurinha() {
+    if (document.querySelector(".figurinha-messias")) return;
+    var marca = document.querySelector(".marca-site-link") || document.querySelector("header .marca-site") || document.querySelector("header h1");
+    if (!marca) return;
+    var img = document.createElement("img");
+    img.className = "figurinha-messias";
+    img.src = "imagens/figurinha-messias.svg";
+    img.alt = "Figurinha animada do Messias";
+    img.style.cssText = "display:block;width:72px;height:72px;margin:6px auto 0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));";
+    marca.appendChild(img);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", colocarFigurinha);
+  else colocarFigurinha();
+})();
