@@ -105,14 +105,8 @@
 
   var recipientePagina = document.getElementById("assistentePagina");
   var botao = null;
-  if (!recipientePagina) {
-    botao = document.createElement("a");
-    botao.id = "assistenteBotao";
-    botao.href = "assistente.html";
-    botao.textContent = "💬 Precisa de uma frase?";
-    botao.setAttribute("aria-label", "Abrir a página do assistente do Frases de Messias");
-    document.body.appendChild(botao);
-  }
+  // O assistente fica no menu do site; no lugar do botão flutuante
+  // entra a figurinha animada do Messias (abaixo, neste arquivo).
 
   var janela = document.createElement("section");
   janela.id = "assistenteJanela";
@@ -288,14 +282,19 @@
 (function () {
   function colocarFigurinha() {
     if (document.querySelector(".figurinha-messias")) return;
-    var marca = document.querySelector("header .marca-site") || document.querySelector(".marca-site-link") || document.querySelector("header h1");
-    if (!marca) return;
+    var nav = document.querySelector("header nav");
+    if (nav && !nav.querySelector('a[href="assistente.html"]')) {
+      var linkAssistente = document.createElement("a");
+      linkAssistente.href = "assistente.html";
+      linkAssistente.textContent = "💬 Assistente";
+      nav.appendChild(linkAssistente);
+    }
     var img = document.createElement("img");
     img.className = "figurinha-messias";
     img.src = "imagens/figurinha-messias.svg";
     img.alt = "Figurinha animada do Messias";
-    img.style.cssText = "display:block;width:76px;height:76px;margin:8px auto 2px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));";
-    marca.insertAdjacentElement("afterend", img);
+    img.style.cssText = "position:fixed;right:14px;bottom:82px;width:86px;height:86px;z-index:9999;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));";
+    document.body.appendChild(img);
     img.style.cursor = "pointer";
     img.title = "Toque para uma surpresa";
     img.addEventListener("click", function () {
