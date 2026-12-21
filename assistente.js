@@ -299,14 +299,35 @@
     img.style.cursor = "pointer";
     img.title = "Toque para uma surpresa";
     img.addEventListener("click", function () {
+      var agora = new Date();
+      var mes = agora.getMonth() + 1;
+      var dia = agora.getDate();
+      var hora = agora.getHours();
+      var saudacao, emojis;
+      if (mes === 12 && dia <= 25) {
+        saudacao = "🎄 Feliz Natal! 🎅";
+        emojis = ["✨", "⭐", "❄️", "🎄"];
+      } else if ((mes === 12 && dia >= 26) || (mes === 1 && dia <= 6)) {
+        saudacao = "🎆 Feliz Ano Novo! ✨";
+        emojis = ["✨", "⭐", "🎆", "🥂"];
+      } else if (hora < 12) {
+        saudacao = "☀️ Bom dia! Que Deus abençoe seu dia! 🙏";
+        emojis = ["✨", "⭐", "☀️", "🙏"];
+      } else if (hora < 18) {
+        saudacao = "🌤️ Boa tarde! Que Deus abençoe seu dia! 🙏";
+        emojis = ["✨", "⭐", "🌤️", "🙏"];
+      } else {
+        saudacao = "🌙 Boa noite! Que Deus abençoe seu descanso! 🙏";
+        emojis = ["✨", "⭐", "🌙", "🙏"];
+      }
       var balao = document.createElement("div");
-      balao.textContent = "🎄 Feliz Natal! 🎅";
-      balao.style.cssText = "position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);background:linear-gradient(135deg,#8f1d2c,#14532d);color:#fdf6e0;font:700 30px Georgia,serif;padding:18px 30px;border:2px solid #d4a94e;border-radius:999px;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:99999;opacity:0;transition:all .35s ease;pointer-events:none;text-align:center;";
+      balao.textContent = saudacao;
+      balao.style.cssText = "position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);background:linear-gradient(135deg,#8f1d2c,#14532d);color:#fdf6e0;font:700 30px Georgia,serif;padding:18px 30px;border:2px solid #d4a94e;border-radius:999px;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:99999;opacity:0;transition:all .35s ease;pointer-events:none;text-align:center;max-width:86vw;";
       document.body.appendChild(balao);
       requestAnimationFrame(function () { balao.style.opacity = "1"; balao.style.transform = "translate(-50%,-50%) scale(1)"; });
       for (var i = 0; i < 36; i++) {
         var estrela = document.createElement("div");
-        estrela.textContent = ["✨", "⭐", "❄️", "🎄"][i % 4];
+        estrela.textContent = emojis[i % 4];
         var angulo = Math.random() * Math.PI * 2;
         var distancia = 90 + Math.random() * 190;
         estrela.style.cssText = "position:fixed;left:50%;top:32%;font-size:" + (16 + Math.random() * 18) + "px;z-index:99999;pointer-events:none;transition:all 1.4s ease-out;opacity:1;";
@@ -320,7 +341,7 @@
         })(estrela, Math.cos(angulo) * distancia, Math.sin(angulo) * distancia + 60);
       }
       try {
-        var fala = new SpeechSynthesisUtterance("Feliz Natal!");
+        var fala = new SpeechSynthesisUtterance(saudacao.replace(/[^\p{L}\p{N} !.,]/gu, "").trim());
         fala.lang = "pt-BR";
         fala.pitch = 0.75;
         fala.rate = 0.92;
