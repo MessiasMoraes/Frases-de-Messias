@@ -322,6 +322,11 @@
       try {
         var fala = new SpeechSynthesisUtterance("Feliz Natal!");
         fala.lang = "pt-BR";
+        fala.pitch = 0.75;
+        fala.rate = 0.92;
+        var vozes = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf("pt") === 0; });
+        var masculina = vozes.find(function (v) { return /male|masculin|daniel|ricardo|felipe|thiago|lucas|paulo|carlos|jo[aã]o|antonio|antônio/i.test(v.name) && !/female|feminin/i.test(v.name); });
+        if (masculina) fala.voice = masculina;
         speechSynthesis.speak(fala);
       } catch (e) {}
       setTimeout(function () {
