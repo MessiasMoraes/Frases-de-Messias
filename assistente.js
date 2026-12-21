@@ -288,14 +288,14 @@
 (function () {
   function colocarFigurinha() {
     if (document.querySelector(".figurinha-messias")) return;
-    var marca = document.querySelector(".marca-site-link") || document.querySelector("header .marca-site") || document.querySelector("header h1");
+    var marca = document.querySelector("header .marca-site") || document.querySelector(".marca-site-link") || document.querySelector("header h1");
     if (!marca) return;
     var img = document.createElement("img");
     img.className = "figurinha-messias";
     img.src = "imagens/figurinha-messias.svg";
     img.alt = "Figurinha animada do Messias";
-    img.style.cssText = "display:block;width:72px;height:72px;margin:6px auto 0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));";
-    marca.appendChild(img);
+    img.style.cssText = "display:block;width:76px;height:76px;margin:8px auto 2px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));";
+    marca.insertAdjacentElement("afterend", img);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", colocarFigurinha);
   else colocarFigurinha();
