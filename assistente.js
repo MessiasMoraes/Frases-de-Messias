@@ -291,7 +291,7 @@
     }
     var img = document.createElement("img");
     img.className = "figurinha-messias";
-    img.src = "imagens/figurinha-messias.svg";
+    img.src = "imagens/figurinha-messias.svg?v=bonequinho-joinha";
     img.alt = "Figurinha animada do Messias";
     img.style.cssText = "position:fixed;right:14px;bottom:82px;width:86px;height:86px;z-index:9999;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));";
     document.body.appendChild(img);
