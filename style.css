@@ -4091,3 +4091,70 @@ header::after{ content:none !important; display:none !important; }
   text-shadow:0 2px 12px rgba(0,0,0,.55);
 }
 .hero p{ color:#f3e9cf !important; }
+
+/* ============================================================
+   CABEÇALHO COMPACTO MOBILE V1 — busca menor ao lado do Menu
+   e menos espaço vertical no celular (pedido do Messias).
+   Só layout: ids e handlers das buscas intactos.
+   ============================================================ */
+@media (max-width: 600px) {
+  header {
+    padding: 10px 12px 14px;
+  }
+  header::before {
+    padding: 4px 0 0;
+    font-size: .6rem;
+  }
+  header .container {
+    gap: 8px;
+  }
+  header .container:has(> .filtros-pesquisa) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 8px;
+    row-gap: 8px;
+    padding: 0;
+  }
+  .marca-site {
+    grid-column: 1 / -1;
+    margin-bottom: 2px;
+    padding-bottom: 8px;
+  }
+  .nome-site {
+    font-size: clamp(1.65rem, 8vw, 2.1rem);
+    padding: 2px 0 7px;
+  }
+  .filtros-pesquisa {
+    grid-column: 1;
+    grid-template-columns: 1fr;
+    gap: 7px;
+    width: 100%;
+  }
+  #pesquisa,
+  #pesquisaAutor {
+    min-height: 42px;
+    padding: 9px 14px 9px 18px !important;
+  }
+  #pesquisa::placeholder,
+  #pesquisaAutor::placeholder {
+    font-size: .92rem;
+  }
+  nav.menu-principal {
+    grid-column: 2;
+    min-height: 0;
+    margin: 0;
+  }
+  nav.menu-principal > .menu-principal-gatilho {
+    min-height: 42px;
+    padding: 4px 12px;
+    font-size: 1.4rem;
+  }
+  nav.menu-principal.menu-principal-aberto {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
+  .status-pesquisa {
+    grid-column: 1 / -1;
+  }
+}
