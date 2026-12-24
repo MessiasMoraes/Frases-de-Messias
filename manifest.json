@@ -6,15 +6,36 @@
   "start_url": "index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
-  "categories": ["lifestyle", "entertainment"],
+  "background_color": "#080e43",
+  "theme_color": "#080e43",
+  "categories": [
+    "lifestyle",
+    "entertainment"
+  ],
   "icons": [
+    {
+      "src": "imagens/icone-app.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "imagens/icone-app.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "imagens/icone-app-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
     {
       "src": "imagens/1785461694182.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "imagens/1785461694182.png",
@@ -43,12 +64,22 @@
     {
       "name": "Ver Favoritos",
       "url": "favoritos.html",
-      "icons": [{ "src": "imagens/categorias/amor.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "imagens/categorias/amor.png",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "Contato",
       "url": "contato.html",
-      "icons": [{ "src": "imagens/categorias/amizade.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "imagens/categorias/amizade.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ]
 }
