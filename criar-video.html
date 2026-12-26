@@ -8,7 +8,7 @@
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://frasesdemessias.com.br/criar-video.html">
   <link rel="stylesheet" href="./style.css?v=20261218-baixar-organizado-v1">
-  <link rel="stylesheet" href="./criar-video.css?v=20261226-fundos-video-v1">
+  <link rel="stylesheet" href="./criar-video.css?v=20261226-buscar-videos-v1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
@@ -159,6 +159,13 @@
               <label class="sr-only" for="fundoClima">Clima</label><select id="fundoClima"><option value="todos">Todos os climas</option><option value="inspirador">Inspirador</option><option value="acolhedor">Acolhedor</option><option value="sereno">Sereno</option><option value="vibrante">Vibrante</option><option value="celebracao">Celebração</option></select>
               <span id="fundoGaleriaStatus">Fundos locais e prontos para usar</span>
             </div>
+            <div class="video-busca-online">
+              <label for="buscaVideoOnline">🎬 Buscar vídeo sem frase na internet</label>
+              <div class="video-busca-linha"><input id="buscaVideoOnline" type="search" placeholder="Ex.: amanhecer, mar, nuvens, flores..." autocomplete="off"><button type="button" id="buscarVideoOnlineBtn">Buscar</button></div>
+              <div class="video-busca-chips"><button type="button" data-busca-video="sunrise">Amanhecer</button><button type="button" data-busca-video="ocean waves">Mar</button><button type="button" data-busca-video="clouds sky">Nuvens</button><button type="button" data-busca-video="flowers">Flores</button><button type="button" data-busca-video="waterfall">Cachoeira</button><button type="button" data-busca-video="stars night">Estrelas</button></div>
+              <p id="buscaVideoStatus" class="video-busca-status">Vídeos gratuitos do Pixabay e do Wikimedia Commons, sem frase: toque num resultado e edite sua frase por cima.</p>
+              <div class="video-fundos-grid video-busca-grid" id="buscaVideoResultados" aria-live="polite"></div>
+            </div>
             <div class="video-fundos-grid" id="videoFundosGaleria" aria-live="polite"></div>
           </section>
 
@@ -201,7 +208,7 @@
 
   <footer><p>© 2026 Frases de Messias | Criado por <a href="sobre.html#criador-titulo" rel="author">Messias Augusto</a></p><p><a href="index.html">Voltar às frases</a> | <a href="criar-imagem.html">Criar imagem</a> | <a href="comunidade.html">Rede Social</a></p></footer>
   <button id="temaBtn" type="button">Modo Escuro</button>
-  <script type="module" src="./criar-video.js?v=20261226-fundos-video-v1"></script>
+  <script type="module" src="./criar-video.js?v=20261226-buscar-videos-v1"></script>
   <script type="module" src="./convites-canais.js?v=20261106-clean-menu-v1"></script>
   <script src="fim-de-ano.js?v=20261218-fim-de-ano-v1" defer></script>
   <script src="assistente.js?v=20261225-boas-vindas-v1" defer></script>
