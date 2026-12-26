@@ -84,3 +84,21 @@
 .pagina-criador-video.dark .video-ouvir-voz{background:#132b45;color:#b9d4ff;border-color:#38527c}
 
 .video-fundo-badge{position:absolute;top:6px;right:6px;padding:3px 6px;border-radius:999px;background:rgba(7,24,39,.82);color:#ffd98a;font:800 .52rem Manrope,Arial;font-style:normal;letter-spacing:.02em}
+
+/* BUSCA DE VÍDEO SEM FRASE V1 */
+.video-busca-online{margin:4px 0 16px;padding:14px;border:1px solid #dbe7f1;border-radius:14px;background:linear-gradient(145deg,#f8fbff,#eef5fc)}
+.video-busca-online label{display:block;margin-bottom:9px;color:#102a43;font:800 .8rem Manrope,Arial}
+.video-busca-linha{display:flex;gap:8px}
+.video-busca-linha input{flex:1;min-width:0;min-height:44px;border:1px solid #cbdaf2;border-radius:10px;padding:10px 12px;background:#fff;color:#28445c;font:600 .82rem Manrope,Arial}
+.video-busca-linha button{min-height:44px;border:0;border-radius:10px;padding:10px 18px;background:#1769e8;color:#fff;font:800 .82rem Manrope,Arial;cursor:pointer}
+.video-busca-linha button:disabled{opacity:.55;cursor:wait}
+.video-busca-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.video-busca-chips button{border:1px solid #b9cbe7;border-radius:999px;padding:6px 11px;background:#fff;color:#1457b9;font:800 .68rem Manrope,Arial;cursor:pointer}
+.video-busca-status{margin:10px 2px 0;color:#587089;font-size:.72rem;font-weight:700;line-height:1.45}
+.video-busca-grid{margin-top:12px}
+.video-busca-grid:empty{margin-top:0}
+.pagina-criador-video.dark .video-busca-online{background:#10243b;border-color:#294967}
+.pagina-criador-video.dark .video-busca-online label{color:#e8f2ff}
+.pagina-criador-video.dark .video-busca-linha input{background:#132b45;color:#e8f2ff;border-color:#365775}
+.pagina-criador-video.dark .video-busca-chips button{background:#132b45;color:#b9d4ff;border-color:#38527c}
+.pagina-criador-video.dark .video-busca-status{color:#b9c9e4}

@@ -1423,7 +1423,128 @@ function aplicarPresetPro(nome) {
   if (sombra) sombra.value = Math.round(sombraAtual * 100);
   if (textoEstilo) textoEstilo.value = textoEstiloAtual;
   if (saidaTexto) saidaTexto.value = saidaAtual;
-  document.querySelectorAll("[data-pro-preset]").forEach((item) => item.classList.toggle("is-active", item.dataset.proPreset === nome));
+  
+// BUSCA DE VÍDEO SEM FRASE — Pixabay via proxy (chave no servidor) com
+// reserva Wikimedia Commons sem chave, direto do navegador.
+const buscaVideoInput = document.getElementById("buscaVideoOnline");
+const buscaVideoBtn = document.getElementById("buscarVideoOnlineBtn");
+const buscaVideoStatus = document.getElementById("buscaVideoStatus");
+const buscaVideoResultados = document.getElementById("buscaVideoResultados");
+const API_VIDEOS_BASE = window.location.hostname.endsWith(".vercel.app") ? window.location.origin : "https://frasesdemessiascombr.vercel.app";
+
+function escaparHtml(texto) {
+  return String(texto || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function buscarVideosPixabay(termo) {
+  const resposta = await fetch(`${API_VIDEOS_BASE}/api/buscar-videos?q=${encodeURIComponent(termo)}`);
+  const dados = await resposta.json().catch(() => ({}));
+  if (resposta.status === 503 && dados.semChave) return null; // usa a reserva
+  if (!resposta.ok) throw new Error(dados.error || "A busca não respondeu agora.");
+  return dados.videos || [];
+}
+
+async function buscarVideosWikimedia(termo) {
+  const params = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", origin: "*",
+    generator: "search", gsrnamespace: "6", gsrlimit: "24",
+    gsrsearch: `filetype:video ${termo}`,
+    prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "400",
+    iiextmetadatafilter: "LicenseShortName|Artist"
+  });
+  const resposta = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
+  if (!resposta.ok) throw new Error("A busca não respondeu agora.");
+  const dados = await resposta.json();
+  const paginas = dados.query?.pages || [];
+  return paginas.map((pagina) => {
+    const info = pagina.imageinfo?.[0] || {};
+    const meta = info.extmetadata || {};
+    const licenca = meta.LicenseShortName?.value || "";
+    const autor = (meta.Artist?.value || "").replace(/<[^>]*>/g, "").trim();
+    return {
+      id: pagina.pageid,
+      titulo: (pagina.title || "Vídeo sem frase").replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, ""),
+      miniatura: info.thumburl || "",
+      url: info.url || "",
+      largura: info.width || 0,
+      altura: info.height || 0,
+      tamanho: info.size || 0,
+      mime: info.mime || "",
+      autor,
+      licenca,
+      pagina: info.descriptionurl || "",
+      fonte: "Wikimedia Commons"
+    };
+  }).filter((v) => v.url
+    && /video\/(webm|mp4)/.test(v.mime)
+    && v.tamanho > 0 && v.tamanho <= 45 * 1024 * 1024
+    && !/NC|ND/i.test(v.licenca)
+    && v.largura >= 480)
+    .slice(0, 12);
+}
+
+function renderizarResultadosVideo(videos, fonte) {
+  buscaVideoResultados.replaceChildren();
+  videos.forEach((video) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "video-fundo-card";
+    const credito = [video.autor, video.licenca].filter(Boolean).join(" · ");
+    button.innerHTML = `${video.miniatura ? `<img src="${escaparHtml(video.miniatura)}" alt="" loading="lazy">` : '<span class="video-fundo-gradient" aria-hidden="true"></span>'}<em class="video-fundo-badge">▶ ${escaparHtml(video.fonte)}</em><span>${escaparHtml(video.titulo)}</span><small>${escaparHtml(credito || "grátis · edite sua frase")}</small>`;
+    button.addEventListener("click", () => aplicarVideoOnline(video, button));
+    buscaVideoResultados.appendChild(button);
+  });
+  buscaVideoStatus.textContent = videos.length
+    ? `${videos.length} vídeos sem frase do ${fonte}. Toque num deles para usar como fundo e editar sua frase por cima.`
+    : "Nenhum vídeo encontrado para essa busca. Tente outra palavra, como mar, nuvens ou flores — os fundos animados abaixo continuam disponíveis.";
+}
+
+async function buscarVideosOnline(termoBruto) {
+  const termo = textoLimpo(termoBruto ?? buscaVideoInput?.value, 80);
+  if (!termo) { buscaVideoStatus.textContent = "Digite o que você procura, como amanhecer, mar ou nuvens."; return; }
+  buscaVideoBtn.disabled = true;
+  buscaVideoStatus.textContent = `Buscando vídeos de “${termo}”...`;
+  try {
+    let videos = await buscarVideosPixabay(termo);
+    let fonte = "Pixabay";
+    if (videos === null) {
+      videos = await buscarVideosWikimedia(termo);
+      fonte = "Wikimedia Commons";
+    }
+    renderizarResultadosVideo(videos, fonte);
+  } catch (erro) {
+    buscaVideoResultados.replaceChildren();
+    buscaVideoStatus.textContent = `${erro.message || "Não foi possível buscar agora."} Os fundos animados abaixo continuam disponíveis.`;
+  } finally {
+    buscaVideoBtn.disabled = false;
+  }
+}
+
+async function aplicarVideoOnline(video, button) {
+  try {
+    setStatus(`Carregando o vídeo “${video.titulo}”...`);
+    // Passa pelo proxy para o canvas ficar limpo e a exportação funcionar.
+    const resposta = await fetch(`${API_VIDEOS_BASE}/api/buscar-videos?arquivo=${encodeURIComponent(video.url)}`);
+    if (!resposta.ok) throw new Error("proxy");
+    const blob = await resposta.blob();
+    const arquivo = new File([blob], "fundo-video.mp4", { type: blob.type || "video/mp4" });
+    await carregarFundo(arquivo);
+    document.getElementById("videoFundoNome").textContent = `${video.titulo} (${video.fonte}${video.autor ? ` · ${video.autor}` : ""})`;
+    document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.toggle("is-active", card === button));
+    setStatus(`Vídeo sem frase do ${video.fonte} aplicado${video.autor ? ` (autor: ${video.autor}${video.licenca ? `, ${video.licenca}` : ""})` : ""}. Edite a frase por cima e exporte.`);
+  } catch (_) {
+    setStatus("Não foi possível carregar este vídeo agora. Tente outro resultado ou um fundo animado abaixo.", true);
+  }
+}
+
+buscaVideoBtn?.addEventListener("click", () => buscarVideosOnline());
+buscaVideoInput?.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); buscarVideosOnline(); } });
+document.querySelectorAll("[data-busca-video]").forEach((chip) => chip.addEventListener("click", () => {
+  if (buscaVideoInput) buscaVideoInput.value = chip.textContent.trim();
+  buscarVideosOnline(chip.dataset.buscaVideo);
+}));
+
+document.querySelectorAll("[data-pro-preset]").forEach((item) => item.classList.toggle("is-active", item.dataset.proPreset === nome));
   atualizarPrevia();
   setStatus(`Preset ${nome === "cafe" ? "Café editorial" : nome === "fe" ? "Fé serena" : nome === "cinema" ? "Cinema dourado" : "Neon moderno"} aplicado.`);
 }
