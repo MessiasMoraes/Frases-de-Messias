@@ -372,3 +372,68 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", colocarFigurinha);
   else colocarFigurinha();
 })();
+
+// Boas-vindas: reconhece quem volta ao site (guardado só no navegador do visitante).
+(function () {
+  function mostrarBoasVindas() {
+    var pagina = location.pathname.split("/").pop() || "index.html";
+    if (pagina === "admin.html" || pagina === "assistente.html") return;
+    var dados;
+    try {
+      if (sessionStorage.getItem("fdm-boas-vindas-sessao")) return;
+      sessionStorage.setItem("fdm-boas-vindas-sessao", "1");
+      dados = JSON.parse(localStorage.getItem("fdm-visitas") || "null") || { visitas: 0, ultima: "" };
+    } catch (e) { return; }
+    var agora = new Date();
+    var hoje = agora.getFullYear() + "-" + (agora.getMonth() + 1) + "-" + agora.getDate();
+    var hora = agora.getHours();
+    var mes = agora.getMonth() + 1;
+    var dia = agora.getDate();
+    var saudacaoHora = hora < 12 ? "☀️ Bom dia!" : (hora < 18 ? "🌤️ Boa tarde!" : "🌙 Boa noite!");
+    if (mes === 12 && dia <= 25) saudacaoHora = "🎄 Feliz Natal!";
+    else if ((mes === 12 && dia >= 26) || (mes === 1 && dia <= 6)) saudacaoHora = "🎆 Feliz Ano Novo!";
+    var mensagem;
+    if (!dados.visitas) {
+      mensagem = "👋 Seja bem-vindo ao Frases de Messias! Toque no bonequinho para receber uma saudação. 🙏";
+    } else if (dados.visitas + 1 >= 5) {
+      mensagem = "💛 " + saudacaoHora + " Obrigado por voltar sempre! Você já é de casa no Frases de Messias. 🙏";
+    } else if (dados.ultima === hoje) {
+      mensagem = "😊 Você voltou! Que bom te ver de novo por aqui! ✨";
+    } else {
+      mensagem = saudacaoHora + " Que bom te ver de volta! Sentimos sua falta. 💛";
+    }
+    try {
+      localStorage.setItem("fdm-visitas", JSON.stringify({ visitas: dados.visitas + 1, ultima: hoje }));
+    } catch (e) {}
+    setTimeout(function () {
+      if (document.querySelector(".boas-vindas-messias")) return;
+      var balao = document.createElement("div");
+      balao.className = "boas-vindas-messias";
+      balao.style.cssText = "position:fixed;right:14px;bottom:178px;max-width:min(270px,78vw);background:linear-gradient(135deg,#0b1e3a,#12305e);color:#fdf6e0;font:600 15px/1.45 Georgia,serif;padding:14px 34px 12px 16px;border:2px solid #d4a94e;border-radius:18px 18px 4px 18px;box-shadow:0 12px 34px rgba(0,0,0,.5);z-index:99998;opacity:0;transform:translateY(10px);transition:all .4s ease;";
+      var texto = document.createElement("div");
+      texto.textContent = mensagem;
+      balao.appendChild(texto);
+      var link = document.createElement("a");
+      link.href = "index.html#fraseDia";
+      link.textContent = "✨ Ver a Frase do Dia";
+      link.style.cssText = "display:inline-block;margin-top:8px;color:#f3d27a;font:700 13px Georgia,serif;text-decoration:none;border:1px solid #d4a94e;border-radius:999px;padding:4px 12px;";
+      balao.appendChild(link);
+      var fechar = document.createElement("button");
+      fechar.textContent = "×";
+      fechar.setAttribute("aria-label", "Fechar boas-vindas");
+      fechar.style.cssText = "position:absolute;top:2px;right:8px;background:none;border:none;color:#f3d27a;font-size:20px;line-height:1;cursor:pointer;padding:4px;";
+      var sumir = function () {
+        balao.style.opacity = "0";
+        balao.style.transform = "translateY(10px)";
+        setTimeout(function () { balao.remove(); }, 400);
+      };
+      fechar.addEventListener("click", sumir);
+      balao.appendChild(fechar);
+      document.body.appendChild(balao);
+      requestAnimationFrame(function () { balao.style.opacity = "1"; balao.style.transform = "translateY(0)"; });
+      setTimeout(sumir, 7000);
+    }, 1200);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mostrarBoasVindas);
+  else mostrarBoasVindas();
+})();
