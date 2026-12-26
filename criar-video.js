@@ -13,6 +13,12 @@ const TEMPLATES = {
 
 const DEFAULT_IMAGE = "imagens/categorias/bom-dia.png";
 const FUNDOS_EDITOR = [
+  { nome: "Amanhecer dourado", categoria: "video", estilo: "cinema", orientacao: "vertical", clima: "inspirador", cor: "dourado", animado: "amanhecer", gradiente: ["#1b2a52", "#b85c38", "#f6c875"] },
+  { nome: "Céu estrelado", categoria: "video", estilo: "cinema", orientacao: "vertical", clima: "sereno", cor: "azul", animado: "estrelas", gradiente: ["#030712", "#102a56", "#3b5b9a"] },
+  { nome: "Ondas do mar", categoria: "video", estilo: "natural", orientacao: "vertical", clima: "sereno", cor: "azul", animado: "mar", gradiente: ["#062a4a", "#0e6e8c", "#7fd1c0"] },
+  { nome: "Luzes douradas", categoria: "video", estilo: "editorial", orientacao: "quadrado", clima: "acolhedor", cor: "dourado", animado: "luzes", gradiente: ["#1a1206", "#7b4a16", "#f6c875"] },
+  { nome: "Pétalas ao vento", categoria: "video", estilo: "natural", orientacao: "vertical", clima: "acolhedor", cor: "quente", animado: "petalas", gradiente: ["#2a1030", "#8e3a63", "#f2b8c6"] },
+  { nome: "Nuvens do céu", categoria: "video", estilo: "natural", orientacao: "paisagem", clima: "inspirador", cor: "azul", animado: "nuvens", gradiente: ["#0d3a6e", "#3f83c4", "#bfe3ff"] },
   { nome: "Café da manhã", categoria: "cafe", estilo: "editorial", orientacao: "quadrado", clima: "acolhedor", cor: "dourado", arquivo: "imagens/categorias/bom-dia.png" },
   { nome: "Café e esperança", categoria: "cafe", estilo: "natural", orientacao: "paisagem", clima: "inspirador", cor: "verde", arquivo: "imagens/categorias/gratidao.png" },
   { nome: "Verde natural", categoria: "natureza", estilo: "natural", orientacao: "vertical", clima: "sereno", cor: "verde", arquivo: "imagens/categorias/vida.png" },
@@ -97,6 +103,10 @@ let fundo = null;
 let fundoUrl = null;
 let fundoVideo = null;
 let fundoGradient = null;
+let fundoAnimado = null;
+let fundoAnimadoInicio = 0;
+let previaAnimadaFrame = 0;
+let previaAnimadaUltimo = 0;
 let musicaFile = null;
 let animacaoAtual = "fade";
 let transitionAtual = "crossfade";
@@ -171,7 +181,7 @@ function carregarDadosDoCriadorDeImagens(){
   const fundoEntrada=parametrosEntrada.get("fundo");
   const urlFundo = prepararUrlFundo(fundoEntrada);
   if(urlFundo){
-    carregarImagem(urlFundo).then((image)=>{ fundo=image; document.getElementById("videoFundoNome").textContent="Imagem recebida da frase"; atualizarPrevia(); }).catch(()=>{ setStatus("Não foi possível carregar a imagem recebida. Escolha outro fundo na galeria.", true); });
+    carregarImagem(urlFundo).then((image)=>{ fundoAnimado=null; fundo=image; document.getElementById("videoFundoNome").textContent="Imagem recebida da frase"; atualizarPrevia(); }).catch(()=>{ setStatus("Não foi possível carregar a imagem recebida. Escolha outro fundo na galeria.", true); });
   }
   document.querySelectorAll("[data-format]").forEach((button)=>{const active=button.dataset.format===formato;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
   document.querySelectorAll("[data-template]").forEach((button)=>{const active=button.dataset.template===template;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
@@ -211,13 +221,186 @@ function wrapText(text, maxWidth, font) {
 }
 
 function drawCover(source, width, height, focus = .5) {
-  if (!source || !source.width || !source.height) return;
-  const scale = Math.max(width / source.width, height / source.height);
-  const sw = source.width * scale;
-  const sh = source.height * scale;
+  const larguraFonte = source?.videoWidth || source?.width;
+  const alturaFonte = source?.videoHeight || source?.height;
+  if (!source || !larguraFonte || !alturaFonte) return;
+  const scale = Math.max(width / larguraFonte, height / alturaFonte);
+  const sw = larguraFonte * scale;
+  const sh = alturaFonte * scale;
   const x = (width - sw) * focus;
   const y = (height - sh) / 2;
   context.drawImage(source, x, y, sw, sh);
+}
+
+
+// Fundos em vídeo sem frases: animação desenhada no próprio canvas, sem
+// arquivos externos. A frase editada entra por cima na prévia e na
+// exportação, que gravam o mesmo canvas.
+const PARTICULAS_FUNDO = Array.from({ length: 90 }, (_, i) => {
+  const pseudo = (n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
+  return { x: pseudo(1), y: pseudo(2), tamanho: .6 + pseudo(3) * 1.9, velocidade: .012 + pseudo(4) * .035, fase: pseudo(5) * Math.PI * 2 };
+});
+
+function gradienteVertical(cores) {
+  const cfg = CONFIG[formato];
+  const g = context.createLinearGradient(0, 0, 0, cfg.height);
+  cores.forEach((cor, i) => g.addColorStop(i / (cores.length - 1), cor));
+  context.fillStyle = g;
+  context.fillRect(0, 0, cfg.width, cfg.height);
+}
+
+function desenharFundoAnimado(tipo, t) {
+  const cfg = CONFIG[formato];
+  const W = cfg.width, H = cfg.height;
+  if (tipo === "amanhecer") {
+    gradienteVertical(["#16264e", "#7a3b5e", "#d97742", "#f6c875"]);
+    const solY = H * (.72 - Math.min(1, t / 14) * .1);
+    const brilho = context.createRadialGradient(W / 2, solY, 10, W / 2, solY, W * .75);
+    brilho.addColorStop(0, "rgba(255,224,150,.95)");
+    brilho.addColorStop(.18, "rgba(246,180,90,.55)");
+    brilho.addColorStop(1, "rgba(246,180,90,0)");
+    context.fillStyle = brilho;
+    context.fillRect(0, 0, W, H);
+    context.fillStyle = "#ffe9b0";
+    context.beginPath(); context.arc(W / 2, solY, W * .085, 0, Math.PI * 2); context.fill();
+    context.fillStyle = "rgba(10,18,40,.55)";
+    context.beginPath();
+    context.moveTo(0, H);
+    for (let x = 0; x <= W; x += 24) context.lineTo(x, H * .86 + Math.sin(x / W * 5.2 + 1.3) * H * .022);
+    context.lineTo(W, H); context.closePath(); context.fill();
+    PARTICULAS_FUNDO.slice(0, 45).forEach((p) => {
+      const y = ((p.y - t * p.velocidade) % 1 + 1) % 1;
+      context.globalAlpha = .35 + .4 * Math.abs(Math.sin(t * 1.6 + p.fase));
+      context.fillStyle = "#ffd98a";
+      context.beginPath(); context.arc(p.x * W + Math.sin(t + p.fase) * 14, y * H, p.tamanho * 2.2, 0, Math.PI * 2); context.fill();
+    });
+    context.globalAlpha = 1;
+    return;
+  }
+  if (tipo === "estrelas") {
+    gradienteVertical(["#02040d", "#0a1c40", "#1d3a6e"]);
+    PARTICULAS_FUNDO.forEach((p) => {
+      context.globalAlpha = .25 + .75 * Math.abs(Math.sin(t * (0.7 + p.velocidade * 12) + p.fase));
+      context.fillStyle = "#ffffff";
+      context.beginPath(); context.arc(p.x * W, p.y * H * .92, p.tamanho * 1.7, 0, Math.PI * 2); context.fill();
+    });
+    context.globalAlpha = 1;
+    const luaX = W * .78, luaY = H * .16, luaR = W * .07;
+    const halo = context.createRadialGradient(luaX, luaY, luaR * .4, luaX, luaY, luaR * 3.4);
+    halo.addColorStop(0, "rgba(220,232,255,.5)"); halo.addColorStop(1, "rgba(220,232,255,0)");
+    context.fillStyle = halo; context.fillRect(0, 0, W, H);
+    context.fillStyle = "#f4f7ff";
+    context.beginPath(); context.arc(luaX, luaY, luaR, 0, Math.PI * 2); context.fill();
+    context.fillStyle = "#0a1c40";
+    context.beginPath(); context.arc(luaX + luaR * .42, luaY - luaR * .22, luaR * .86, 0, Math.PI * 2); context.fill();
+    const estrelaCadente = (t % 7) / 7;
+    if (estrelaCadente < .16) {
+      const sx = W * (.15 + estrelaCadente * 3.4), sy = H * (.1 + estrelaCadente * 1.5);
+      const rastro = context.createLinearGradient(sx, sy, sx - W * .16, sy - H * .05);
+      rastro.addColorStop(0, "rgba(255,255,255,.95)"); rastro.addColorStop(1, "rgba(255,255,255,0)");
+      context.strokeStyle = rastro; context.lineWidth = 4; context.lineCap = "round";
+      context.beginPath(); context.moveTo(sx, sy); context.lineTo(sx - W * .16, sy - H * .05); context.stroke();
+    }
+    return;
+  }
+  if (tipo === "mar") {
+    gradienteVertical(["#7fc4de", "#2e7fa8", "#0b4a6e", "#062a4a"]);
+    const sol = context.createRadialGradient(W * .5, H * .2, 10, W * .5, H * .2, W * .6);
+    sol.addColorStop(0, "rgba(255,240,190,.8)"); sol.addColorStop(1, "rgba(255,240,190,0)");
+    context.fillStyle = sol; context.fillRect(0, 0, W, H);
+    for (let camada = 0; camada < 5; camada++) {
+      const baseY = H * (.42 + camada * .125);
+      context.fillStyle = `rgba(${8 + camada * 6},${70 + camada * 16},${105 + camada * 14},${.5 + camada * .11})`;
+      context.beginPath(); context.moveTo(0, H);
+      for (let x = 0; x <= W; x += 18) {
+        context.lineTo(x, baseY + Math.sin(x / W * 6.5 + t * (0.7 + camada * .22) + camada * 1.7) * H * .014 + Math.sin(x / W * 13 - t * 1.1) * H * .006);
+      }
+      context.lineTo(W, H); context.closePath(); context.fill();
+      context.strokeStyle = "rgba(255,255,255,.35)"; context.lineWidth = 2.5;
+      context.beginPath();
+      for (let x = 0; x <= W; x += 18) {
+        const y = baseY + Math.sin(x / W * 6.5 + t * (0.7 + camada * .22) + camada * 1.7) * H * .014 + Math.sin(x / W * 13 - t * 1.1) * H * .006;
+        x === 0 ? context.moveTo(x, y) : context.lineTo(x, y);
+      }
+      context.stroke();
+    }
+    PARTICULAS_FUNDO.slice(0, 36).forEach((p) => {
+      context.globalAlpha = .2 + .5 * Math.abs(Math.sin(t * 2 + p.fase));
+      context.fillStyle = "#dff6ff";
+      context.beginPath(); context.arc(p.x * W, H * (.45 + p.y * .5), p.tamanho * 1.6, 0, Math.PI * 2); context.fill();
+    });
+    context.globalAlpha = 1;
+    return;
+  }
+  if (tipo === "luzes") {
+    gradienteVertical(["#140d04", "#33200c", "#1a1206"]);
+    PARTICULAS_FUNDO.slice(0, 42).forEach((p, i) => {
+      const y = ((p.y - t * p.velocidade * .7) % 1 + 1) % 1;
+      const x = p.x * W + Math.sin(t * .7 + p.fase) * 26;
+      const raio = (10 + p.tamanho * 26) * (0.85 + .15 * Math.sin(t + p.fase));
+      const g = context.createRadialGradient(x, y * H, 0, x, y * H, raio);
+      const cor = i % 4 === 0 ? "255,214,140" : "246,180,90";
+      g.addColorStop(0, `rgba(${cor},${.5 + .3 * Math.abs(Math.sin(t * 1.3 + p.fase))})`);
+      g.addColorStop(1, `rgba(${cor},0)`);
+      context.fillStyle = g;
+      context.beginPath(); context.arc(x, y * H, raio, 0, Math.PI * 2); context.fill();
+    });
+    return;
+  }
+  if (tipo === "petalas") {
+    gradienteVertical(["#24102e", "#5e2750", "#a04a72"]);
+    PARTICULAS_FUNDO.slice(0, 40).forEach((p) => {
+      const y = ((p.y + t * p.velocidade * 1.15) % 1 + 1) % 1;
+      const x = p.x * W + Math.sin(t * 1.1 + p.fase) * 46;
+      context.save();
+      context.translate(x, y * H);
+      context.rotate(t * .8 + p.fase);
+      context.globalAlpha = .55 + .35 * Math.abs(Math.sin(t + p.fase));
+      context.fillStyle = p.tamanho > 1.7 ? "#f7cdd9" : "#ef9db8";
+      const r = 7 + p.tamanho * 8;
+      context.beginPath();
+      context.moveTo(0, -r);
+      context.quadraticCurveTo(r * .9, -r * .2, 0, r);
+      context.quadraticCurveTo(-r * .9, -r * .2, 0, -r);
+      context.fill();
+      context.restore();
+    });
+    context.globalAlpha = 1;
+    return;
+  }
+  // nuvens
+  gradienteVertical(["#0d3a6e", "#2f6fb2", "#7db6e4"]);
+  const sol = context.createRadialGradient(W * .82, H * .14, 10, W * .82, H * .14, W * .55);
+  sol.addColorStop(0, "rgba(255,242,196,.9)"); sol.addColorStop(1, "rgba(255,242,196,0)");
+  context.fillStyle = sol; context.fillRect(0, 0, W, H);
+  PARTICULAS_FUNDO.slice(0, 14).forEach((p, i) => {
+    const velocidade = .008 + p.velocidade * .5;
+    const x = (((p.x + t * velocidade) % 1.35) - .18) * W;
+    const y = H * (.08 + p.y * .72);
+    const escala = .55 + p.tamanho * .5;
+    context.fillStyle = `rgba(255,255,255,${.34 + (i % 3) * .16})`;
+    [[0, 0, 62], [52, 10, 46], [-54, 12, 44], [8, -22, 48]].forEach(([dx, dy, r]) => {
+      context.beginPath(); context.arc(x + dx * escala * 1.6, y + dy * escala * 1.6, r * escala * 1.6, 0, Math.PI * 2); context.fill();
+    });
+  });
+}
+
+function garantirPreviaAnimada() {
+  const precisa = Boolean(fundoAnimado || fundoVideo);
+  if (!precisa) {
+    if (previaAnimadaFrame) cancelAnimationFrame(previaAnimadaFrame);
+    previaAnimadaFrame = 0;
+    return;
+  }
+  if (previaAnimadaFrame) return;
+  const passo = (agora) => {
+    previaAnimadaFrame = requestAnimationFrame(passo);
+    if (previewPlaying || document.hidden) return;
+    if (agora - previaAnimadaUltimo < 40) return;
+    previaAnimadaUltimo = agora;
+    drawTimeline(.4);
+  };
+  previaAnimadaFrame = requestAnimationFrame(passo);
 }
 
 function drawBackground(progress, clear = true) {
@@ -232,7 +415,10 @@ function drawBackground(progress, clear = true) {
     context.fillStyle = custom;
     context.fillRect(0, 0, cfg.width, cfg.height);
   }
-  const source = fundoVideo && fundoVideo.readyState >= 2 ? fundoVideo : fundo;
+  if (fundoAnimado) {
+    desenharFundoAnimado(fundoAnimado, Math.max(0, (performance.now() - fundoAnimadoInicio) / 1000));
+  }
+  const source = fundoAnimado ? null : fundoVideo && fundoVideo.readyState >= 2 ? fundoVideo : fundo;
   if (source) {
     const zoom = 1 + clamp(progress) * .08;
     context.save();
@@ -242,10 +428,11 @@ function drawBackground(progress, clear = true) {
     drawCover(source, cfg.width, cfg.height, .5);
     context.restore();
   }
+  const fundoEmMovimento = Boolean(fundoAnimado || fundoVideo);
   const gradient = context.createLinearGradient(0, 0, cfg.width, cfg.height);
-  gradient.addColorStop(0, style.colors[0] + "e6");
-  gradient.addColorStop(.55, style.colors[1] + "80");
-  gradient.addColorStop(1, "#00000055");
+  gradient.addColorStop(0, style.colors[0] + (fundoEmMovimento ? "59" : "e6"));
+  gradient.addColorStop(.55, style.colors[1] + (fundoEmMovimento ? "2e" : "80"));
+  gradient.addColorStop(1, fundoEmMovimento ? "#00000038" : "#00000055");
   context.fillStyle = gradient;
   context.fillRect(0, 0, cfg.width, cfg.height);
   context.fillStyle = style.overlay;
@@ -560,6 +747,7 @@ function atualizarPrevia() {
   canvas.height = CONFIG[formato].height;
   canvas.style.aspectRatio = `${canvas.width}/${canvas.height}`;
   syncFirstScene();
+  garantirPreviaAnimada();
   drawTimeline(previewPlaying ? Math.min(1, (performance.now() - previewStart) / 1000 / Number(duracao.value)) : .4);
 }
 
@@ -572,7 +760,7 @@ function fundosFiltrados() {
     clima: fundoClima?.value || "todos"
   };
   return FUNDOS_EDITOR.filter((item) => {
-    const texto = `${item.nome} ${item.categoria} ${item.estilo} ${item.clima} ${item.cor}`.toLowerCase();
+    const texto = `${item.nome} ${item.categoria} ${item.estilo} ${item.clima} ${item.cor} ${item.animado ? "video animado sem frase fundo em movimento" : ""}`.toLowerCase();
     return (!busca || texto.includes(busca))
       && (filtros.categoria === "todos" || item.categoria === filtros.categoria)
       && (filtros.estilo === "todos" || item.estilo === filtros.estilo)
@@ -594,7 +782,7 @@ function renderizarGaleriaFundos() {
     const visual = item.gradiente
       ? `<span class="video-fundo-gradient" style="background:linear-gradient(135deg,${item.gradiente.join(",")})" aria-hidden="true"></span>`
       : `<img src="${item.arquivo}" alt="" loading="lazy">`;
-    button.innerHTML = `${visual}<span>${item.nome}</span><small>${item.categoria.replace("-", " ")} · ${item.estilo}</small>`;
+    button.innerHTML = `${visual}${item.animado ? '<em class="video-fundo-badge">▶ Vídeo sem frase</em>' : ""}<span>${item.nome}</span><small>${item.animado ? "animado · edite sua frase" : `${item.categoria.replace("-", " ")} · ${item.estilo}`}</small>`;
     button.addEventListener("click", () => selecionarFundoGaleria(item, button));
     fundoGaleria.appendChild(button);
   });
@@ -605,8 +793,14 @@ function renderizarGaleriaFundos() {
 async function selecionarFundoGaleria(item, button) {
   try {
     if (fundoUrl) { URL.revokeObjectURL(fundoUrl); fundoUrl = null; }
+    fundoVideo?.pause();
     fundoVideo = null;
-    if (item.gradiente) {
+    fundoAnimado = item.animado || null;
+    fundoAnimadoInicio = performance.now();
+    if (item.animado) {
+      fundo = null;
+      fundoGradient = null;
+    } else if (item.gradiente) {
       fundo = null;
       fundoGradient = item.gradiente;
     } else {
@@ -615,7 +809,7 @@ async function selecionarFundoGaleria(item, button) {
     }
     document.getElementById("videoFundoNome").textContent = item.nome;
     document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.toggle("is-active", card === button));
-    setStatus(`Fundo ${item.nome} aplicado à prévia.`);
+    setStatus(item.animado ? `Vídeo sem frase “${item.nome}” aplicado. Edite a frase por cima e exporte.` : `Fundo ${item.nome} aplicado à prévia.`);
     atualizarPrevia();
   } catch (_) {
     setStatus("Não foi possível carregar este fundo local.", true);
@@ -694,6 +888,7 @@ async function carregarFundo(file) {
   if (fundoUrl) URL.revokeObjectURL(fundoUrl);
   fundoUrl = URL.createObjectURL(file);
   fundoGradient = null;
+  fundoAnimado = null;
   document.getElementById("videoFundoNome").textContent = file.name;
   document.querySelectorAll(".video-fundo-card").forEach((card) => card.classList.remove("is-active"));
   if (file.type.startsWith("video/")) {
@@ -709,7 +904,7 @@ async function carregarFundo(file) {
     fundoVideo = null;
     fundo = await carregarImagem(fundoUrl);
   }
-  setStatus("Fundo carregado somente neste aparelho.");
+  setStatus(file.type.startsWith("video/") ? "Vídeo sem frase carregado. Ele toca em loop atrás da sua frase." : "Fundo carregado somente neste aparelho.");
   atualizarPrevia();
 }
 
@@ -1000,6 +1195,7 @@ async function exportarVideo() {
   let avisoVoz = "";
   try {
     if (fundoVideo) { fundoVideo.currentTime = 0; await fundoVideo.play().catch(() => {}); }
+    if (fundoAnimado) fundoAnimadoInicio = performance.now();
     await garantirCanvasLimpo();
     if (musicaFile || vozLigada()) audioContext = new AudioContext();
     if (vozLigada()) {
@@ -1278,5 +1474,5 @@ renderizarGaleriaFundos();
 atualizarControlesPro();
 carregarDadosDoCriadorDeImagens();
 atualizarFormatoExportacao();
-if (!parametrosEntrada.get("fundo")) carregarImagem(DEFAULT_IMAGE).then((image) => { fundo = image; atualizarPrevia(); }).catch(() => { atualizarPrevia(); setStatus("Escolha uma imagem ou vídeo para personalizar o fundo."); });
+if (!parametrosEntrada.get("fundo")) carregarImagem(DEFAULT_IMAGE).then((image) => { if (!fundoAnimado && !fundoVideo) fundo = image; atualizarPrevia(); }).catch(() => { atualizarPrevia(); setStatus("Escolha uma imagem ou vídeo para personalizar o fundo."); });
 atualizarPrevia();

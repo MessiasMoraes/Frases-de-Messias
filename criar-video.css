@@ -82,3 +82,5 @@
 .video-ouvir-voz:disabled{opacity:.6;cursor:wait}
 .pagina-criador-video.dark .video-upload-card select{background:#132b45;color:#e8f2ff;border-color:#365775}
 .pagina-criador-video.dark .video-ouvir-voz{background:#132b45;color:#b9d4ff;border-color:#38527c}
+
+.video-fundo-badge{position:absolute;top:6px;right:6px;padding:3px 6px;border-radius:999px;background:rgba(7,24,39,.82);color:#ffd98a;font:800 .52rem Manrope,Arial;font-style:normal;letter-spacing:.02em}
