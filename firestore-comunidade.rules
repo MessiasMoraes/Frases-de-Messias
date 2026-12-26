@@ -181,6 +181,21 @@ service cloud.firestore {
       );
     }
 
+
+    // Contador de visualizações das frases (todas as fontes: Firestore,
+    // expansão e coleções). Leitura pública; qualquer visitante pode criar
+    // o contador de uma frase começando em 1 ou somar +1, nada além disso.
+    match /contadoresFrases/{contadorId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['visualizacoes'])
+        && request.resource.data.visualizacoes == 1;
+      allow update: if administrador() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visualizacoes'])
+        && request.resource.data.visualizacoes == resource.data.visualizacoes + 1
+      );
+      allow delete: if administrador();
+    }
+
     // Mantém a leitura pública já utilizada pela IA do portal; a escrita fica restrita ao administrador.
     match /config/{configId} {
       allow read: if true;
