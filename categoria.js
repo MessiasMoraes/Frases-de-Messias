@@ -1,4 +1,5 @@
 import { db } from "./firebase.js";
+import { observarVisualizacao } from "./contadores.js?v=20261225-visualizacoes-v1";
 import "./convites-canais.js?v=20260919-header-text-v1";
 
 import {
@@ -351,10 +352,16 @@ function renderizar(frases) {
         </div>
         <div class="estatisticas">
           <span>❤️ ${curtidas}</span>
+          <span data-visualizacoes>👁️ ${Number(frase.visualizacoes || 0).toLocaleString("pt-BR")}</span>
           <span>📤 ${compartilhamentos}</span>
         </div>
       </article>`;
   }).join("");
+
+  lista.querySelectorAll(".cardFrase").forEach((card, indice) => {
+    const frase = resultado[indice];
+    if (frase) observarVisualizacao(card, frase.texto, frase.visualizacoes, card.querySelector("[data-visualizacoes]"));
+  });
 }
 
 async function copiarTexto(texto) {

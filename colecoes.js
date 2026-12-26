@@ -1,5 +1,6 @@
 const busca = document.getElementById('buscaColecao');
 import "./convites-canais.js?v=20260919-menu-dots-v1";
+import { observarVisualizacao } from "./contadores.js?v=20261225-visualizacoes-v1";
 
 const lista = document.getElementById('listaFrasesColecao');
 const contador = document.getElementById('contadorColecao');
@@ -443,6 +444,30 @@ document.addEventListener('click', async (evento) => {
   }
 });
 
+
+// Mostra e conta as visualizações de cada card da coleção (frases fixas da
+// página e as que completam a coleção), 1 vez por frase em cada visita.
+function prepararContadoresColecao() {
+  document.querySelectorAll('[data-frase-card]').forEach((card) => {
+    let numero = card.querySelector('[data-visualizacoes]');
+    if (!numero) {
+      const linha = document.createElement('p');
+      linha.className = 'estatisticas-colecao';
+      linha.style.cssText = 'margin:10px 0 0;font-weight:700;opacity:.85;';
+      numero = document.createElement('span');
+      numero.dataset.visualizacoes = '';
+      numero.textContent = '👁️ 0';
+      linha.appendChild(numero);
+      card.appendChild(linha);
+    }
+    if (!card.dataset.contadorObservado) {
+      card.dataset.contadorObservado = '1';
+      observarVisualizacao(card, card.dataset.texto || '', 0, numero);
+    }
+  });
+}
+prepararContadoresColecao();
+
 busca?.addEventListener('input', atualizarBusca);
 configurarTema();
 
@@ -515,6 +540,7 @@ async function completarColecao() {
       total += 1;
     }
     lista.appendChild(fragmento);
+    prepararContadoresColecao();
     if (contador && !(busca && busca.value.trim())) {
       contador.textContent = `${total} frases para você`;
     } else {

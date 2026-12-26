@@ -1,4 +1,5 @@
 import { db } from "./firebase.js";
+import { observarVisualizacao } from "./contadores.js?v=20261225-visualizacoes-v1";
 import {
     collection,
     getDocs,
@@ -694,12 +695,13 @@ function criarCardFrase(f, lista) {
         </div>
         <div class="estatisticas">
             <span>❤️ ${Number(f.curtidas || 0).toLocaleString("pt-BR")}</span>
-            <span>👁️ ${Number(f.visualizacoes || 0).toLocaleString("pt-BR")}</span>
+            <span data-visualizacoes>👁️ ${Number(f.visualizacoes || 0).toLocaleString("pt-BR")}</span>
             <span>📤 ${Number(f.compartilhamentos || 0).toLocaleString("pt-BR")}</span>
         </div>
     `;
 
     lista.appendChild(card);
+    observarVisualizacao(card, f.texto, f.visualizacoes, card.querySelector("[data-visualizacoes]"));
 }
 
 // ======================
@@ -844,18 +846,7 @@ window.mostrarOpcoesDownload = function(botao) {
     }
 };
 
-async function visualizar(id) {
-    const chave = "view_" + id;
-    if (localStorage.getItem(chave)) return;
-    try {
-        await updateDoc(doc(db, "frases", id), { visualizacoes: increment(1) });
-        localStorage.setItem(chave, "1");
-        const frase = frases.find(f => f.id === id);
-        if (frase) frase.visualizacoes = Number(frase.visualizacoes || 0) + 1;
-    } catch (e) {
-        console.error(e);
-    }
-}
+// A visualização é contada em contadores.js quando o card aparece na tela.
 
 // ======================
 // DOWNLOAD DE IMAGEM
