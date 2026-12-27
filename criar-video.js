@@ -988,18 +988,38 @@ async function converterWebmParaMp4(webmBlob, duracaoSegundos = 0) {
   setStatus("Carregando conversor MP4 no navegador...", false);
   const ffmpeg = await carregarConversorMp4();
   const baseName = `frases-${Date.now()}`;
-  const inputName = `${baseName}.${webmBlob.type.includes("mp4") ? "mp4" : "webm"}`;
+  const entradaMp4 = webmBlob.type.includes("mp4");
+  const inputName = `${baseName}.${entradaMp4 ? "mp4" : "webm"}`;
   const outputName = `${baseName}.mp4`;
   const { fetchFile } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/+esm");
   const progresso = ({ progress }) => setStatus(`Convertendo para MP4... ${Math.round(Math.max(0, Math.min(1, progress)) * 100)}%`);
   ffmpeg.on("progress", progresso);
+  const executar = async (argumentos) => {
+    const codigo = await ffmpeg.exec([...argumentos, outputName]);
+    if (codigo !== 0) throw new Error(`Conversor retornou código ${codigo}.`);
+    const data = await ffmpeg.readFile(outputName);
+    if (!data?.length || data.length < 1024) throw new Error("Conversor gerou arquivo vazio.");
+    return new Blob([data.buffer], { type: "video/mp4" });
+  };
   try {
     await ffmpeg.writeFile(inputName, await fetchFile(webmBlob));
+    if (entradaMp4) {
+      // O MP4 nativo do Android vem fragmentado (mvhd com duração 0) e a
+      // galeria/WhatsApp mostra só o primeiro fragmento (~3s). Reembalar
+      // sem re-codificar (-c copy) grava a duração real no cabeçalho em
+      // menos de um segundo e sem estourar a memória do celular, que era
+      // o que fazia a re-codificação completa falhar em silêncio.
+      setStatus("Ajustando a duração do MP4...");
+      try {
+        return await executar(["-fflags", "+genpts", "-i", inputName, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", "-movflags", "+faststart"]);
+      } catch (erroRemux) {
+        console.warn("Remux MP4 falhou; tentando re-codificar.", erroRemux);
+        await ffmpeg.deleteFile(outputName).catch(() => {});
+      }
+    }
     const argumentos = ["-fflags", "+genpts", "-i", inputName, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-threads", "1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", "-r", "30", "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart"];
     if (Number.isFinite(Number(duracaoSegundos)) && Number(duracaoSegundos) > 0) argumentos.push("-t", String(Number(duracaoSegundos)));
-    await ffmpeg.exec([...argumentos, outputName]);
-    const data = await ffmpeg.readFile(outputName);
-    return new Blob([data.buffer], { type: "video/mp4" });
+    return await executar(argumentos);
   } finally {
     ffmpeg.off?.("progress", progresso);
     await ffmpeg.deleteFile(inputName).catch(() => {});
@@ -1288,7 +1308,10 @@ async function exportarVideo() {
         extensao = "mp4";
       } catch (erroConversao) {
         console.error("Conversão para MP4 falhou; entregando o original.", erroConversao);
-        if (extensao !== "mp4") avisoConversao = " O MP4 não converteu neste aparelho, então baixei em WebM para você não perder o vídeo.";
+        avisoConversao = extensao !== "mp4"
+          ? " O MP4 não converteu neste aparelho, então baixei em WebM para você não perder o vídeo."
+          : " Não consegui ajustar a duração neste aparelho, então baixei o arquivo original: se a galeria mostrar poucos segundos, tente exportar de novo.";
+        if (erroConversao?.message) avisoConversao += ` (${erroConversao.message})`;
       }
     }
     ultimoVideoNome = `frases-de-messias-${formato}-${Date.now()}.${extensao}`;
