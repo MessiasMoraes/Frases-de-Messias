@@ -984,11 +984,284 @@ async function carregarConversorMp4() {
   return ffmpegLoading;
 }
 
+// ===== Correção da duração do MP4 nativo, sem conversor =====
+// O MediaRecorder do Android grava MP4 fragmentado: mvhd com duração 0 e
+// vários moof/mdat. A galeria e o WhatsApp leem o cabeçalho/primeiro
+// fragmento e mostram só 3-4 segundos de um vídeo de 15s. A correção
+// anterior dependia do FFmpeg.wasm (download de ~31 MB + memória), que
+// não completa em todo celular e o arquivo saía cru. Aqui o MP4 é
+// reescrito em JavaScript puro: as amostras dos fragmentos viram um
+// moov completo (stts/stsz/stsc/co64, mvhd/tkhd/mdhd com a duração
+// real) antes de um único mdat (faststart), sem re-codificar nada.
+// [inicio-defrag-mp4]
+function desfragmentarMp4(buffer) {
+  const dados = new Uint8Array(buffer);
+  const vista = new DataView(buffer);
+  const u32 = (p) => vista.getUint32(p);
+  const u64 = (p) => Number(vista.getBigUint64(p));
+  const tipoEm = (p) => String.fromCharCode(dados[p], dados[p + 1], dados[p + 2], dados[p + 3]);
+  function* caixas(inicio, fim) {
+    let p = inicio;
+    while (p + 8 <= fim) {
+      let tamanho = u32(p);
+      const tipo = tipoEm(p + 4);
+      let cabecalho = 8;
+      if (tamanho === 1) { tamanho = u64(p + 8); cabecalho = 16; }
+      else if (tamanho === 0) tamanho = fim - p;
+      if (tamanho < cabecalho || p + tamanho > fim) throw new Error(`Caixa ${tipo} inválida no MP4.`);
+      yield { tipo, inicio: p, tamanho, corpo: p + cabecalho, fim: p + tamanho };
+      p += tamanho;
+    }
+  }
+  const achar = (inicio, fim, tipo) => [...caixas(inicio, fim)].find((c) => c.tipo === tipo) || null;
+
+  const topo = [...caixas(0, dados.length)];
+  const ftyp = topo.find((c) => c.tipo === "ftyp");
+  const moov = topo.find((c) => c.tipo === "moov");
+  const fragmentos = topo.filter((c) => c.tipo === "moof");
+  if (!moov) throw new Error("MP4 sem moov.");
+  if (!fragmentos.length) {
+    // Já é MP4 comum: só aceita se a duração do cabeçalho estiver certa.
+    const mvhd = achar(moov.corpo, moov.fim, "mvhd");
+    if (mvhd) {
+      const versao = dados[mvhd.corpo];
+      const escala = versao === 1 ? u32(mvhd.corpo + 20) : u32(mvhd.corpo + 12);
+      const duracao = versao === 1 ? u64(mvhd.corpo + 24) : u32(mvhd.corpo + 16);
+      if (escala > 0 && duracao > 0) return { buffer, duracaoSegundos: duracao / escala, jaEstavaCerto: true };
+    }
+    throw new Error("MP4 sem fragmentos e sem duração no cabeçalho.");
+  }
+
+  // Trilhas declaradas no moov (codec, escala de tempo, dimensões).
+  const trilhas = new Map();
+  const trexPadrao = new Map();
+  const mvex = achar(moov.corpo, moov.fim, "mvex");
+  if (mvex) for (const trex of caixas(mvex.corpo, mvex.fim)) {
+    if (trex.tipo !== "trex") continue;
+    trexPadrao.set(u32(trex.corpo + 4), {
+      descricao: u32(trex.corpo + 8), duracao: u32(trex.corpo + 12),
+      tamanho: u32(trex.corpo + 16), flags: u32(trex.corpo + 20)
+    });
+  }
+  for (const trak of caixas(moov.corpo, moov.fim)) {
+    if (trak.tipo !== "trak") continue;
+    const tkhd = achar(trak.corpo, trak.fim, "tkhd");
+    const mdia = achar(trak.corpo, trak.fim, "mdia");
+    if (!tkhd || !mdia) continue;
+    const versaoTk = dados[tkhd.corpo];
+    const id = versaoTk === 1 ? u32(tkhd.corpo + 20) : u32(tkhd.corpo + 12);
+    const mdhd = achar(mdia.corpo, mdia.fim, "mdhd");
+    const hdlr = achar(mdia.corpo, mdia.fim, "hdlr");
+    const minf = achar(mdia.corpo, mdia.fim, "minf");
+    if (!mdhd || !hdlr || !minf) continue;
+    const versaoMd = dados[mdhd.corpo];
+    const escala = versaoMd === 1 ? u32(mdhd.corpo + 20) : u32(mdhd.corpo + 12);
+    const stbl = achar(minf.corpo, minf.fim, "stbl");
+    const stsd = stbl && achar(stbl.corpo, stbl.fim, "stsd");
+    if (!escala || !stsd) continue;
+    const cabecalhoMinf = [...caixas(minf.corpo, minf.fim)].find((c) => ["vmhd", "smhd", "nmhd"].includes(c.tipo));
+    const dinf = achar(minf.corpo, minf.fim, "dinf");
+    trilhas.set(id, {
+      id, escala,
+      largura: u32(tkhd.fim - 8), altura: u32(tkhd.fim - 4),
+      idioma: vista.getUint16(versaoMd === 1 ? mdhd.corpo + 32 : mdhd.corpo + 20),
+      hdlr: dados.slice(hdlr.inicio, hdlr.fim),
+      cabecalhoMinf: cabecalhoMinf ? dados.slice(cabecalhoMinf.inicio, cabecalhoMinf.fim) : null,
+      dinf: dinf ? dados.slice(dinf.inicio, dinf.fim) : null,
+      stsd: dados.slice(stsd.inicio, stsd.fim),
+      amostras: [], pedacos: [], duracaoUnidades: 0
+    });
+  }
+  if (!trilhas.size) throw new Error("MP4 sem trilhas legíveis.");
+
+  // Amostras de cada fragmento, na ordem em que aparecem no arquivo
+  // (mantém o entrelaçamento áudio/vídeo no mdat novo).
+  const ordemPedacos = [];
+  for (const moof of fragmentos) {
+    for (const traf of caixas(moof.corpo, moof.fim)) {
+      if (traf.tipo !== "traf") continue;
+      const tfhd = achar(traf.corpo, traf.fim, "tfhd");
+      if (!tfhd) continue;
+      const flagsTf = u32(tfhd.corpo) & 0xffffff;
+      let p = tfhd.corpo + 4;
+      const id = u32(p); p += 4;
+      const trilha = trilhas.get(id);
+      if (!trilha) continue;
+      const padrao = { ...(trexPadrao.get(id) || { duracao: 0, tamanho: 0, flags: 0 }) };
+      let baseDados = null;
+      if (flagsTf & 0x000001) { baseDados = u64(p); p += 8; }
+      if (flagsTf & 0x000002) p += 4;
+      if (flagsTf & 0x000008) { padrao.duracao = u32(p); p += 4; }
+      if (flagsTf & 0x000010) { padrao.tamanho = u32(p); p += 4; }
+      if (flagsTf & 0x000020) { padrao.flags = u32(p); p += 4; }
+      if (baseDados === null) baseDados = (flagsTf & 0x020000) ? moof.inicio : null;
+      let cursor = baseDados;
+      for (const trun of caixas(traf.corpo, traf.fim)) {
+        if (trun.tipo !== "trun") continue;
+        const flagsTr = u32(trun.corpo) & 0xffffff;
+        let q = trun.corpo + 4;
+        const quantidade = u32(q); q += 4;
+        let deslocamento = null;
+        if (flagsTr & 0x000001) { deslocamento = vista.getInt32(q); q += 4; }
+        let flagsPrimeira = null;
+        if (flagsTr & 0x000004) { flagsPrimeira = u32(q); q += 4; }
+        if (deslocamento !== null && baseDados !== null) cursor = baseDados + deslocamento;
+        if (cursor === null) throw new Error("Fragmento sem posição das amostras.");
+        const pedaco = { trilha, inicioDados: cursor, amostras: [] };
+        for (let i = 0; i < quantidade; i++) {
+          const amostra = { duracao: padrao.duracao, tamanho: padrao.tamanho, flags: i === 0 && flagsPrimeira !== null ? flagsPrimeira : padrao.flags, cto: 0 };
+          if (flagsTr & 0x000100) { amostra.duracao = u32(q); q += 4; }
+          if (flagsTr & 0x000200) { amostra.tamanho = u32(q); q += 4; }
+          if (flagsTr & 0x000400) { amostra.flags = u32(q); q += 4; }
+          if (flagsTr & 0x000800) { amostra.cto = dados[trun.corpo] === 1 ? vista.getInt32(q) : u32(q); q += 4; }
+          amostra.duracao = Math.max(1, amostra.duracao);
+          if (!amostra.tamanho || cursor + amostra.tamanho > dados.length) throw new Error("Amostra fora do arquivo.");
+          amostra.posicao = cursor;
+          cursor += amostra.tamanho;
+          pedaco.amostras.push(amostra);
+          trilha.amostras.push(amostra);
+          trilha.duracaoUnidades += amostra.duracao;
+        }
+        if (pedaco.amostras.length) { trilha.pedacos.push(pedaco); ordemPedacos.push(pedaco); }
+      }
+    }
+  }
+  const listaTrilhas = [...trilhas.values()].filter((t) => t.amostras.length);
+  if (!listaTrilhas.length) throw new Error("Nenhuma amostra encontrada nos fragmentos.");
+  const duracaoSegundos = Math.max(...listaTrilhas.map((t) => t.duracaoUnidades / t.escala));
+  if (!(duracaoSegundos > 0)) throw new Error("Duração calculada inválida.");
+
+  // Montagem das caixas novas.
+  const caixa = (tipo, ...partes) => {
+    const corpo = partes.reduce((soma, parte) => soma + parte.length, 0);
+    const saida = new Uint8Array(8 + corpo);
+    new DataView(saida.buffer).setUint32(0, saida.length);
+    saida.set([...tipo].map((c) => c.charCodeAt(0)), 4);
+    let p = 8;
+    for (const parte of partes) { saida.set(parte, p); p += parte.length; }
+    return saida;
+  };
+  const cheia = (versao, flags, tamanhoCorpo) => {
+    const corpo = new Uint8Array(tamanhoCorpo);
+    corpo[0] = versao;
+    corpo[1] = (flags >> 16) & 255; corpo[2] = (flags >> 8) & 255; corpo[3] = flags & 255;
+    return corpo;
+  };
+  const gravar32 = (corpo, posicao, valor) => new DataView(corpo.buffer, corpo.byteOffset).setUint32(posicao, valor >>> 0);
+  const agrupar = (valores) => {
+    const grupos = [];
+    for (const valor of valores) {
+      const ultimo = grupos[grupos.length - 1];
+      if (ultimo && ultimo.valor === valor) ultimo.quantidade++;
+      else grupos.push({ quantidade: 1, valor });
+    }
+    return grupos;
+  };
+
+  const agora = Math.floor(Date.now() / 1000) + 2082844800; // época MP4 (1904)
+  const mvhdCorpo = cheia(0, 0, 100);
+  gravar32(mvhdCorpo, 4, agora); gravar32(mvhdCorpo, 8, agora);
+  gravar32(mvhdCorpo, 12, 1000);
+  gravar32(mvhdCorpo, 16, Math.round(duracaoSegundos * 1000));
+  gravar32(mvhdCorpo, 20, 0x00010000); // rate 1.0
+  mvhdCorpo[24] = 0x01; // volume 1.0
+  gravar32(mvhdCorpo, 36, 0x00010000); gravar32(mvhdCorpo, 52, 0x00010000); gravar32(mvhdCorpo, 84, 0x40000000);
+  gravar32(mvhdCorpo, 96, Math.max(...listaTrilhas.map((t) => t.id)) + 1);
+
+  // O tamanho do moov depende só das contagens (co64 tem tamanho fixo),
+  // então os deslocamentos do mdat são calculados antes de montar.
+  const montarTrak = (trilha, deslocamentos) => {
+    const tkhdCorpo = cheia(0, 3, 84);
+    gravar32(tkhdCorpo, 4, agora); gravar32(tkhdCorpo, 8, agora);
+    gravar32(tkhdCorpo, 12, trilha.id);
+    gravar32(tkhdCorpo, 20, Math.round(trilha.duracaoUnidades / trilha.escala * 1000));
+    gravar32(tkhdCorpo, 40, 0x00010000); gravar32(tkhdCorpo, 56, 0x00010000); gravar32(tkhdCorpo, 72, 0x40000000);
+    gravar32(tkhdCorpo, 76, trilha.largura); gravar32(tkhdCorpo, 80, trilha.altura);
+    const mdhdCorpo = cheia(0, 0, 24);
+    gravar32(mdhdCorpo, 4, agora); gravar32(mdhdCorpo, 8, agora);
+    gravar32(mdhdCorpo, 12, trilha.escala);
+    gravar32(mdhdCorpo, 16, trilha.duracaoUnidades);
+    new DataView(mdhdCorpo.buffer).setUint16(20, trilha.idioma || 0x55c4);
+    const tabela = (tipo, entradas, bytesPorEntrada, gravar) => {
+      const corpo = cheia(0, 0, 8 + entradas.length * bytesPorEntrada);
+      gravar32(corpo, 4, entradas.length);
+      entradas.forEach((entrada, i) => gravar(corpo, 8 + i * bytesPorEntrada, entrada));
+      return caixa(tipo, corpo);
+    };
+    const stts = tabela("stts", agrupar(trilha.amostras.map((a) => a.duracao)), 8, (c, p, e) => { gravar32(c, p, e.quantidade); gravar32(c, p + 4, e.valor); });
+    const temCto = trilha.amostras.some((a) => a.cto !== 0);
+    const ctts = temCto ? tabela("ctts", agrupar(trilha.amostras.map((a) => a.cto)), 8, (c, p, e) => { gravar32(c, p, e.quantidade); gravar32(c, p + 4, e.valor); }) : null;
+    if (ctts) ctts[8] = 1; // versão 1: deslocamentos com sinal
+    const sincronas = trilha.amostras.map((a, i) => ((a.flags & 0x00010000) ? 0 : i + 1)).filter(Boolean);
+    const stss = sincronas.length && sincronas.length < trilha.amostras.length
+      ? tabela("stss", sincronas, 4, (c, p, e) => gravar32(c, p, e)) : null;
+    const stscEntradas = [];
+    trilha.pedacos.forEach((pedaco, i) => {
+      const ultimo = stscEntradas[stscEntradas.length - 1];
+      if (!ultimo || ultimo.porPedaco !== pedaco.amostras.length) stscEntradas.push({ primeiro: i + 1, porPedaco: pedaco.amostras.length });
+    });
+    const stsc = tabela("stsc", stscEntradas, 12, (c, p, e) => { gravar32(c, p, e.primeiro); gravar32(c, p + 4, e.porPedaco); gravar32(c, p + 8, 1); });
+    const stszCorpo = cheia(0, 0, 12 + trilha.amostras.length * 4);
+    gravar32(stszCorpo, 8, trilha.amostras.length);
+    trilha.amostras.forEach((a, i) => gravar32(stszCorpo, 12 + i * 4, a.tamanho));
+    const co64Corpo = cheia(0, 0, 8 + trilha.pedacos.length * 8);
+    gravar32(co64Corpo, 4, trilha.pedacos.length);
+    trilha.pedacos.forEach((pedaco, i) => {
+      new DataView(co64Corpo.buffer).setBigUint64(8 + i * 8, BigInt(deslocamentos.get(pedaco) || 0));
+    });
+    const stbl = caixa("stbl", trilha.stsd, stts, ...(ctts ? [ctts] : []), ...(stss ? [stss] : []), stsc, caixa("stsz", stszCorpo), caixa("co64", co64Corpo));
+    const minf = caixa("minf", ...(trilha.cabecalhoMinf ? [trilha.cabecalhoMinf] : []), ...(trilha.dinf ? [trilha.dinf] : []), stbl);
+    const mdia = caixa("mdia", caixa("mdhd", mdhdCorpo), trilha.hdlr, minf);
+    return caixa("trak", caixa("tkhd", tkhdCorpo), mdia);
+  };
+
+  const ftypNovo = ftyp ? dados.slice(ftyp.inicio, ftyp.fim) : caixa("ftyp", new TextEncoder().encode("isom"), new Uint8Array([0, 0, 2, 0]), new TextEncoder().encode("isomiso2avc1mp41"));
+  const moovProvisorio = caixa("moov", caixa("mvhd", mvhdCorpo), ...listaTrilhas.map((t) => montarTrak(t, new Map())));
+  const inicioMdat = ftypNovo.length + moovProvisorio.length + 8;
+  const deslocamentos = new Map();
+  let cursorSaida = inicioMdat;
+  for (const pedaco of ordemPedacos) {
+    deslocamentos.set(pedaco, cursorSaida);
+    cursorSaida += pedaco.amostras.reduce((soma, a) => soma + a.tamanho, 0);
+  }
+  const moovNovo = caixa("moov", caixa("mvhd", mvhdCorpo), ...listaTrilhas.map((t) => montarTrak(t, deslocamentos)));
+  if (moovNovo.length !== moovProvisorio.length) throw new Error("Tamanho do moov mudou na montagem.");
+  const totalDados = cursorSaida - inicioMdat;
+  const saida = new Uint8Array(inicioMdat + totalDados);
+  saida.set(ftypNovo, 0);
+  saida.set(moovNovo, ftypNovo.length);
+  const vistaSaida = new DataView(saida.buffer);
+  vistaSaida.setUint32(ftypNovo.length + moovNovo.length, 8 + totalDados);
+  saida.set([109, 100, 97, 116], ftypNovo.length + moovNovo.length + 4); // "mdat"
+  for (const pedaco of ordemPedacos) {
+    let destino = deslocamentos.get(pedaco);
+    for (const amostra of pedaco.amostras) {
+      saida.set(dados.subarray(amostra.posicao, amostra.posicao + amostra.tamanho), destino);
+      destino += amostra.tamanho;
+    }
+  }
+  return { buffer: saida.buffer, duracaoSegundos, jaEstavaCerto: false };
+}
+// [fim-defrag-mp4]
+
+
 async function converterWebmParaMp4(webmBlob, duracaoSegundos = 0) {
+  const entradaMp4 = webmBlob.type.includes("mp4");
+  if (entradaMp4) {
+    // Primeiro caminho, sem conversor: reescreve o MP4 fragmentado em
+    // JavaScript puro. O FFmpeg.wasm não completava no celular (download
+    // grande + memória) e o arquivo saía cru, com 3-4s na galeria.
+    try {
+      setStatus("Ajustando a duração do MP4...");
+      const corrigido = desfragmentarMp4(await webmBlob.arrayBuffer());
+      return { blob: new Blob([corrigido.buffer], { type: "video/mp4" }), duracaoSegundos: corrigido.duracaoSegundos };
+    } catch (erroDefrag) {
+      console.warn("Correção da duração em JavaScript falhou; tentando o conversor.", erroDefrag);
+    }
+  }
   setStatus("Carregando conversor MP4 no navegador...", false);
   const ffmpeg = await carregarConversorMp4();
   const baseName = `frases-${Date.now()}`;
-  const entradaMp4 = webmBlob.type.includes("mp4");
   const inputName = `${baseName}.${entradaMp4 ? "mp4" : "webm"}`;
   const outputName = `${baseName}.mp4`;
   const { fetchFile } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/+esm");
@@ -1011,7 +1284,7 @@ async function converterWebmParaMp4(webmBlob, duracaoSegundos = 0) {
       // o que fazia a re-codificação completa falhar em silêncio.
       setStatus("Ajustando a duração do MP4...");
       try {
-        return await executar(["-fflags", "+genpts", "-i", inputName, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", "-movflags", "+faststart"]);
+        return { blob: await executar(["-fflags", "+genpts", "-i", inputName, "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", "-movflags", "+faststart"]), duracaoSegundos };
       } catch (erroRemux) {
         console.warn("Remux MP4 falhou; tentando re-codificar.", erroRemux);
         await ffmpeg.deleteFile(outputName).catch(() => {});
@@ -1019,7 +1292,7 @@ async function converterWebmParaMp4(webmBlob, duracaoSegundos = 0) {
     }
     const argumentos = ["-fflags", "+genpts", "-i", inputName, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-threads", "1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1", "-r", "30", "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart"];
     if (Number.isFinite(Number(duracaoSegundos)) && Number(duracaoSegundos) > 0) argumentos.push("-t", String(Number(duracaoSegundos)));
-    return await executar(argumentos);
+    return { blob: await executar(argumentos), duracaoSegundos };
   } finally {
     ffmpeg.off?.("progress", progresso);
     await ffmpeg.deleteFile(inputName).catch(() => {});
@@ -1304,8 +1577,10 @@ async function exportarVideo() {
       // A conversão fixa 30 FPS e a duração escolhida; se falhar, entrega
       // o arquivo original para o vídeo nunca se perder.
       try {
-        blob = await converterWebmParaMp4(blob, seconds);
+        const convertido = await converterWebmParaMp4(blob, seconds);
+        blob = convertido.blob;
         extensao = "mp4";
+        if (convertido.duracaoSegundos > 0) avisoConversao = ` Duração final do arquivo: ${Math.round(convertido.duracaoSegundos)}s.`;
       } catch (erroConversao) {
         console.error("Conversão para MP4 falhou; entregando o original.", erroConversao);
         avisoConversao = extensao !== "mp4"
