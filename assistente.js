@@ -454,6 +454,7 @@
   var ENDERECO = BASE + "/api/chat";
   var ENDERECO_VOZ = BASE + "/api/voz-robo";
   var ENDERECO_VOZ_RESERVA = BASE + "/api/voz";
+  var ENDERECO_IMAGEM = BASE + "/api/imagem-robo";
 
   var estilo = document.createElement("style");
   estilo.textContent = [
@@ -473,6 +474,8 @@
     ".robo-msg.digitando{color:#64748b;font-style:italic}",
     ".robo-ouvir{display:block;margin-top:8px;border:1px solid #d4a94e;border-radius:999px;padding:6px 12px;background:#fff8e6;color:#071936;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}",
     ".robo-ouvir:disabled{opacity:.6;cursor:default}",
+    ".robo-imagem{max-width:100%;border-radius:12px;margin-top:8px;display:block;border:1px solid #ead9a8}",
+    ".robo-baixar{display:inline-block;margin-top:8px;border:1px solid #d4a94e;border-radius:999px;padding:6px 12px;background:#071936;color:#f4c96b;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;text-decoration:none}",
     ".robo-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}",
     ".robo-acoes a{flex:1 1 auto;text-align:center;padding:10px 8px;border-radius:999px;background:#071936;color:#f4c96b;font-weight:700;font-size:13px;text-decoration:none}",
     ".robo-envio{display:flex;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid #ead9a8}",
@@ -657,6 +660,84 @@
     return div;
   }
 
+
+  // Imagem gerada na conversa: "cria uma imagem de pôr do sol".
+  // Passa pelo proxy api/imagem-robo (filtro de conteúdo e limite);
+  // se o ritmo compartilhado do servidor estourar (429), tenta direto
+  // do aparelho do visitante antes de pedir para aguardar.
+  function pedidoDeImagem(texto) {
+    var m = texto.match(/(?:cria|criar|crie|gera|gerar|gere|faz|fazer|faça|desenha|desenhar|desenhe|quero|manda|mande)\s+(?:uma?\s+)?(?:imagem|foto|desenho|arte|figura)(?:\s+(?:de|do|da|com|para))?\s*(.*)/i);
+    if (!m) return null;
+    var descricao = (m[1] || "").trim().replace(/[.!?]+$/, "");
+    return descricao.length >= 3 ? descricao : "";
+  }
+
+  function mostrarImagem(url, descricao) {
+    var div = document.createElement("div");
+    div.className = "robo-msg bot";
+    var span = document.createElement("span");
+    span.textContent = "Pronto! 🎨 Aqui está a sua imagem. Toque em Baixar para guardar e postar onde quiser. Se quiser colocar uma frase nela, use o Criar imagem do site.";
+    div.appendChild(span);
+    var img = document.createElement("img");
+    img.className = "robo-imagem";
+    img.src = url;
+    img.alt = "Imagem gerada: " + descricao;
+    div.appendChild(img);
+    var baixar = document.createElement("a");
+    baixar.className = "robo-baixar";
+    baixar.textContent = "⬇ Baixar imagem";
+    baixar.href = url;
+    baixar.download = "frases-de-messias-imagem.jpg";
+    baixar.addEventListener("click", function (evento) {
+      if (url.indexOf("blob:") === 0) return;
+      evento.preventDefault();
+      fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "frases-de-messias-imagem.jpg";
+        a.click();
+      }).catch(function () { window.open(url, "_blank"); });
+    });
+    div.appendChild(baixar);
+    mensagens.appendChild(div);
+    rolar();
+  }
+
+  function gerarImagem(descricao, digitando) {
+    return fetch(ENDERECO_IMAGEM, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: descricao })
+    }).then(function (r) {
+      if (r.ok) return r.blob().then(function (blob) {
+        digitando.remove();
+        mostrarImagem(URL.createObjectURL(blob), descricao);
+      });
+      return r.json().catch(function () { return {}; }).then(function (dados) {
+        if (r.status === 429) {
+          // Ritmo do servidor cheio: tenta direto do aparelho.
+          var seed = Math.floor(Math.random() * 1000000);
+          var direta = "https://image.pollinations.ai/prompt/" +
+            encodeURIComponent(descricao + ", beautiful inspirational image, warm golden light, high quality, no text, no words, no letters, no watermark") +
+            "?width=768&height=768&safe=true&seed=" + seed;
+          var teste = new Image();
+          teste.onload = function () { digitando.remove(); mostrarImagem(direta, descricao); };
+          teste.onerror = function () {
+            digitando.remove();
+            falar(dados.erro || "Muitas imagens geradas agora há pouco. Aguarde um minutinho e peça de novo. 🙏");
+          };
+          teste.src = direta;
+          return;
+        }
+        digitando.remove();
+        falar(dados.erro || "Não consegui gerar a imagem agora. Tente de novo em instantes. 🙏");
+      });
+    }).catch(function () {
+      digitando.remove();
+      falar("Não consegui gerar a imagem agora. Confira sua internet e tente de novo. 🙏");
+    });
+  }
+
   function mostrarAcoes() {
     var antigos = mensagens.querySelectorAll(".robo-acoes");
     antigos.forEach(function (el) { el.remove(); });
@@ -674,7 +755,7 @@
     janela.classList.add("aberta");
     if (!saudou) {
       saudou = true;
-      falar("Olá! 🙏 Eu sou o robô de conversa do Frases de Messias. Posso ajudar você a encontrar uma frase para o seu momento, conhecer as categorias ou criar imagem e vídeo. Como você está se sentindo hoje?", "bot", true);
+      falar("Olá! 🙏 Eu sou o robô de conversa do Frases de Messias. Posso ajudar você a encontrar uma frase para o seu momento, conhecer as categorias ou criar imagem e vídeo. Você também pode pedir aqui: \"cria uma imagem de pôr do sol\". Como você está se sentindo hoje?", "bot", true);
       mostrarAcoes();
     }
     entrada.focus();
@@ -697,6 +778,26 @@
     falar(texto, "eu");
     esperando = true;
     enviar.disabled = true;
+    var descricaoImagem = pedidoDeImagem(texto);
+    if (descricaoImagem !== null) {
+      esperando = true;
+      enviar.disabled = true;
+      if (!descricaoImagem) {
+        falar("Claro! 🎨 Descreva a imagem, por exemplo: cria uma imagem de pôr do sol sobre o rio com uma frase de fé.", "bot", true);
+        esperando = false;
+        enviar.disabled = false;
+        entrada.focus();
+        return;
+      }
+      var gerando = falar("Gerando sua imagem… 🎨 Pode levar alguns segundos.", "bot digitando");
+      historico.push({ quem: "eu", texto: texto });
+      gerarImagem(descricaoImagem, gerando).then(function () {
+        esperando = false;
+        enviar.disabled = false;
+        entrada.focus();
+      });
+      return;
+    }
     var digitando = falar("Digitando…", "bot digitando");
 
     fetch(ENDERECO, {
