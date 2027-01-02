@@ -97,26 +97,39 @@ async function vozClonada(texto) {
 async function vozGemini(texto) {
   const chave = process.env.GEMINI_API_KEY;
   if (!chave) return null;
-  const resposta = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/" + MODELO_VOZ + ":generateContent",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{
-            text: "Leia o texto a seguir em português do Brasil, com voz masculina calma e acolhedora, sem acrescentar nada:\n\n" + texto
-          }]
-        }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: VOZ_GEMINI } }
-          }
-        }
-      })
+  // Neste modelo, o campo "text" é a transcrição literal: tudo que vai
+  // nele é falado em voz alta. Por isso ele leva SOMENTE o texto da
+  // resposta, e a orientação de tom vai em speechMetadata.style, que
+  // dirige a leitura sem ser falado. (Antes a instrução ia junto no
+  // texto e a voz lia "Leia o texto a seguir..." antes da frase.)
+  function pedido(comEstilo) {
+    const parte = { text: texto };
+    if (comEstilo) {
+      parte.speechMetadata = { style: "calm, warm and welcoming, in Brazilian Portuguese" };
     }
-  );
+    return fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + MODELO_VOZ + ":generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [parte] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: VOZ_GEMINI } },
+              languageCode: "pt-BR"
+            }
+          }
+        })
+      }
+    );
+  }
+  let resposta = await pedido(true);
+  if (resposta.status === 400) {
+    // Se o campo de estilo for recusado, tenta só com o texto puro.
+    resposta = await pedido(false);
+  }
   if (!resposta.ok) return null; // inclui 429: cota do dia acabou, cai para a reserva
   const dados = await resposta.json().catch(function () { return null; });
   const partes = dados && dados.candidates && dados.candidates[0] &&
