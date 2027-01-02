@@ -63,7 +63,7 @@ async function imagemGemini(prompt) {
   if (process.env.IMAGEM_GEMINI_ATIVA !== "1") return null;
   const chave = process.env.GEMINI_API_KEY;
   if (!chave) return null;
-  const resposta = await fetch(
+  const resposta = await buscarComPrazo(
     "https://generativelanguage.googleapis.com/v1beta/models/" +
       MODELO_GEMINI_IMAGEM + ":generateContent",
     {
@@ -73,7 +73,7 @@ async function imagemGemini(prompt) {
         contents: [{ role: "user", parts: [{ text: promptFinal(prompt) }] }],
         generationConfig: { responseModalities: ["IMAGE"] }
       })
-    }
+    }, 20000
   );
   if (!resposta.ok) return null;
   const dados = await resposta.json().catch(function () { return null; });
@@ -89,23 +89,43 @@ async function imagemGemini(prompt) {
     : null;
 }
 
+async function buscarComPrazo(endereco, opcoes, prazoMs) {
+  const controle = new AbortController();
+  const relogio = setTimeout(function () { controle.abort(); }, prazoMs);
+  try {
+    return await fetch(endereco, Object.assign({}, opcoes, { signal: controle.signal }));
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
 async function imagemPollinations(prompt) {
   const seed = Math.floor(Math.random() * 1000000);
   const endereco =
     "https://image.pollinations.ai/prompt/" +
     encodeURIComponent(promptFinal(prompt)) +
     "?width=768&height=768&safe=true&seed=" + seed;
-  const resposta = await fetch(endereco, {
-    headers: { Accept: "image/jpeg,image/png" }
-  });
+  // Prazo curto: sem ele o Pollinations lento segurava a função até
+  // o limite da Vercel e o visitante só via "não consegui gerar"
+  // (aconteceu no celular do Messias em 02/01/2027). Estourando o
+  // prazo, respondemos como limite para a janela tentar direto do
+  // aparelho do visitante, que tem endereço e ritmo próprios.
+  let resposta;
+  try {
+    resposta = await buscarComPrazo(endereco, {
+      headers: { Accept: "image/jpeg,image/png" }
+    }, 25000);
+  } catch (_) {
+    return { limite: true };
+  }
   if (resposta.status === 402 || resposta.status === 429) {
     return { limite: true, retryAfter: resposta.headers.get("retry-after") };
   }
-  if (!resposta.ok) return null;
+  if (!resposta.ok) return { limite: true };
   const tipo = resposta.headers.get("content-type") || "";
-  if (!tipo.toLowerCase().startsWith("image/")) return null;
+  if (!tipo.toLowerCase().startsWith("image/")) return { limite: true };
   const buffer = Buffer.from(await resposta.arrayBuffer());
-  return buffer.length ? { buffer, tipo, fonte: "pollinations" } : null;
+  return buffer.length ? { buffer, tipo, fonte: "pollinations" } : { limite: true };
 }
 
 module.exports = async function handler(req, res) {

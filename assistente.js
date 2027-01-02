@@ -703,38 +703,77 @@
     rolar();
   }
 
+  function gerarImagemDireta(descricao, digitando, tentativa) {
+    // Reserva: gera direto do aparelho do visitante (endereço dele,
+    // ritmo próprio). Até 3 tentativas, esperando entre elas, porque
+    // o serviço grátis aceita 1 imagem a cada ~45 segundos.
+    tentativa = tentativa || 1;
+    var seed = Math.floor(Math.random() * 1000000);
+    var direta = "https://image.pollinations.ai/prompt/" +
+      encodeURIComponent(descricao + ", beautiful inspirational image, warm golden light, high quality, no text, no words, no letters, no watermark") +
+      "?width=768&height=768&safe=true&seed=" + seed;
+    var teste = new Image();
+    var acabou = false;
+    var relogio = setTimeout(function () {
+      if (acabou) return;
+      acabou = true;
+      tentarDeNovo();
+    }, 50000);
+    function tentarDeNovo() {
+      clearTimeout(relogio);
+      if (tentativa < 3) {
+        digitando.textContent = "Ainda gerando sua imagem… 🎨 Tentando de novo, só um instante.";
+        setTimeout(function () {
+          gerarImagemDireta(descricao, digitando, tentativa + 1);
+        }, tentativa * 8000);
+      } else {
+        digitando.remove();
+        falar("Não consegui gerar a imagem agora. Aguarde um minutinho e peça de novo, ou use o Criar imagem do site. 🙏");
+      }
+    }
+    teste.onload = function () {
+      if (acabou) return;
+      acabou = true;
+      clearTimeout(relogio);
+      digitando.remove();
+      mostrarImagem(direta, descricao);
+    };
+    teste.onerror = function () {
+      if (acabou) return;
+      acabou = true;
+      tentarDeNovo();
+    };
+    teste.src = direta;
+  }
+
   function gerarImagem(descricao, digitando) {
+    // Prazo no servidor: se ele demorar, cai para a geração direta
+    // do aparelho em vez de deixar o visitante esperando sem fim.
+    var controle = ("AbortController" in window) ? new AbortController() : null;
+    var relogio = controle ? setTimeout(function () { controle.abort(); }, 35000) : null;
     return fetch(ENDERECO_IMAGEM, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: descricao })
+      body: JSON.stringify({ prompt: descricao }),
+      signal: controle ? controle.signal : undefined
     }).then(function (r) {
+      if (relogio) clearTimeout(relogio);
       if (r.ok) return r.blob().then(function (blob) {
         digitando.remove();
         mostrarImagem(URL.createObjectURL(blob), descricao);
       });
       return r.json().catch(function () { return {}; }).then(function (dados) {
-        if (r.status === 429) {
-          // Ritmo do servidor cheio: tenta direto do aparelho.
-          var seed = Math.floor(Math.random() * 1000000);
-          var direta = "https://image.pollinations.ai/prompt/" +
-            encodeURIComponent(descricao + ", beautiful inspirational image, warm golden light, high quality, no text, no words, no letters, no watermark") +
-            "?width=768&height=768&safe=true&seed=" + seed;
-          var teste = new Image();
-          teste.onload = function () { digitando.remove(); mostrarImagem(direta, descricao); };
-          teste.onerror = function () {
-            digitando.remove();
-            falar(dados.erro || "Muitas imagens geradas agora há pouco. Aguarde um minutinho e peça de novo. 🙏");
-          };
-          teste.src = direta;
+        if (r.status === 400 && dados.erro) {
+          digitando.remove();
+          falar(dados.erro);
           return;
         }
-        digitando.remove();
-        falar(dados.erro || "Não consegui gerar a imagem agora. Tente de novo em instantes. 🙏");
+        // Limite, demora ou erro do servidor: tenta direto do aparelho.
+        gerarImagemDireta(descricao, digitando, 1);
       });
     }).catch(function () {
-      digitando.remove();
-      falar("Não consegui gerar a imagem agora. Confira sua internet e tente de novo. 🙏");
+      if (relogio) clearTimeout(relogio);
+      gerarImagemDireta(descricao, digitando, 1);
     });
   }
 
