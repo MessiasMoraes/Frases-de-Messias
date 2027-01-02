@@ -690,3 +690,79 @@ body.pagina-comunidade.tema-escuro .comentario.comentario-resposta { background:
   .estado-resposta { align-items: flex-start; flex-direction: column; gap: 0.35rem; }
   .lista-respostas { margin-left: 0.55rem; padding-left: 0.65rem; }
 }
+
+
+/* Rede social luxo azul-marinho/dourado + menu mobile sem sobreposição (2027-01-02).
+   Causa do defeito no celular: os links do menu encolhiam abaixo do texto
+   (flex-shrink) e os rótulos vazavam sobre os vizinhos. Agora o cabeçalho
+   vira duas linhas no celular e o menu rola na horizontal, cada item inteiro. */
+.cabecalho-comunidade {
+  background: linear-gradient(120deg, #050f2b, #0a1f4d 55%, #123a7a);
+  border-bottom: 2px solid rgba(244, 200, 98, .65);
+  box-shadow: 0 10px 28px rgba(5, 15, 43, .35);
+}
+.marca-comunidade { color: #f6ce77; letter-spacing: .01em; }
+.nav-comunidade { min-width: 0; }
+.nav-comunidade a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  color: #dbe7ff;
+  border: 1px solid rgba(244, 200, 98, .28);
+  background: rgba(255, 255, 255, .06);
+}
+.nav-comunidade a:hover, .nav-comunidade a.ativo {
+  background: linear-gradient(135deg, #f4c862, #e4ae36);
+  color: #12264f;
+  border-color: transparent;
+}
+.botao-icone { flex: 0 0 auto; background: rgba(244, 200, 98, .16); color: #f6ce77; border: 1px solid rgba(244, 200, 98, .4); }
+.hero-comunidade {
+  background: radial-gradient(circle at 88% 8%, rgba(244, 200, 98, .35), transparent 16rem),
+    linear-gradient(125deg, #050f2b, #0a1f4d 55%, #1769e0);
+  border: 1px solid rgba(244, 200, 98, .55);
+  box-shadow: 0 20px 42px rgba(5, 15, 43, .38);
+}
+.hero-comunidade h1 { font-family: Georgia, "Times New Roman", serif; }
+.cartao-comunidade, .cartao-publicacao { border-color: rgba(244, 200, 98, .45); }
+.avatar-publicacao, .avatar-explorar { box-shadow: 0 0 0 2px rgba(244, 200, 98, .65); }
+.selo-categoria { border: 1px solid rgba(228, 174, 54, .5); }
+.aba-feed-social.ativa { background: linear-gradient(135deg, #0a1f4d, #1769e0); border-color: rgba(244, 200, 98, .7); color: #f6ce77; }
+body.pagina-comunidade.tema-escuro .cabecalho-comunidade { background: linear-gradient(120deg, #030a1e, #071638 55%, #0d2a5e); }
+body.pagina-comunidade.tema-escuro .nav-comunidade a:hover,
+body.pagina-comunidade.tema-escuro .nav-comunidade a.ativo { background: linear-gradient(135deg, #f4c862, #e4ae36); color: #12264f; }
+
+@media (max-width: 860px) {
+  .cabecalho-comunidade-conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "marca tema" "menu menu";
+    gap: 6px 10px;
+    min-height: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .marca-comunidade { grid-area: marca; align-self: center; }
+  .marca-comunidade span { display: inline; }
+  .botao-icone { grid-area: tema; }
+  .nav-comunidade {
+    grid-area: menu;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 4px;
+    margin: 0 -2px;
+  }
+  .nav-comunidade::-webkit-scrollbar { display: none; }
+  .nav-comunidade a { padding: 8px 12px; font-size: .82rem; line-height: 1.2; }
+}
+@media (max-width: 420px) {
+  .comunidade-principal { padding-left: 14px; padding-right: 14px; }
+  .hero-comunidade { padding: 30px 20px; }
+  .hero-comunidade-acoes .botao-primario, .hero-comunidade-acoes .botao-secundario { flex: 1 1 100%; }
+  .cartao-publicacao { padding: 16px; }
+  .publicacao-cabecalho { flex-wrap: wrap; }
+  .selo-categoria { margin-left: 53px; }
+}
