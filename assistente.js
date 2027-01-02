@@ -437,3 +437,158 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mostrarBoasVindas);
   else mostrarBoasVindas();
 })();
+
+
+// Robô de conversa com IA, integrado ao bonequinho/assistente.
+// A saudação e o assistente de respostas prontas acima continuam iguais;
+// este trecho só acrescenta o botão e a janela de conversa. A chave da
+// IA nunca fica aqui: a conversa passa pelo proxy api/chat.js na Vercel.
+(function () {
+  "use strict";
+  if (window.__roboChatMessias) return;
+  window.__roboChatMessias = true;
+
+  var ENDERECO = location.hostname.indexOf("vercel.app") !== -1
+    ? "/api/chat"
+    : "https://frasesdemessiascombr.vercel.app/api/chat";
+
+  var estilo = document.createElement("style");
+  estilo.textContent = [
+    "#roboChatBotao{position:fixed;right:16px;bottom:176px;z-index:9999;border:1px solid #d4a94e;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#071936,#103b72);color:#f4c96b;font-weight:800;font-size:14px;box-shadow:0 10px 24px rgba(7,25,54,.45);cursor:pointer;font-family:inherit}",
+    "#roboChatBotao:hover{transform:translateY(-2px)}",
+    "#roboChatJanela{position:fixed;right:16px;bottom:228px;z-index:10000;width:min(370px,calc(100vw - 32px));max-height:min(540px,calc(100dvh - 244px));display:none;flex-direction:column;background:#fffdf7;border:1px solid #d4a94e;border-radius:20px;box-shadow:0 18px 44px rgba(7,25,54,.4);overflow:hidden;font-family:inherit}",
+    "#roboChatJanela.aberta{display:flex}",
+    ".robo-topo{background:linear-gradient(135deg,#071936,#103b72);color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px;border-bottom:3px solid #d4a94e}",
+    ".robo-topo .avatar{width:40px;height:40px;border-radius:50%;background:#f4c96b;color:#071936;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}",
+    ".robo-topo strong{display:block;font-size:15px}",
+    ".robo-topo small{opacity:.88;font-size:12px}",
+    ".robo-fechar{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}",
+    "#roboChatMensagens{padding:14px;overflow-y:auto;background:linear-gradient(180deg,#fdf6e0,#f4f7fb);display:flex;flex-direction:column;gap:10px;min-height:180px}",
+    ".robo-msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}",
+    ".robo-msg.bot{background:#fff;color:#1e293b;border:1px solid #ead9a8;border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(7,25,54,.08);align-self:flex-start}",
+    ".robo-msg.eu{background:linear-gradient(135deg,#071936,#103b72);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}",
+    ".robo-msg.digitando{color:#64748b;font-style:italic}",
+    ".robo-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}",
+    ".robo-acoes a{flex:1 1 auto;text-align:center;padding:10px 8px;border-radius:999px;background:#071936;color:#f4c96b;font-weight:700;font-size:13px;text-decoration:none}",
+    ".robo-envio{display:flex;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid #ead9a8}",
+    ".robo-envio input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:999px;padding:11px 15px;font-size:16px;outline:none;font-family:inherit}",
+    ".robo-envio input:focus{border-color:#d4a94e}",
+    ".robo-envio button{border:0;border-radius:50%;width:44px;height:44px;background:linear-gradient(135deg,#071936,#103b72);color:#f4c96b;font-size:18px;cursor:pointer;flex:0 0 auto}",
+    ".robo-envio button:disabled{opacity:.55;cursor:default}",
+    "@media (max-width:480px){#roboChatBotao{bottom:168px;padding:10px 14px}#roboChatJanela{bottom:218px;max-height:min(520px,calc(100dvh - 232px))}}"
+  ].join("\n");
+  document.head.appendChild(estilo);
+
+  var botao = document.createElement("button");
+  botao.id = "roboChatBotao";
+  botao.type = "button";
+  botao.textContent = "💬 Conversar";
+  botao.setAttribute("aria-label", "Abrir o robô de conversa do Frases de Messias");
+  document.body.appendChild(botao);
+
+  var janela = document.createElement("section");
+  janela.id = "roboChatJanela";
+  janela.setAttribute("aria-label", "Robô de conversa do Frases de Messias");
+  janela.innerHTML =
+    '<div class="robo-topo"><div class="avatar">✦</div>' +
+    "<div><strong>Robô de conversa</strong><small>Palavras que inspiram. Fé que transforma.</small></div>" +
+    '<button type="button" class="robo-fechar" aria-label="Fechar conversa">×</button></div>' +
+    '<div id="roboChatMensagens"></div>' +
+    '<form class="robo-envio"><input type="text" placeholder="Escreva sua mensagem…" aria-label="Escreva sua mensagem" maxlength="500" autocomplete="off">' +
+    '<button type="submit" aria-label="Enviar">➤</button></form>';
+  document.body.appendChild(janela);
+
+  var mensagens = janela.querySelector("#roboChatMensagens");
+  var entrada = janela.querySelector("input");
+  var enviar = janela.querySelector('button[type="submit"]');
+  var historico = [];
+  var saudou = false;
+  var esperando = false;
+
+  function rolar() { mensagens.scrollTop = mensagens.scrollHeight; }
+
+  function falar(texto, quem) {
+    var div = document.createElement("div");
+    div.className = "robo-msg " + (quem || "bot");
+    div.textContent = texto;
+    mensagens.appendChild(div);
+    rolar();
+    return div;
+  }
+
+  function mostrarAcoes() {
+    var antigos = mensagens.querySelectorAll(".robo-acoes");
+    antigos.forEach(function (el) { el.remove(); });
+    var acoes = document.createElement("div");
+    acoes.className = "robo-acoes";
+    acoes.innerHTML =
+      '<a href="categorias.html">📂 Categorias</a>' +
+      '<a href="criar-imagem.html">✦ Criar imagem</a>' +
+      '<a href="criar-video.html">🎬 Criar vídeo</a>';
+    mensagens.appendChild(acoes);
+    rolar();
+  }
+
+  function abrir() {
+    janela.classList.add("aberta");
+    if (!saudou) {
+      saudou = true;
+      falar("Olá! 🙏 Eu sou o robô de conversa do Frases de Messias. Posso ajudar você a encontrar uma frase para o seu momento, conhecer as categorias ou criar imagem e vídeo. Como você está se sentindo hoje?");
+      mostrarAcoes();
+    }
+    entrada.focus();
+  }
+
+  botao.addEventListener("click", function () {
+    if (janela.classList.contains("aberta")) janela.classList.remove("aberta");
+    else abrir();
+  });
+  janela.querySelector(".robo-fechar").addEventListener("click", function () {
+    janela.classList.remove("aberta");
+  });
+
+  janela.querySelector("form").addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    var texto = entrada.value.trim();
+    if (!texto || esperando) return;
+    entrada.value = "";
+    falar(texto, "eu");
+    esperando = true;
+    enviar.disabled = true;
+    var digitando = falar("Digitando…", "bot digitando");
+
+    fetch(ENDERECO, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagem: texto, historico: historico.slice(-10) })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (dados) {
+          return { status: r.status, dados: dados };
+        });
+      })
+      .then(function (resultado) {
+        digitando.remove();
+        var dados = resultado.dados || {};
+        if (resultado.status === 200 && dados.resposta) {
+          falar(dados.resposta);
+          historico.push({ quem: "eu", texto: texto });
+          historico.push({ quem: "bot", texto: dados.resposta });
+          historico = historico.slice(-20);
+        } else {
+          falar(dados.erro || "Não consegui conversar agora. Tente de novo em instantes ou escolha uma categoria de frases aqui no site. 🙏");
+          mostrarAcoes();
+        }
+      })
+      .catch(function () {
+        digitando.remove();
+        falar("Não consegui conversar agora. Confira sua internet e tente de novo, ou escolha uma categoria de frases aqui no site. 🙏");
+        mostrarAcoes();
+      })
+      .then(function () {
+        esperando = false;
+        enviar.disabled = false;
+        entrada.focus();
+      });
+  });
+})();
