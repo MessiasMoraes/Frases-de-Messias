@@ -448,9 +448,12 @@
   if (window.__roboChatMessias) return;
   window.__roboChatMessias = true;
 
-  var ENDERECO = location.hostname.indexOf("vercel.app") !== -1
-    ? "/api/chat"
-    : "https://frasesdemessiascombr.vercel.app/api/chat";
+  var BASE = location.hostname.indexOf("vercel.app") !== -1
+    ? ""
+    : "https://frasesdemessiascombr.vercel.app";
+  var ENDERECO = BASE + "/api/chat";
+  var ENDERECO_VOZ = BASE + "/api/voz-robo";
+  var ENDERECO_VOZ_RESERVA = BASE + "/api/voz";
 
   var estilo = document.createElement("style");
   estilo.textContent = [
@@ -468,6 +471,8 @@
     ".robo-msg.bot{background:#fff;color:#1e293b;border:1px solid #ead9a8;border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(7,25,54,.08);align-self:flex-start}",
     ".robo-msg.eu{background:linear-gradient(135deg,#071936,#103b72);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}",
     ".robo-msg.digitando{color:#64748b;font-style:italic}",
+    ".robo-ouvir{display:block;margin-top:8px;border:1px solid #d4a94e;border-radius:999px;padding:6px 12px;background:#fff8e6;color:#071936;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}",
+    ".robo-ouvir:disabled{opacity:.6;cursor:default}",
     ".robo-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch}",
     ".robo-acoes a{flex:1 1 auto;text-align:center;padding:10px 8px;border-radius:999px;background:#071936;color:#f4c96b;font-weight:700;font-size:13px;text-decoration:none}",
     ".robo-envio{display:flex;gap:8px;padding:12px 14px;background:#fff;border-top:1px solid #ead9a8}",
@@ -507,10 +512,146 @@
 
   function rolar() { mensagens.scrollTop = mensagens.scrollHeight; }
 
-  function falar(texto, quem) {
+  // Voz que lê a resposta (botão "🔊 Ouvir" dentro de cada resposta do robô).
+  // Tenta a voz principal do servidor (api/voz-robo: voz clonada do Messias
+  // quando o servidor dela existir; hoje, voz masculina do Gemini) e, se ela
+  // não estiver disponível, usa a voz de reserva (api/voz) e por último a
+  // voz do próprio aparelho. Tocar de novo para; tocar outra vez reouve sem
+  // gerar de novo.
+  var audioAtual = null;
+  var botaoAtual = null;
+  var filaReserva = [];
+  var geracao = 0;
+
+  function limparParaFalar(texto) {
+    return String(texto || "")
+      .replace(/frasesdemessias\.com\.br/gi, "frases de messias ponto com ponto br")
+      .replace(/https?:\/\/\S+/gi, "")
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ")
+      .replace(/[#*_`>]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function pararVoz() {
+    geracao++;
+    filaReserva = [];
+    if (audioAtual) { audioAtual.pause(); audioAtual = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (botaoAtual) {
+      botaoAtual.textContent = "🔊 Ouvir";
+      botaoAtual.disabled = false;
+      botaoAtual = null;
+    }
+  }
+
+  function tocarUrl(url, botao, minhaGeracao, aoTerminar) {
+    var audio = new Audio(url);
+    audioAtual = audio;
+    botao.textContent = "⏹ Parar";
+    botao.disabled = false;
+    audio.onended = function () {
+      if (minhaGeracao !== geracao) return;
+      if (aoTerminar) aoTerminar();
+      else pararVoz();
+    };
+    audio.onerror = function () {
+      if (minhaGeracao !== geracao) return;
+      if (aoTerminar) aoTerminar(true);
+      else pararVoz();
+    };
+    audio.play().catch(function () {
+      if (minhaGeracao === geracao) pararVoz();
+    });
+  }
+
+  function vozDoAparelho(texto, botao, minhaGeracao) {
+    if (!window.speechSynthesis) { pararVoz(); return; }
+    var fala = new SpeechSynthesisUtterance(texto);
+    fala.lang = "pt-BR";
+    fala.rate = 0.95;
+    var vozes = speechSynthesis.getVoices().filter(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf("pt") === 0;
+    });
+    var masculina = vozes.filter(function (v) {
+      return /male|masculin|daniel|felipe|ricardo|antonio|antônio/i.test(v.name);
+    })[0];
+    if (masculina || vozes[0]) fala.voice = masculina || vozes[0];
+    fala.onend = function () { if (minhaGeracao === geracao) pararVoz(); };
+    fala.onerror = fala.onend;
+    botao.textContent = "⏹ Parar";
+    botao.disabled = false;
+    speechSynthesis.speak(fala);
+  }
+
+  function vozReserva(texto, botao, minhaGeracao) {
+    // api/voz lê até 220 caracteres por vez: quebra em pedaços por frase.
+    var pedacos = [];
+    texto.split(/(?<=[.!?…])\s+/).forEach(function (frase) {
+      while (frase.length > 200) {
+        var corte = frase.lastIndexOf(" ", 200);
+        if (corte < 80) corte = 200;
+        pedacos.push(frase.slice(0, corte).trim());
+        frase = frase.slice(corte).trim();
+      }
+      if (frase) pedacos.push(frase);
+    });
+    filaReserva = pedacos;
+    var proximo = function (falhou) {
+      if (minhaGeracao !== geracao) return;
+      if (falhou) { vozDoAparelho(texto, botao, minhaGeracao); return; }
+      var pedaco = filaReserva.shift();
+      if (!pedaco) { pararVoz(); return; }
+      tocarUrl(ENDERECO_VOZ_RESERVA + "?texto=" + encodeURIComponent(pedaco), botao, minhaGeracao, proximo);
+    };
+    proximo(false);
+  }
+
+  function ouvir(textoBruto, botao) {
+    if (botaoAtual === botao) { pararVoz(); return; }
+    pararVoz();
+    var texto = limparParaFalar(textoBruto);
+    if (!texto) return;
+    botaoAtual = botao;
+    var minhaGeracao = geracao;
+    if (botao._audioUrl) { tocarUrl(botao._audioUrl, botao, minhaGeracao); return; }
+    botao.textContent = "⏳ Gerando voz…";
+    botao.disabled = true;
+    fetch(ENDERECO_VOZ, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texto: texto })
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("sem voz principal");
+        return r.blob();
+      })
+      .then(function (blob) {
+        if (minhaGeracao !== geracao) return;
+        botao._audioUrl = URL.createObjectURL(blob);
+        tocarUrl(botao._audioUrl, botao, minhaGeracao);
+      })
+      .catch(function () {
+        if (minhaGeracao !== geracao) return;
+        vozReserva(texto, botao, minhaGeracao);
+      });
+  }
+
+  function falar(texto, quem, comOuvir) {
     var div = document.createElement("div");
     div.className = "robo-msg " + (quem || "bot");
-    div.textContent = texto;
+    var span = document.createElement("span");
+    span.textContent = texto;
+    div.appendChild(span);
+    if (comOuvir) {
+      var botaoOuvir = document.createElement("button");
+      botaoOuvir.type = "button";
+      botaoOuvir.className = "robo-ouvir";
+      botaoOuvir.textContent = "🔊 Ouvir";
+      botaoOuvir.setAttribute("aria-label", "Ouvir esta resposta em voz alta");
+      botaoOuvir.addEventListener("click", function () { ouvir(texto, botaoOuvir); });
+      div.appendChild(botaoOuvir);
+    }
     mensagens.appendChild(div);
     rolar();
     return div;
@@ -533,7 +674,7 @@
     janela.classList.add("aberta");
     if (!saudou) {
       saudou = true;
-      falar("Olá! 🙏 Eu sou o robô de conversa do Frases de Messias. Posso ajudar você a encontrar uma frase para o seu momento, conhecer as categorias ou criar imagem e vídeo. Como você está se sentindo hoje?");
+      falar("Olá! 🙏 Eu sou o robô de conversa do Frases de Messias. Posso ajudar você a encontrar uma frase para o seu momento, conhecer as categorias ou criar imagem e vídeo. Como você está se sentindo hoje?", "bot", true);
       mostrarAcoes();
     }
     entrada.focus();
@@ -544,6 +685,7 @@
     else abrir();
   });
   janela.querySelector(".robo-fechar").addEventListener("click", function () {
+    pararVoz();
     janela.classList.remove("aberta");
   });
 
@@ -571,7 +713,7 @@
         digitando.remove();
         var dados = resultado.dados || {};
         if (resultado.status === 200 && dados.resposta) {
-          falar(dados.resposta);
+          falar(dados.resposta, "bot", true);
           historico.push({ quem: "eu", texto: texto });
           historico.push({ quem: "bot", texto: dados.resposta });
           historico = historico.slice(-20);
